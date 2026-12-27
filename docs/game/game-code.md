@@ -321,7 +321,8 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x8016100C` | ScriptCond_gimmickLinkedTo | script condition 0x2B `gimmickLinkedTo`: StageServer +0x100(n,m) | | [scripts.md](scripts.md) |
 | `0x80161070` | ScriptCond_playerInteracting | script condition 0x2C `playerInteracting`: player action kind 6, target n | | [scripts.md](scripts.md) |
 | `0x801610FC` | ScriptCond_enteredAt | script condition 0x3A `enteredAt`: save-side entrance == n (likely) | | [scripts.md](scripts.md) |
-| `0x80162030` | Stage_CountTreasuresLeft | clears the dug bytes and counts the active dig spots whose word +8 (likely the TreasureTable row) is above 9 into stage +0x158 (likely) ; so spots refill on every area load | disassembly | [fossils.md](../randomizer/fossils.md) |
+| `0x80161D2C` | Stage_Update | the loaded area's update, each frame while the stage state is 4; calls 0x80162030 | disassembly | [fossils.md](../randomizer/fossils.md) |
+| `0x80162030` | Stage_CountTreasuresLeft | every frame of normal play (from 0x80161D2C): clears the dug bytes, so a dug mark lives one frame, and counts the active dig spots whose word +8 (likely the TreasureTable row) is above 9 into stage +0x158 (likely) | disassembly; per frame seen live | [fossils.md](../randomizer/fossils.md) |
 | `0x801620C8` | StageList_LoadStage | (list, row): reads the STAGE_*.STG named in StageList entry row (entry = base + row*0x100, path at +0x80) | | [area-warp.md](area-warp.md) |
 | `0x80162204` | StageList_GetEntry | (list, row): StageList entry address, or 0 past the count | | [area-warp.md](area-warp.md) |
 | `0x801634FC` | Stage_BuildTreasures | at area load, builds the stage's dig-spot list (+0x5C) and rolls each spot's contents | Ghidra | [fossils.md](../randomizer/fossils.md) |
@@ -437,6 +438,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x801A0774` | Field_GimmickAction | kind 5 number to gimmick action number | Ghidra | [fossils.md](../randomizer/fossils.md) |
 | `0x801A08C0` | Child_HandleMessage | messages to the child Spectrobe; kind 2 = search, calls Field_StartSearch | disassembly + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x801A11CC` | Field_StartSearch | sends the Child to a dig spot; kind 5 spots get a gimmick action (0x801A6688) instead of the dig (0x801A5088) | Ghidra | [fossils.md](../randomizer/fossils.md) |
+| `0x801A4DF8` | Child_FetchFinds | the child fetches dug-up finds one by one; one it fails to reach goes off its list (likely) | Ghidra | [fossils.md](../randomizer/fossils.md) |
 | `0x801AA28C` | ChildGoToPoint_Ctor | constructor of the child's go-to-point task | | [scripts.md](scripts.md) |
 | `0x801AA3A0` | ChildGoToPoint_Run | child's go-to-point task (AgentThinkField.cpp, vtable 0x8064038C): on arrival sets ChildSpot to its target id | | [scripts.md](scripts.md) |
 | `0x801AA628` | ChildThink_PickUp | the Child picks a dug-up item up; uses the same model choice (0x801E8774)? | Ghidra | [fossils.md](../randomizer/fossils.md) |
@@ -636,9 +638,11 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x80275514` | TreasurePoint_GearItem | in TreasurePoint_Create: makes a Kyptos as a scaled item that pops up (1.5) | disassembly | [fossils.md](../randomizer/fossils.md) |
 | `0x802755A4` | TreasurePoint_CreateEnd | in TreasurePoint_Create: where every kind goes on once its object is made | disassembly | [fossils.md](../randomizer/fossils.md) |
 | `0x80275654` | TreasurePoint_StartGlow | starts the glow around a dug-up item (effect names at 0x8063B8E0): 9 by default, 10-14 by the dig spot's property (+0x6BC: 1 Fire, 2 Water, 3 Plant, 4 Sky, 5 Earth) | disassembly | [fossils.md](../randomizer/fossils.md) |
+| `0x8027581C` | TreasurePoint_PutBack | takes a dug-up find away uncollected: its spot (+0x6B0) can be dug again; +0x6B8 = 0 | Ghidra + read live | [fossils.md](../randomizer/fossils.md) |
 | `0x80275B48` | TreasurePoint_RequestModels | asks for pickup models 0-18 at every area load | Ghidra | [fossils.md](../randomizer/fossils.md) |
 | `0x80275C64` | TreasurePoint_LastRequest | last of the 19 model requests; r31 = the list (dig_models hook) | disassembly | [fossils.md](../randomizer/fossils.md) |
-| `0x8027652C` | DugItems_Update | per frame: items flying from a dig spot to the player; on arrival calls 0x800BB688 (likely) | Ghidra | [fossils.md](../randomizer/fossils.md) |
+| `0x8027652C` | DugItems_Update | per frame, over the list of dug-up finds: one near a player is picked up through 0x800BB688 | Ghidra; list read live | [fossils.md](../randomizer/fossils.md) |
+| `0x80276824` | DugItems_PutBackAll | puts every find that lies there back into the ground when no child is out (likely) | Ghidra | [fossils.md](../randomizer/fossils.md) |
 | `0x80285EBC` | PuppetRes_Load | gives a character model its memory by kind (request +0x170); kind 4 has none, which crashes at 0x802861B8 | Ghidra + a crash | [team-slots.md](../randomizer/team-slots.md) |
 | `0x8028A580` | TalkMap_Find | looks partner h up in the TalkServer's map, returns its talk record or 0 | Ghidra | [scripts.md](scripts.md) |
 | `0x8028B67C` | Talk_Bind | binds talk n to partner h: record +0x50 = n, +0x54 = 1, +0x55 = 0, +0x58 = mode | Ghidra | [scripts.md](scripts.md) |

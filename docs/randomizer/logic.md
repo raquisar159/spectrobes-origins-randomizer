@@ -394,8 +394,8 @@ The item is given and the check sent as usual. What to know:
 - **Checks that are off** are as in the game, box included.
 - **At a dig spot** such an item is still a Rock Block that the script swaps (a Lost Memo, an Archipelago Item), so it rises
   as its own model. The sparkle doesn't go by the box either, but by the tier ([fossils.md](fossils.md)).
-- Known fault, cause unknown: once, of ten deposits dug with one swing, one find didn't arrive (its event had not run). The
-  spot was there again after a reload and gave its item.
+- Of ten deposits dug with one swing, one find is often left behind. The original game does this too, and the find isn't
+  lost ([fossils.md](fossils.md), *Many spots dug at once*).
 
 ### Script gifts
 (`placed_gifts.py`, `itemboxes.py`.)

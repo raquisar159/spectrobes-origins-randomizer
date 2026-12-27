@@ -286,6 +286,19 @@ In a randomizer build:
 - A dug-up item isn't carried: the Child picks it up where it lies and it goes into the inventory.
 - Several digs can happen at once, so the dug counter can rise by more than 1 and another find's box can come up.
 
+### Many spots dug at once
+**Nothing is lost, but ten spots at once often give nine finds.** Two reasons, both the original game's:
+- **At most ten spots come up per dig,** as at most ten sparkles show. When one more spot is near, it can take the place of
+  a deposit, which then stays in the ground undug.
+- **The child gives up on a find it can't get to.** Minerals are collected within a second. A fossil or a Rock Block (so most
+  placed items) rises slowly and lies there; Rallen takes those near him, the child fetches the others one by one. Likely
+  (code at `0x801A4DF8`): a target it fails to reach goes off its list.
+
+- **Getting it:** walk to it, or dig again: a find left lying goes back into the ground by itself after about 25 seconds, and the
+  spot can be dug again without a reload. After leaving the area and coming back the spot is there too.
+- **It can't be lost for good:** the done flag is set only by the event that gives the item, so the spot comes back at every
+  load until then. For saving and for Retry this follows from the code; it wasn't played.
+
 ### Weapon models
 `dig_models.install` shows all 49 weapons at all three kinds of dig spot, with the fossils' rising object.
 
