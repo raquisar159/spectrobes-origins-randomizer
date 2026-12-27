@@ -27,7 +27,7 @@ Notes:
   row is still given once. Items no check gives (card-code rewards, dig items) are looked up by
   name in ItemTable. A progressive item (logic.PROGRESSIVE) gives the first row of its group not
   owned yet, with that row's item box (next_row_cmd). The lowest tier (logic.is_lowest) and traps get no item box, nor does
-  another player's item of that kind (ap_seed.TheirItem); but at a gift or a Stone Marker only traps have none
+  another player's item of that kind (ap_seed.TheirItem); but at a gift or a Stone Marker everything has one
   (logic.always_card). Doc: docs/randomizer/logic.md, *Checks give their placed items*.
 """
 import sys

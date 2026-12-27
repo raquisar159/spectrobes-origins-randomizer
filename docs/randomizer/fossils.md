@@ -371,7 +371,7 @@ Code: `tools/randomizer/ap_item.py`. One item stands for everything that belongs
 - **Model:** built from the player's own `ITEM/MINERAL_BLUE.brres` ([formats.md](../game/formats.md), *Models*). It takes the place of
   `CHARA/MDL/C000/C000_old.brres`, a developer's backup: no table, script or code names it.
   From `DATA/ITEM/` its name is `../CHARA/MDL/C000/C000_old`.
-- **Item box** (not for traps, nor for the lowest tier at dig spots, [logic.md](logic.md), *Items without a box*): "Obtained: Archipelago Item" with a picture of the ring. The picture is `item_pic/MEMO_029.tpl`, free
+- **Item box** (at dig spots not for traps and the lowest tier, [logic.md](logic.md), *Items without a box*): "Obtained: Archipelago Item" with a picture of the ring. The picture is `item_pic/MEMO_029.tpl`, free
   because all 30 Lost Memo pictures are the same file: the last memo's row uses `MEMO_028`.
 - **Why it replaces files:** a new file would make the disc's file list longer, into the heap block the randomizer uses ([code-patches.md](../game/code-patches.md)).
 - **Try it without a multiworld:** `--place "LOCATION=Archipelago Item"`. A seed without one is unchanged.

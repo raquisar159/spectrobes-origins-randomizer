@@ -746,17 +746,15 @@ def is_lowest(item):
     return any(word in item for word in LOWEST_TIER)
 
 
-def shows_box(item, tier=None, always=False):
+def shows_box(item, tier=None):
     """Whether finding an item shows its item box: not for the lowest tier and traps, whatever game they are for.
     tier: what the seed file says (TIERS); without it, an item of our own game goes by its name.
-    always: the item is at a place where always_card() is true: there only a trap has none."""
-    if always:
-        return tier != "trap"
+    Not asked where always_card() is true: there everything has one."""
     return tier in ("needed", "useful") if tier else not is_lowest(item)
 
 
 def always_card(location):
-    """Whether this check shows an item box for the lowest tier too: every gift and every Stone Marker.
+    """Whether this check shows an item box for any item, the lowest tier and traps too: every gift and every Stone Marker.
     Expansion Cubes 3 and 4 are dug up, so they aren't gifts here."""
     return location["kind"] == "monument" or location["kind"] == "gift" and location["source"].partition(":")[0] not in CUBE_DIG_SCRIPTS
 

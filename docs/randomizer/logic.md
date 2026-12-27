@@ -376,8 +376,8 @@ would both see Shard 162 missing and give it twice.
 ### Items without a box
 (`logic.shows_box`, `logic.always_card`, `Recipes.take`, `ap_seed.TheirItem`.)
 
-**At gifts and Stone Markers every item has its box**, the lowest tier and another player's filler too; only traps have none
-there. Expansion Cubes 3 and 4 are dug up, so they follow the rule for dig spots.
+**At gifts and Stone Markers every item has its box**, the lowest tier, another player's filler and traps too. A trap's has the
+ring of balls and its name ("Rallen's Ambush Trap"). Expansion Cubes 3 and 4 are dug up, so they follow the rule for dig spots.
 
 At dig spots, deposits and the log book there is no "Obtained:" box for:
 - the **lowest tier** (`LOWEST_TIER`: the seven plain minerals, Lost Memos, Kyptos), also in a seed
@@ -410,19 +410,15 @@ The item is given and the check sent as usual. What to know:
   a progressive item the row is only known in play, so the wait names each row it can have ended on.
   Talk gifts with no other condition also ask that their own talk was heard and the next one wasn't,
   so another box in the same area can't set them off.
-- **Nothing in the gift has a box** (only traps in it, *Items without a box*): the waiting event asks that the gift's event has run instead. An
-  event switches off when it starts, so an empty twin with the same condition (`quietGift<n>`) is added, and
-  `not eventEnabled(twin)` is true from the next frame on (the game does this itself in `wii_hasi_monument`). A twin,
-  because some gift events share a name.
 - **Shown first, given after the box** (cleaned fossils, coordinates): given with the box; the later
   event keeps only its story step.
 - **Tutorial gifts:** the chief's fossil, the Blue Mineral (1.6.7), the Orange Mineral (1.9.4) and the Evolve Mineral
   (1.10.1) are still given by the script, which needs them right after; the placed item comes on top. The table
   names the chief's fossil as the fossil shuffle left it.
 - **First Cosmobile** (1.1.6): the scene and the Cosmobile come as in the game, then the placed item and its box. Only the
-  story step waits for the box, since the next step (1.1.7) opens a tutorial; with no box it comes right after the item.
+  story step waits for the box, since the next step (1.1.7) opens a tutorial.
 - **Riding Spectrobe** has no box in the game: the placed item gets one (its name and picture: [fossils.md](fossils.md),
-  *Item box picture*), and the story step waits for it (no box: at once).
+  *Item box picture*), and the story step waits for it.
 - **Gifts you can get again:** Neal's Doldogo minerals (key 89) and the tavern's Rice Balls (key 21)
   give the placed item once, then the game's own. The tavern keeper offers the Rice Balls after you leave and come back.
   Neal gives once per visit: his own minerals come back after the area reloads.

@@ -64,9 +64,8 @@ class TheirItem(str):
         return self
 
     def show_card(self):
-        """It is at a gift or a Stone Marker (logic.always_card): a box for the lowest tier too."""
-        if self.dialog is None and logic.shows_box(self.item, self.tier, always=True):
-            self.dialog = ap_item.ROW
+        """It is at a gift or a Stone Marker (logic.always_card): a box whatever it is, a trap too."""
+        self.dialog = ap_item.ROW
 
     def __format__(self, spec):
         return format(f"{self.item} (for {self.owner}, {self.game})", spec)

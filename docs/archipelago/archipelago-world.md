@@ -73,7 +73,7 @@ from the file.
   - two people can't share one slot, and a lost save doesn't get its own items back by itself.
 - **Starting items** (`start_inventory`) are not in the patch: the client gives them.
 - **Other players' items** are the Archipelago Item with the owner's name in the box ([fossils.md](../randomizer/fossils.md), *Archipelago Item*). Item-link
-  group items count as another player's. Traps have no box, and what Archipelago calls filler has one only at gifts and Stone Markers ([logic.md](../randomizer/logic.md), *Items without a box*): the build
+  group items count as another player's. Traps and what Archipelago calls filler have a box only at gifts and Stone Markers ([logic.md](../randomizer/logic.md), *Items without a box*): the build
   file's `tier` says which (`needed`, `useful`, `lowest`, `trap`; a file without it still builds). The option
   `sparkle_hint` uses the tier too ([fossils.md](../randomizer/fossils.md), *Sparkle hint*).
 - **Item kinds:** an item some rule names is *progression* ([logic.md](../randomizer/logic.md), *Rules*; of the Expansion Cubes only

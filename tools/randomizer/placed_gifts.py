@@ -7,8 +7,7 @@ What it does:
   opens one item box per different item, one after another (itemboxes.py: the game alone would
   show only the last).
   Most stories wait for "the box of item X was closed"; that wait becomes "the last box closed".
-  Every item has its box, the lowest tier too (logic.always_card; not at the two Cube digs). Only a trap has none: with
-  nothing else in the gift, the story goes on at once (given_quietly).
+  Every item has its box, the lowest tier and traps too (logic.always_card; not at the two Cube digs).
   - Gifts the game shows first and gives after the box (cleaned fossils, coordinates): given
     together with their boxes; the event after the box keeps only its story step.
   - Tutorial gifts (KEEP: the chief's fossil, the Blue, Orange and Evolve Mineral): the script's own item is
@@ -84,11 +83,6 @@ class Gift:
             if dialog is not None and dialog not in self.boxes:
                 self.boxes.append(dialog)
 
-    @property
-    def quiet(self):
-        """No box opens for any of it."""
-        return not self.boxes and not self.groups
-
     def commands(self, s, last=None):
         """Command indexes: give everything, then the boxes (progressive ones first, so the last
         is a known row if any is). last: a row whose box the script opens itself afterwards."""
@@ -97,7 +91,7 @@ class Gift:
         return out + [s.add_cmd("startItemDialog", r) for r in self.boxes if r != last]
 
     def last_closed(self, s):
-        """Condition index: the last of commands()'s boxes was closed. Not for a quiet gift."""
+        """Condition index: the last of commands()'s boxes was closed."""
         if self.boxes:
             return s.add_cond("itemDialogClosed", self.boxes[-1])
         rows, n = list(self.groups.items())[-1]
@@ -107,16 +101,6 @@ class Gift:
                               s.add_cond("itemCount==", rows[i + 1], 0))
             out = s.add_cond("or", here, out)
         return out
-
-
-def given_quietly(s, cx):
-    """Condition index: the event with condition cx has run, from the next frame on; what a story waits for if no box opens.
-    An event switches off as it starts, and scripts ask for that with eventEnabled (the Stone Markers do). But that goes by
-    name, and gift events can share one. So a new event with a name of its own starts along with the gift's."""
-    s.add_event(f"quietGift{len(s.events)}", cx, [])
-    me, _, block = s.events[-1]
-    s.blocks[block].append(s.add_cmd("disableEvent", me))       # it is off by then; but no original event is empty
-    return s.add_cond("not", s.add_cond("eventEnabled", me))
 
 
 def next_rows_cmd(s, rows, n):
@@ -208,9 +192,6 @@ def patch_event(s, script, event, show, wait, gift):
     if (script, event) in NO_BOX:           # all but the story step now, that once the last box is closed
         drop = STEP if (script, event) in KEEP else STEP | GIVE
         step = [c for c in s.blocks[bx] if s.cmds[c][0] in STEP]
-        if gift.quiet:                      # nothing to wait for: the step stays here, last
-            s.blocks[bx] = [c for c in s.blocks[bx] if s.cmds[c][0] not in drop] + gift.commands(s) + step
-            return
         s.blocks[bx] = [c for c in s.blocks[bx] if s.cmds[c][0] not in drop] + gift.commands(s)
         s.add_event("placedGiftClosed", s.add_cond("and", s.add_cond("story==", *NO_BOX[script, event]),
                                                    gift.last_closed(s)), step)
@@ -232,16 +213,12 @@ def patch_event(s, script, event, show, wait, gift):
         replace_gives(s, bx, gift.commands(s) + [s.add_cmd("enableKey", key)])
         s.blocks.append([s.add_cmd("if", s.add_cond("keyEnabled", key), vanilla, bx)])
         s.events[show] = (name, cx, len(s.blocks) - 1)
-        if gift.quiet:                      # the first time only: later the game's own gift has its box
-            closed = given_quietly(s, s.add_cond("and", cx, s.add_cond("not", s.add_cond("keyEnabled", key))))
-        else:
-            closed = gift.last_closed(s)
-        closed = s.add_cond("or", closed, s.add_cond("itemDialogClosed", row))
+        closed = s.add_cond("or", gift.last_closed(s), s.add_cond("itemDialogClosed", row))
     else:
         replace_gives(s, bx, gift.commands(s))
         if wait is None:
             return
-        closed = given_quietly(s, cx) if gift.quiet else gift.last_closed(s)
+        closed = gift.last_closed(s)
     wname, wcx, wbx = s.events[wait]
     new = swap_closed(s, wcx, closed)
     if new == closed and s.conds[cx][0] == TALK_ENDED:

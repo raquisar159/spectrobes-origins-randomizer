@@ -188,7 +188,7 @@ a second time; on another computer they all come again.
 ## Traps in your own checks
 Your own items are given by the patched game, not by the client ([logic.md](../randomizer/logic.md), *Checks give their placed items*). A trap
 isn't something the game can hand over, so the client fires it. The check holds the "Archipelago Item" (`ap_item.py`), so you see its
-model as for any item of another player, but no item box ([logic.md](../randomizer/logic.md), *Items without a box*). The check's done flag
+model as for any item of another player, but an item box only at gifts and Stone Markers ([logic.md](../randomizer/logic.md), *Items without a box*). The check's done flag
 goes to the server, the server sends the trap back to you, and the client fires it like any other. AP's setting `items_handling` says
 whether the server also sends you items from your own world (`0b010`); the client skips your ordinary own items, which the game gave
 already. Without the client, nothing happens. Seeds built without AP have no traps.
