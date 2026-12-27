@@ -163,7 +163,7 @@ STORY_NEEDS = {MARKER_STEP: ("Cosmokey",), "7.2.0": (CUBE,), "7.3.17": (*item_do
 COPIES_NEEDED = {CUBE: 1, PROGRESSIVE["progressive_cubes"][0]: 1, BATTLE_SLOT: BATTLE_NEEDED}
 # Rules added after Archipelago seeds were made, oldest first. build_table(rules=n) = the table with only the first n of
 # them, to know an older seed (placed_items.py); add_later_rules puts them on an older build's table.
-LATER_RULES = ("bridge", "marker step", "rock", "flyer", "free checks", "out of reach")
+LATER_RULES = ("bridge", "marker step", "rock", "flyer", "free checks", "out of reach", "stone")
 # Two story digs are high up and take only a child that flies: DOL_NUMA's at 2.4.5 and KOG_SIREN_B's at 3.6.5. The first is
 # enough for the rule, as every later step needs it too. A flyer is a child with CreatureTable byte 7 = 1, not one of
 # property Sky; child rows are never shuffled (logic.md, *A flying child*).
@@ -226,6 +226,10 @@ BRIDGE = ("WII_HASI", "1.7.0", {"KASEKI_04", "KASEKI_M_01", *(f"MIN_{n}" for n i
 # Aurora Pass: a rock (gimmick 0, wall GM_WALL_02) shuts off the north of the area until a child digs it away at 3.6.5
 # (kog_siren_b's event 0). The player always comes from the south; these dig spots lie behind it (logic.md, *Aurora Pass*).
 ROCK = ("KOG_SIREN_B", "3.7.0", {"KASEKI_02", *(f"MIN_{n:02}" for n in (2, 3, *range(22, 29)))})
+# Thunder Crag: a gap that a stone (wall WALL_STONE) bridges only once a flying child has dug it loose at 2.4.5. The player
+# comes from the Tree of Life's side; these dig spots lie across (logic.md, *Thunder Crag*). With early entry they wait
+# anyway (warp_layout.READY). Glow Moss Cave's exit, across too, has the same step in GATES.
+STONE = ("DOL_NUMA", "2.4.5", {"KASEKI_01", *(f"MIN_{n}" for n in range(36, 41))})
 # ways in that are scripts, not load zones: (from, to, rule, where it comes from)
 SCRIPTED = [("SLA_TOWER_803", "SLA_TOWER_TOP", None, "sla_f803 moveScript(84)")]
 
@@ -336,7 +340,7 @@ def build_table(facts, options=None, seed=None, doors=None, rules=None, closed_c
         for name in ("early_entry_one_chapter", "early_entry_no_limit"):
             del opts[name]
     locations, entrances, events, milestones = [], [], [], dict(MILESTONES)
-    walls = [wall for wall, known in ((BRIDGE, "bridge"), (ROCK, "rock")) if known in has]     # way shut until a step: (area, step, spots)
+    walls = [wall for wall, known in ((BRIDGE, "bridge"), (ROCK, "rock"), (STONE, "stone")) if known in has]     # way shut until a step: (area, step, spots)
     unknown_walls = {wall[0] for wall in (BRIDGE, ROCK) if wall not in walls}
     for area, at, _ in (BRIDGE, ROCK):
         if area in unknown_walls:
@@ -585,6 +589,7 @@ def add_later_rules(table):
         if e["item"] == f"Story {MARKER_STEP}" and COSMOKEY not in rule_names(e["rule"]):
             e["rule"] = ("all", e["rule"], COSMOKEY)
     add_rock(table)
+    add_stone(table)
 
 
 def any_axe(table):
@@ -623,6 +628,16 @@ def add_rock(table):
     for x in table["locations"] + table["entrances"]:
         if x["name"] in far and x["rule"] is None:
             x["rule"] = late
+
+
+def add_stone(table):
+    """Put STONE's rule on the far spots of a finished table made without it (an older build's fill.json), in place. Every
+    table has the step; with early entry the spots have the rule already."""
+    area, at, names = STONE
+    far = {f"{area} {n}" for n in names}
+    for l in table["locations"]:
+        if l["name"] in far and l["rule"] is None:
+            l["rule"] = f"Story {at}"
 
 
 # ---- log book checks ----

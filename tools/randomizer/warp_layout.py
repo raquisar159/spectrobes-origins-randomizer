@@ -146,7 +146,7 @@ def _mins(*numbers):
 EVERY = "every"
 FREE = {"KOG_DOUKUTU": EVERY, "KOG_SIREN_B": EVERY,         # what the rock hides there has its own rule (logic_table.ROCK)
         "DOL_NUMA": {"KASEKI_02", "KASEKI_03", "memo spot", "fossil pool 63", "fossil pool 64",
-                     *_mins(*range(1, 36))},      # not across the stone: KASEKI_01, MIN_36 to MIN_40
+                     *_mins(*range(1, 36))},      # not across the stone (logic_table.STONE)
         "DOL_ISEKI": _mins(*range(1, 8)), "BAH_KAZAN_B": _mins(1, 2, 3)}
 AHEAD = 1                       # one_chapter: how many chapters ahead an area on the way to a scene may be
 

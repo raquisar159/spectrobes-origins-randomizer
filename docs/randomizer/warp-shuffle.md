@@ -94,7 +94,7 @@ What the build does so that an early visit can't break anything:
   |---|---|---|
   | Ice Cavern `KOG_DOUKUTU` | 3.3.3 | everything: all dig spots are on the lower level |
   | Aurora Pass `KOG_SIREN_B` | 3.7.0 | everything but the spots behind the rock (`ROCK`, a rule of their own) |
-  | Thunder Crag `DOL_NUMA` | 2.4.5 | all but `KASEKI_01` and `MIN_36`-`40`, across the stone; the Stone Marker waits too (its place isn't verified) |
+  | Thunder Crag `DOL_NUMA` | 2.4.5 | all but `KASEKI_01` and `MIN_36`-`40`, across the stone (`STONE`, their rule in every mode); the Stone Marker waits too, though by the collision file it is on the near side |
   | Green Ruins B1 `DOL_ISEKI` | 2.6.0 | only `MIN_01`-`07` |
   | Fire Ruins B1 `BAH_KAZAN_B` | 6.2.3 | only `MIN_01`-`03`. More may be free: a wall that looks open in the game stands in the file |
   | Fire Ruins B3 `BAH_KAZAN_D` | 6.4.3 | nothing (not examined fully) |

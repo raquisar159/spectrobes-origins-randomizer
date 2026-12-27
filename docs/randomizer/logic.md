@@ -146,6 +146,12 @@ an older build (`add_later_rules`).
   `22`-`28`: no way to them over the collision map while the wall stands) and the exit to Shining Plaza need `Story 3.7.0`;
   the other 20 spots don't. The treasures the script switches off before 3.7 (30-32) are the Dark Crystals `TY_01`-`03`,
   never checks.
+- **Thunder Crag** (`STONE`): a gap in `DOL_NUMA` that a stone bridges only once a flying child has dug it loose at 2.4.5
+  (wall `WALL_STONE`). Its 6 far spots (`KASEKI_01`, `MIN_36`-`40`: no way to them over the collision map while the wall
+  stands) need `Story 2.4.5`; the other 37 spots, the memo spot, both fossil pools and the Stone Marker don't. Without the
+  rule the only early flying child could lie behind the very dig that needs it. With early entry these spots wait anyway
+  (`warp_layout.READY`). An older seed gets the rule in the Tracker tab ("stone" in `LATER_RULES`), but the rule can't mend
+  its placement.
 - **A flying child** (`FLYER`, from the game files): two story digs are high up and take only a child that flies,
   `DIGW_01` in `DOL_NUMA` (2.4.5) and in `KOG_SIREN_B` (3.6.5, the rock). `Story 2.4.5` needs `Child: flying`, and so does
   every later step. It holds with a fossil item of one of the seven flyers, or a fossil pool that has one. Flying is byte 7
