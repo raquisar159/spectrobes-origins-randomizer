@@ -18,20 +18,21 @@ from PIL import Image, ImageDraw, ImageOps
 ICON = Path(__file__).with_name("icon.ico")
 SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
 FINE = 8                                    # drawn this many times larger, then made smaller: smooth edges
-EDGE = (150, 140, 240)                      # the die's rounded edges, between its faces
+EDGE = (142, 112, 232)                      # the die's rounded edges, between its faces
 SHELL, SHADE, SPOT = (250, 202, 98), (92, 48, 30), (110, 215, 255)
+PIT, GLINT = (26, 22, 84), (190, 168, 255)     # a spot is a hollow: dark under its upper rim, a glint on its lower one
 TURNS, TIGHT = 2.6, 0.17                    # the shell: how often it goes round, how fast it gets smaller
 TALL, WIDE = 0.485, 0.42                    # from the die's middle to its top corner, and to its side ones
 # Its corners, clockwise from the top, and the three faces we see: where a face's own top left, top right and bottom left
-# corners are, its colours from top to bottom, and its spots.
+# corners are, its colours from top to bottom, and its spots. One purple; only the light differs from side to side.
 CORNERS = [(0.5, 0.5 - TALL), (0.5 + WIDE, 0.5 - TALL / 2), (0.5 + WIDE, 0.5 + TALL / 2),
            (0.5, 0.5 + TALL), (0.5 - WIDE, 0.5 + TALL / 2), (0.5 - WIDE, 0.5 - TALL / 2)]
 MIDDLE = (0.5, 0.5)
 # The shell stands for the 6, so with the 2 and the 3 beside it the opposite sides (5, 4 and 1, unseen) add up to 7,
 # and they go round this corner the way they do on a real die.
-FACES = {"top": ((CORNERS[5], CORNERS[0], MIDDLE), ((112, 72, 204), (92, 56, 184)), [(0.25, 0.25), (0.5, 0.5), (0.75, 0.75)]),
-         "right": ((MIDDLE, CORNERS[1], CORNERS[3]), ((104, 48, 176), (66, 28, 122)), []),
-         "left": ((CORNERS[5], MIDDLE, CORNERS[4]), ((40, 62, 176), (24, 34, 112)), [(0.27, 0.27), (0.73, 0.73)])}
+FACES = {"top": ((CORNERS[5], CORNERS[0], MIDDLE), ((106, 64, 198), (92, 54, 182)), [(0.25, 0.25), (0.5, 0.5), (0.75, 0.75)]),
+         "right": ((MIDDLE, CORNERS[1], CORNERS[3]), ((86, 46, 168), (66, 34, 138)), []),
+         "left": ((CORNERS[5], MIDDLE, CORNERS[4]), ((78, 44, 160), (60, 32, 130)), [(0.27, 0.27), (0.73, 0.73)])}
 
 
 def draw(size):
@@ -46,9 +47,9 @@ def draw(size):
             face.putpixel((0, y), (*(round(a + (b - a) * y / side) for a, b in zip(*colors)), 255))
         face = face.resize((side, side))
         d = ImageDraw.Draw(face)
-        spot = side * (0.13 if small else 0.1)
+        spot = side * (0.135 if small else 0.125)
         for x, y in spots:
-            d.ellipse((side * x - spot, side * y - spot, side * x + spot, side * y + spot), fill=SPOT)
+            hollow(d, side * x, side * y, spot, (0.7, -0.7) if corners[2] == MIDDLE else (0, -1), small)
         if not spots:
             shell(d, side, small)
             face = ImageOps.mirror(face)        # this way round, the slant doesn't stretch it
@@ -58,6 +59,20 @@ def draw(size):
         face.putalpha(shape)
         image.alpha_composite(lay(face, corners, n))
     return image.resize((size, size), Image.LANCZOS)
+
+
+def hollow(d, x, y, r, up, small):
+    """A spot pressed into the die, lit from above. up: which way the picture's top is on this face."""
+    def disc(size, shift, color):
+        a, b = x - up[0] * r * shift, y - up[1] * r * shift
+        d.ellipse((a - r * size, b - r * size, a + r * size, b + r * size), fill=color)
+    if not small:
+        disc(1.04, 0.14, GLINT)
+    disc(1, 0, PIT)
+    steps = 24                                  # from the dark rim down to the lit floor
+    for i in range(steps + 1):
+        part = i / steps
+        disc(0.97 - 0.29 * part, 0.03 + 0.25 * part, tuple(round(a + (b - a) * min(1, part ** 1.3 * 1.1)) for a, b in zip(PIT, SPOT)))
 
 
 def body(d, n):
