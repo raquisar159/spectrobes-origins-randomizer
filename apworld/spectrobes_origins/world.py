@@ -12,7 +12,7 @@ from collections import Counter
 from functools import cache
 
 from BaseClasses import Item, ItemClassification, Location, LocationProgressType, Region, Tutorial
-from Fill import FillError, fill_restrictive
+from Fill import FillError, fill_restrictive, sweep_from_pool
 from worlds.AutoWorld import WebWorld, World
 from worlds.Files import APPlayerContainer
 
@@ -254,6 +254,43 @@ class SpectrobesOriginsWorld(World):
         for player in sorted(asked):        # spare Expansion Cubes: not progression, so not for another player's priority locations
             left += place([i for i in keys if i.player == player and not i.advancement], rest, [l for l in spots if l.player == player])
         return left
+
+    # ---- key_items_important: then what else goes to the priority locations ----
+
+    @classmethod
+    def asked_for_important(cls, multiworld):
+        return any(w.values["key_items_important"] for w in multiworld.get_game_worlds(GAME))
+
+    @classmethod
+    def stage_fill_hook(cls, multiworld, progression, useful, filler, locations):
+        """Archipelago's own fill of the priority locations, done here because its last step stops the whole generation when an
+        item fits in none of those still free ("No more spots to place 1 items"): a fossil can be left when all that is free
+        lies behind that fossil. Here such an item stays in the pool, and the normal fill puts it at any check.
+        Otherwise the same steps in the same order, so the same seed gives the same game."""
+        free = [l for l in locations if l.progress_type == LocationProgressType.PRIORITY]
+        if not free or not cls.asked_for_important(multiworld):
+            return
+        for minor in (False, True):             # deprioritized items (our fossils) only get what the others leave free
+            items = [i for i in progression if not i.location and i.deprioritized == minor]
+            others = [i for i in progression if not i.location and i.deprioritized != minor]
+            for one_each in (True, False):
+                if free and items:
+                    fill_restrictive(multiworld, sweep_from_pool(multiworld.state, others), free, items, swap=False,
+                                     single_player_placement=multiworld.players == 1 and not multiworld.groups,
+                                     allow_partial=True, one_item_per_player=one_each, name="Spectrobes priority")
+        progression[:] = [i for i in progression if not i.location]
+        for l in free:                          # or Archipelago would do its own priority fill after all
+            l.progress_type = LocationProgressType.DEFAULT
+        first = set(free)
+        locations[:] = free + [l for l in locations if not l.item and l not in first]    # these first, as Archipelago does
+
+    @classmethod
+    def stage_post_fill(cls, multiworld):
+        """Lock the priority locations, as Archipelago does after its own fill of them: progression balancing moves nothing there."""
+        if cls.asked_for_important(multiworld):
+            for l in multiworld.get_filled_locations():
+                if l.progress_type == LocationProgressType.PRIORITY:
+                    l.locked = True
 
     def set_rules(self):
         self.multiworld.completion_condition[self.player] = lambda state: state.has(logic.GOAL, self.player)

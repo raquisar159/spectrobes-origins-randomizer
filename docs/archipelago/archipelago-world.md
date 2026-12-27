@@ -94,6 +94,9 @@ from the file.
     else takes the places first. The Bridge Pass stays in the player's own game.
   - Needed fossils are `progression_deprioritized`: they may be at any check, yours or not. Another game's items of that
     kind may also be at your small checks.
+  - `stage_fill_hook` in `world.py` fills the priority locations in AP's place, with AP's own steps. AP's last step would stop the
+    whole generation ("No more spots to place 1 items") when the last fossil opens the way to every important place still free;
+    here such a fossil goes to any check. `stage_post_fill` then locks the places, as AP does.
   - AP fills priority locations with progression first, so what the key items leave free goes to the other players' needed items.
 - **Starting pair:** AP reads the word `random` as "any value", so the value is named `random_adults`
   there. `random` in a file still means random adults, and the slot data has the randomizer's name.
