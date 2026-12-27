@@ -1,0 +1,32 @@
+# Secrets (never commit)
+.env
+
+# Your own settings (paths on your computer)
+config.json
+
+# Game files: copyrighted, never commit or share them
+*.iso
+*.rvz
+*.wbfs
+*.ciso
+*.gcz
+*.wia
+game/
+output/
+
+# Python clutter
+__pycache__/
+*.pyc
+.venv/
+
+# Decoded game files (tools/research/decode_all.py): derived from game files, never commit
+decoded/
+
+# Analysed Ghidra project (tools/research/ghidra/): built from main.dol, ~330 MB, never commit
+ghidra-project/
+
+# Notes for this computer only
+CLAUDE.local.md
+
+# Tests: local only (they need the unpacked game)
+tests/

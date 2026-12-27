@@ -1,0 +1,158 @@
+SPECTROBES: ORIGINS RANDOMIZER - START HERE
+
+This program makes a shuffled version of Spectrobes: Origins, so every
+playthrough is different: other starting Spectrobes, other evolutions, other
+enemies, and items in other places. It never changes your game file.
+
+It is a beta. Most of it has been tried in the game, but the newest
+settings have not been played from start to finish yet. Save often, and use
+more than one save slot.
+
+
+WHAT IS IN THIS FOLDER
+
+  Spectrobes Randomizer.exe   the program; nothing to install, no Python needed
+  START HERE.txt              this guide
+  spectrobes_origins.apworld  only for shared games (last part of this guide)
+  CREDITS.txt, LICENSE.txt    whose work this builds on, and what you may do with it
+
+
+WHAT YOU NEED YOURSELF
+
+  1. A 64-bit Windows 10 or 11 computer that can run Wii games in Dolphin,
+     with about 6 GB free on drive C: for the setup. About 250 MB stays in use.
+
+  2. Your own copy of Spectrobes: Origins, the USA version (game ID RXXE4Q),
+     as a file (.rvz, .iso, .wbfs, .ciso or .gcz). Other versions are refused.
+     The game is not in this folder, and we can't send it to you. How to make
+     the file from your own disc:
+     https://dolphin-emu.org/docs/guides/ripping-games/
+
+  3. The Dolphin emulator, free, from https://dolphin-emu.org/download/
+     Take the newest release. This was tested with version 2612; versions from
+     before the middle of 2024 are too old. Unpack it into a folder of its own.
+     If Dolphin doesn't start, install Microsoft's Visual C++ package first:
+     https://aka.ms/vc14/vc_redist.x64.exe
+
+
+SET UP (once, a few minutes)
+
+  1. Put Spectrobes Randomizer.exe in any folder you like and double-click it.
+     Windows may say "Windows protected your PC", because the program has no
+     paid signature. If you trust the person who sent it to you, click
+     "More info", then "Run anyway".
+
+  2. Beside "Game file", click Browse and choose your game file.
+
+  3. Beside "Dolphin folder", click Browse and choose the folder that
+     Dolphin.exe is in.
+
+  4. Leave "Archipelago folder" as it is. It is only for shared games.
+
+  5. Click "Set up" and wait. It unpacks what it needs from your game. When it
+     is done, the window shows all the options.
+
+
+START A RANDOM PLAYTHROUGH
+
+  1. Leave the seed empty for a random game, or type a number. The same number
+     with the same settings and the same version gives the same game.
+
+  2. Change any options you like, or leave them: they are ready to play. Hold
+     the mouse over an option to read what it does.
+
+  3. Click "Build + play". Dolphin starts with the shuffled game.
+
+  4. The first time, Dolphin may ask whether it may send usage statistics.
+     Either answer is fine.
+
+  5. If the game asks "Create a save file for this game?", choose YES. "No" is
+     already selected, so look before you press A.
+
+  6. Choose New Game. Don't go on from a save of the normal game.
+
+  7. Leave the randomizer's window open while you play (you can minimize it).
+     The keys R, F, Space and V below only work while it is open.
+
+
+CONTROLS
+
+A new Dolphin already has these for keyboard and mouse. If yours is set up
+differently, look in Dolphin under Controllers: Wii Remote 1 must be on, with
+the Nunchuk as its extension.
+
+  Mouse               point at the screen
+  Left / right click  A / B
+  W A S D             walk (the Nunchuk's stick)
+  Left Ctrl           C
+  Left Shift          Z
+  Q / E               - / +
+  Arrow keys          the Wii Remote's direction pad
+  1 / 2               1 / 2
+  Enter               Home
+
+These do what swinging the controllers does:
+
+  R                   Go! (search, dig, attack); hardest hammer hit;
+                      blue note of the awakening song
+  F                   Come back!; light hammer hit; pink note of the song
+  Space               dodge roll in a fight; pets your child Spectrobe when
+                      you are next to it
+  V (hold)            shield, in a fight, once you have one
+
+You can change those four in the randomizer's Keys tab.
+
+
+GO ON ANOTHER DAY
+
+Open the randomizer, leave the seed and the options as they are, click
+"Build + play" and load your save. Keep one seed for a whole playthrough: with
+another seed your saved Spectrobes turn into different ones. For the same
+reason, don't switch to a newer version of the program halfway.
+
+
+GOOD TO KNOW
+
+  - The Tracker tab shows which places you can reach now, with maps.
+  - Stuck? "Open output folder" has spoiler.txt, a list of where everything is.
+  - Dig spots that sparkle red hold something you need, or a Lost Memo.
+    Turquoise ones hold something useful.
+  - The HD textures tab is optional. It needs a good graphics card, a download
+    and a lot of time and disk space.
+  - "Keys do nothing": click in the game's window once, and check that the
+    randomizer is still open. Its Keys tab says whether the game hears them.
+  - "No DolphinTool.exe in that folder": choose the folder with Dolphin.exe in
+    it. "DolphinTool failed": your Dolphin may be too old; get the newest one.
+  - Something went wrong? Send the person who gave you this a picture of the
+    randomizer's window, the seed, and what you were doing.
+  - To remove everything: delete this folder, and the folder you get when you
+    type %LOCALAPPDATA%\Spectrobes Randomizer in Explorer's address bar.
+    Dolphin, your game file and your saves stay.
+
+
+PLAYING WITH OTHERS (optional; skip this to play alone)
+
+In a shared game, everyone's items are spread over everyone's games. It needs
+Archipelago, free, version 0.6.7 or newer:
+https://github.com/ArchipelagoMW/Archipelago/releases
+
+If you are in the middle of a shared game, finish it before you do this: a game
+made with an older version doesn't go on with these files.
+
+Once:
+  1. Install Archipelago.
+  2. Double-click spectrobes_origins.apworld from this folder, then close and
+     open the Archipelago Launcher again. Everyone who plays Spectrobes, and
+     whoever makes the shared game, needs this same file (version 0.18.0).
+  3. In the randomizer, tick "Archipelago". Type your name; everyone needs a
+     different one. Choose your options, click "Save .yaml..." and send that
+     file to whoever makes the shared game.
+
+To play:
+  1. You get a file ending in .apspectrobes and an address. Put the file beside
+     Spectrobes Randomizer.exe.
+  2. Close Dolphin. Tick "Archipelago" and click "Play the shared game". It
+     builds the game and starts Dolphin and the Archipelago window.
+  3. Type the address at the top of the Archipelago window, press Connect, and
+     choose New Game in the game. To go on another day, do the same and load
+     your save.

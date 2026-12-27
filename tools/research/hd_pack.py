@@ -1,0 +1,410 @@
+"""HD texture pack: makes sharper versions of the game's pictures with an AI upscaler, for Dolphin to show.
+
+What it does:
+  Takes the pictures that textures.py finds, enlarges them 4x with Real-ESRGAN on this computer's graphics card, and writes
+  them under the names Dolphin looks for. Nothing is sent anywhere, and the game's files stay as they are.
+  Left out: areas (unless asked for), effects, menus in other languages than the US game's, and pictures of 8 pixels or a single colour.
+
+How to run (from the project folder, after: python tools/sr.py textures count):
+  python tools/sr.py hd_pack --upscaler FOLDER              the whole pack, in output/hd-pack/RXXE4Q/
+  python tools/sr.py hd_pack --upscaler FOLDER --only WORD  only pictures with WORD in the file or texture name
+  python tools/sr.py hd_pack --upscaler FOLDER --areas      also the areas (ground, walls, trees), at 2x
+  FOLDER: the unpacked Real-ESRGAN ncnn zip (docs/randomizer/hd-textures.md). Stopped halfway? Run it again: it goes on.
+  To use the pack: copy RXXE4Q into Load/Textures of Dolphin's user folder and tick Load Custom Textures.
+
+Notes:
+  Needs the Pillow picture library (pip install pillow), the only tool here that needs more than Python.
+  The pack is game data: it stays under output/ (gitignored). Never commit or share it.
+  The settings window's HD textures tab does all of this for players (tools/randomizer/hd_textures.py).
+  Works in batches with pauses, so a game running at the same time keeps most of the graphics card.
+
+Details
+  small(): the AI leaves noise in the lowest bits of the colours, which PNG can't compress; rounding it away nearly halves the pack.
+  Colour and transparency are enlarged apart (NAME.png and NAME.a.png), since the upscaler only smooths transparency. Colour is
+  first spread into the see-through part, or its black would show as a dark edge. Each result is made small again and
+  compared with the original; one that differs too much is replaced by a plain enlargement and listed in plain.txt.
+  Models: each picture gets both names, with and without _m (docs/randomizer/hd-textures.md, Names), as two names for one file on disk.
+"""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # tools/: so "from randomizer.gamedata import ..." works
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import time
+from concurrent.futures import ProcessPoolExecutor
+
+from randomizer.gamedata import GAME, STAGE_LIST, own_dlls, read_stage_list
+from research.textures import WORKERS, dolphin_name, kind, listed, repeats, rgba, textures
+
+OUT = Path(__file__).resolve().parents[2] / "output" / "hd-pack"
+SKIP = ("areas", "effects")                                # areas only with --areas
+NO_PICTURE = ("0", "1", "2", "3")                          # grey formats: in areas these are light, shadow and masks
+OTHER_LANGUAGE = re.compile(r"/(jp|fr|de|it|es|ne)[/.]", re.I)      # the US game reads us; ne is Dutch
+# The first is cleanest on words and small numbers; the second is made for photos, softer on ground, rock and rough skin.
+MODEL = {"menus and text": "realesr-animevideov3", "areas": "realesrgan-x4plus", "enemies": "realesrgan-x4plus",
+         "bosses": "realesrgan-x4plus"}
+SCALE = {"areas": 2}                                       # the rest 4: ground is seldom seen closer (docs/randomizer/hd-textures.md)
+OTHER_MODEL = "realesrgan-x4plus-anime"                    # crispest on people and Spectrobes
+BORDER = 16                     # pixels put round each picture: one 8 pixels thin crashes the graphics driver
+BATCH, PAUSE = 60, 1.0          # pictures at a time, seconds between
+TOO_DIFFERENT = 12              # average difference (of 255) from the original
+NOISE = 40                      # the same for areas before give_back(): smeared grass is at most 26, noise far more
+STEP, BUSY = 4, 12              # colours are rounded to steps of 4 where they differ by 12 or more within 5x5 pixels, else of 2
+EDGE = 8                        # pixels round what can be seen that keep their colour, for smooth edges
+running = None                  # the upscaler at work now (run_upscaler)
+
+
+def area_files(game=GAME):
+    """The area files that the game's stage lists name, and the gimmicks: about half of STAGE/ is never loaded.
+    game: the unpacked game folder; of STAGE it needs Fld, Gimmick and List."""
+    out = {p.relative_to(game).as_posix().lower() for p in (game / "STAGE/Gimmick").rglob("*.brres")}
+    for _, text in read_stage_list((game / STAGE_LIST).read_bytes()):
+        lines = (game / text).read_text("latin1").splitlines() if (game / text).is_file() else []
+        for line in lines:
+            if not line.startswith("MINI_MAP"):
+                out |= {f"stage/fld/{f}".lower() for f in re.findall(r'"([^"]+\.brres)"', line.split("//")[0], re.I)}
+    return out
+
+
+def wanted(row, areas=()):
+    if kind(row[0]) == "areas":
+        return row[0].lower() in areas and str(row[5]) not in NO_PICTURE and max(int(row[3]), int(row[4])) > 8
+    return (kind(row[0]) not in SKIP and not OTHER_LANGUAGE.search(row[0]) and "/gomi/" not in row[0]      # gomi: rubbish
+            and max(int(row[3]), int(row[4])) > 8)
+
+
+def spread_colour(im):
+    """The picture without transparency, its colours carried on into the see-through part."""
+    from PIL import Image, ImageFilter
+    clear = im.getchannel("A").point(lambda v: 255 if v == 0 else 0)
+    out = im.convert("RGB")
+    if clear.getbbox():
+        under = Image.new("RGB", im.size)
+        for radius in (32, 8, 3, 1):
+            near = im.convert("RGBa").filter(ImageFilter.BoxBlur(radius)).convert("RGBA")
+            under.paste(near.convert("RGB"), mask=near.getchannel("A").point(lambda v: 255 if v else 0))
+        out.paste(under, mask=clear)
+    return out
+
+
+def tiles(im):
+    """(sideways, up and down): do the picture's opposite edges fit together, as in one made to repeat?"""
+    from PIL import Image, ImageChops, ImageStat
+    def apart(p, q):
+        return max(ImageStat.Stat(ImageChops.difference(p, q)).mean)
+    out = []
+    for flat in (im.convert("RGB"), im.convert("RGB").transpose(Image.TRANSPOSE)):
+        w, h = flat.size
+        first, second, last = (flat.crop((x, 0, x + 1, h)) for x in (0, 1, w - 1))
+        before = flat.crop((w - 2, 0, w - 1, h))
+        out.append(apart(first, last) <= max(6, 1.6 * max(apart(first, second), apart(before, last))))
+    return tuple(out)
+
+
+def bordered(im, wrap=(False, False)):
+    """The picture with BORDER more pixels on every side: its outermost ones repeated or, where wrap says so
+    (sideways, up and down), the opposite side's, so that a repeating picture still fits itself afterwards."""
+    from PIL import Image
+    w, h, b = *im.size, BORDER
+    if any(wrap):
+        across, down = b if wrap[0] else 0, b if wrap[1] else 0
+        big = Image.new(im.mode, (w + 2 * across, h + 2 * down))
+        for x in range(across % w - w if across else 0, w + 2 * across, w):
+            for y in range(down % h - h if down else 0, h + 2 * down, h):
+                big.paste(im, (x, y))
+        if all(wrap):
+            return big
+        edge = bordered(big)
+        return edge.crop((across, down, edge.width - across, edge.height - down))
+    out = Image.new(im.mode, (w + 2 * b, h + 2 * b))
+    wide = Image.new(im.mode, (w + 2 * b, h))
+    wide.paste(im.crop((0, 0, 1, h)).resize((b, h)), (0, 0))
+    wide.paste(im.crop((w - 1, 0, w, h)).resize((b, h)), (w + b, 0))
+    wide.paste(im, (b, 0))
+    out.paste(wide.crop((0, 0, w + 2 * b, 1)).resize((w + 2 * b, b)), (0, 0))
+    out.paste(wide.crop((0, h - 1, w + 2 * b, h)).resize((w + 2 * b, b)), (0, h + b))
+    out.paste(wide, (0, b))
+    return out
+
+
+def take(job):
+    """Writes one game file's pictures to work/in; returns [(name, kind, format, levels)]."""
+    from PIL import Image
+    file, rows = job
+    data = (GAME / file).read_bytes()
+    found, done = textures(data, file), []
+    again = repeats(data) if kind(file) == "areas" else {}
+    for r in rows:
+        t = next(t for inside, t in found if inside == r[1] and t[0] == r[2])
+        im = Image.frombytes("RGBA", t[1:3], rgba(t))
+        if all(low == high for low, high in im.getextrema()):
+            continue
+        name = dolphin_name(t)
+        im.save(OUT / "work/original" / f"{name}.png")
+        spread = im.convert("RGB") if t[3] in (0, 1) else spread_colour(im)
+        wrap = tuple(a and b for a, b in zip(again.get(t[0], (False, False)), tiles(spread)))
+        bordered(spread, wrap).save(OUT / "work/in" / f"{name}.png")
+        low, high = im.getextrema()[3]
+        if t[3] not in (0, 1) and low < high:
+            bordered(im.getchannel("A").convert("RGB"), wrap).save(OUT / "work/in" / f"{name}.a.png")
+        done.append((name, kind(file), t[3], int(r[6])))
+    return done
+
+
+def difference(new, old):
+    """How far the new picture, made small again, is from the original: the average over what can be seen."""
+    from PIL import Image, ImageChops, ImageStat
+    flat = [Image.alpha_composite(Image.new("RGBA", old.size, (128, 128, 128, 255)), i).convert("RGB")
+            for i in (new.resize(old.size, Image.BOX), old)]
+    return max(ImageStat.Stat(ImageChops.difference(*flat)).mean)
+
+
+def give_back(new, old):
+    """Adds to the enlarged picture new what it lost of old: made small again it is old, only finer. AI smears grass."""
+    from PIL import Image, ImageChops
+    half = ImageChops.subtract(old, new.resize(old.size, Image.BOX), 2, 128).resize(new.size, Image.BICUBIC)
+    for _ in range(2):                                      # half the difference, twice: a whole one doesn't fit in 0-255
+        new = ImageChops.add(new, half, 1, -128)
+    return new
+
+
+def finish(job):
+    """Puts one picture together, checks it and writes it into the pack; returns its name if the AI version was dropped."""
+    from PIL import Image
+    name, what, fmt, levels = job
+    old = Image.open(OUT / "work/original" / f"{name}.png").convert("RGBA")
+    scale = SCALE.get(what, 4)
+    size = (old.width * scale, old.height * scale)
+    up, up_alpha = (OUT / "work/up" / f"{name}{end}.png" for end in ("", ".a"))
+    inner = (BORDER * 4, BORDER * 4, (BORDER + old.width) * 4, (BORDER + old.height) * 4)
+
+    def cut(path, mode):
+        """The upscaler's 4x picture without its border, at the size the pack gets."""
+        nonlocal noise
+        whole = Image.open(path).convert(mode)
+        if whole.size != ((old.width + 2 * BORDER) * 4, (old.height + 2 * BORDER) * 4):
+            return whole                                    # not what was asked for: the check below drops it
+        if scale == 4:
+            return whole.crop(inner)
+        whole = whole.resize([n * scale // 4 for n in whole.size], Image.BOX)
+        if mode == "RGB":                                   # with the border on, so that repeating pictures still fit
+            seen = Image.open(OUT / "work/in" / path.name).convert(mode)
+            noise = difference(whole.convert("RGBA"), seen.convert("RGBA")) > NOISE
+            whole = give_back(whole, seen)
+        return whole.crop([n * scale // 4 for n in inner])
+
+    plain = old.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
+    dropped, noise = None, False
+    if up.exists():
+        new = cut(up, "RGB")
+        if fmt in (0, 1, 2, 3):                    # grey pictures stay grey
+            new = new.convert("L").convert("RGB")
+        if fmt in (0, 1):
+            alpha = new.convert("L")
+        elif up_alpha.exists():
+            alpha = cut(up_alpha, "L")
+        else:
+            alpha = plain.getchannel("A").resize(new.size)
+        new.putalpha(alpha)
+    if not up.exists() or new.size != size or noise or difference(new, old) > TOO_DIFFERENT:
+        new, dropped = plain, name
+    folder = OUT / "RXXE4Q" / what.replace(",", "").replace(" ", "-")
+    folder.mkdir(parents=True, exist_ok=True)
+    names = [name]
+    if what != "menus and text":
+        base = name.replace("_m_", "_")
+        names = [base, re.sub(r"^(tex1_\d+x\d+)_", r"\1_m_", base)]
+    first = folder / f"{names[-1]}.png"
+    if levels > 1 or what == "areas":           # Dolphin uses these also where the game's texture has none: no flicker far away
+        for n in range(1, 12 if what == "areas" else levels + 2):
+            w, h = size[0] >> n, size[1] >> n
+            if not (w and h) or what == "areas" and min(w, h) < 4:
+                break
+            small(new.resize((w, h), Image.BOX)).save(folder / f"{names[-1]}_mip{n}.png")
+    small(new).save(first)
+    for other in names[:-1]:
+        (folder / f"{other}.png").unlink(missing_ok=True)
+        link(first, folder / f"{other}.png")
+    return dropped
+
+
+def rounded(im, step):
+    """The colours in steps of `step`: noise in the lowest bits is most of a PNG's size. Black, white, solid and clear stay exact."""
+    if step < 2:
+        return im
+    table = [255 if v == 255 else min(255, (v + step // 2) // step * step) for v in range(256)]
+    return im.point(table * len(im.getbands()))
+
+
+def gentle(im, step):
+    """rounded() where the picture is busy, and only half as coarse where it is smooth: there steps of 4 show as faint bands."""
+    from PIL import ImageChops, ImageFilter
+    if step < 2:
+        return im
+    seen = im.convert("RGB")
+    r, g, b = ImageChops.subtract(seen.filter(ImageFilter.MaxFilter(5)), seen.filter(ImageFilter.MinFilter(5))).split()
+    busy = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v >= BUSY else 0)
+    out = rounded(im, step // 2).copy()
+    out.paste(rounded(im, step), mask=busy)
+    return out
+
+
+def cleared(im):
+    """Black where the picture is fully see-through and nothing seen is near: that colour never shows, but takes room."""
+    from PIL import Image, ImageFilter
+    near = im.getchannel("A").point(lambda v: 255 if v else 0).filter(ImageFilter.MaxFilter(2 * EDGE + 1))
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    out.paste(im, mask=near)
+    return out
+
+
+def small(im, step=STEP):
+    """The picture as the pack stores it, a little over half the size: without what never shows, colours gently rounded."""
+    solid = im.mode == "RGB" or im.getextrema()[3][0] == 255
+    return gentle(im.convert("RGB") if solid else cleared(im), step)
+
+
+def link(old, new):
+    """A second name for the same file, or a copy where the drive can't do that (exFAT)."""
+    try:
+        os.link(old, new)
+    except OSError:
+        shutil.copyfile(old, new)
+
+
+def looks_broken(got, sent):
+    """True if most of a batch came back as something else: a graphics card can write noise and report no error."""
+    from PIL import Image
+    back = [p for p in got.iterdir() if (sent / p.name).exists()]
+    bad = sum(difference(Image.open(p).convert("RGBA"), Image.open(sent / p.name).convert("RGBA")) > TOO_DIFFERENT for p in back)
+    return bad >= 10 and bad > len(back) / 2
+
+
+def run_upscaler(command):
+    """Runs it and returns (exit code, what it said). It stays in `running` meanwhile, for whoever has to stop it.
+    At normal priority, also when we have a low one: its threads wait for each other, and on a busy processor a low
+    priority all but stops it. Its work is on the graphics card anyway."""
+    global running
+    with own_dlls():
+        running = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
+                                   errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                                   | getattr(subprocess, "NORMAL_PRIORITY_CLASS", 0))
+    said = running.communicate()[1]
+    code, running = running.returncode, None
+    return code, said
+
+
+def upscale(program, model, todo, before, after):
+    """Runs the upscaler with one model over these pictures, a batch at a time. before(): called before each batch;
+    after(pictures, seconds): after it."""
+    exe = next(program.glob("realesrgan-ncnn-vulkan*.exe"), None) if program else None
+    if todo and not exe:
+        raise SystemExit("no realesrgan-ncnn-vulkan.exe there: give its folder with --upscaler")
+    batch, got = OUT / "work/batch", OUT / "work/batch-up"
+    for at in range(0, len(todo), BATCH):
+        before()
+        start = time.time()
+        for d in (batch, got):
+            shutil.rmtree(d, ignore_errors=True)
+            d.mkdir()
+        for p in todo[at:at + BATCH]:
+            link(p, batch / p.name)
+        code, said = run_upscaler([exe, "-i", batch, "-o", got, "-n", model, "-s", "4", "-m", program / "models", "-j", "1:1:1"])
+        if code or "failed" in said or not any(got.iterdir()):      # it writes noise after an error and says OK
+            raise SystemExit("The upscaler failed, so this stops here: the graphics card's driver may have crashed. It said: " + said[-400:])
+        if looks_broken(got, batch):
+            raise SystemExit("The upscaler gives broken pictures on this graphics card, so this stops here.")
+        for p in got.iterdir():
+            p.replace(OUT / "work/up" / p.name)
+        time.sleep(PAUSE)
+        after(todo[at:at + BATCH], time.time() - start)
+
+
+def pixels(picture):
+    """How much work a picture in work/in is: its size with the border, from its name."""
+    w, h = map(int, re.match(r"tex1_(\d+)x(\d+)", picture.name).groups())
+    return (w + 2 * BORDER) * (h + 2 * BORDER)
+
+
+def use(game, out):
+    """Another game folder and pack folder than the project's (also run in each worker process)."""
+    global GAME, OUT
+    GAME, OUT = Path(game), Path(out)
+
+
+def once(jobs):
+    """Each picture one time: an item's and an area's can be the same but for the levels, and both would get the same names.
+    Keeps the first, with the most levels of them all."""
+    out = {}
+    for name, what, fmt, levels in jobs:
+        key = name if what == "menus and text" else name.replace("_m_", "_")
+        first = out.get(key, (name, what, fmt, levels))
+        out[key] = (*first[:3], max(first[3], levels))
+    return sorted(out.values())
+
+
+def by_file(rows, areas=()):
+    """{game file: its rows}, each picture in one file only, with the most smaller copies that any of its places needs (areas: all).
+    Areas last: a weapon's picture that an area also has is the weapon's, at 4x."""
+    rows = sorted((r for r in rows if wanted(r, areas)), key=lambda r: (kind(r[0]) == "areas", r[0]))
+    levels, files, seen = {}, {}, set()
+    for r in rows:
+        need = min(int(r[3]), int(r[4])).bit_length() - 1 if kind(r[0]) == "areas" else int(r[6])
+        levels[r[7]] = max(need, levels.get(r[7], 0))
+    for r in rows:
+        if r[7] not in seen:
+            seen.add(r[7])
+            files.setdefault(r[0], []).append((*r[:6], levels[r[7]], r[7]))
+    return files
+
+
+def show(done, total, seconds):
+    print(f"  {100 * done / total:.0f}%, {seconds:.0f} s", flush=True)
+
+
+def build(rows, program, game=GAME, out=OUT, before=lambda: None, tell=show, areas=()):
+    """Makes the pack out/RXXE4Q from these rows of textures.scan(). before(): called before each batch, may wait or raise.
+    tell(done, total, seconds): how far it is, in pixels and seconds of work. areas: area_files(), or nothing for a pack
+    without areas (the game folder then needs no STAGE). Returns (pictures, names only plainly enlarged)."""
+    use(game, out)
+    for d in ("original", "in", "up"):
+        (OUT / "work" / d).mkdir(parents=True, exist_ok=True)
+    files = by_file(rows, areas)
+    print(f"{sum(map(len, files.values()))} pictures from {len(files)} files", flush=True)
+    with ProcessPoolExecutor(WORKERS, initializer=use, initargs=(GAME, OUT)) as pool:
+        jobs = once(j for part in pool.map(take, files.items(), chunksize=4) for j in part)
+        print(f"{len(jobs)} to enlarge (the rest are one colour or the same)", flush=True)
+        model_of = {j[0]: MODEL.get(j[1], OTHER_MODEL) for j in jobs}
+        todo = sorted(p for p in (OUT / "work/in").glob("*.png")
+                      if p.name.split(".")[0] in model_of and not (OUT / "work/up" / p.name).exists())
+        total, done, seconds = sum(map(pixels, todo)), 0, 0.0
+
+        def after(pictures, took):
+            nonlocal done, seconds
+            done, seconds = done + sum(map(pixels, pictures)), seconds + took
+            tell(done, total, seconds)
+        for model in (MODEL["areas"], OTHER_MODEL, MODEL["menus and text"]):        # slow ones first: the time left isn't guessed too short
+            upscale(program, model, [p for p in todo if model_of[p.name.split(".")[0]] == model], before, after)
+        print("Putting the pack together...", flush=True)
+        dropped = [n for n in pool.map(finish, jobs, chunksize=8) if n]
+    return len(jobs), dropped
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\nDetails")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--upscaler", type=Path)
+    ap.add_argument("--only", default="", metavar="WORD")
+    ap.add_argument("--areas", action="store_true")
+    a = ap.parse_args()
+    from randomizer.hd_textures import wait_for_dolphin
+    made, dropped = build(listed(a.only, every=True), a.upscaler, before=wait_for_dolphin, areas=area_files() if a.areas else ())
+    (OUT / "plain.txt").write_text("".join(n + "\n" for n in dropped), encoding="utf-8")
+    size = sum(p.stat().st_size / p.stat().st_nlink for p in (OUT / "RXXE4Q").rglob("*.png"))      # two names, one file
+    print(f"pack: {OUT / 'RXXE4Q'}, {made} pictures, {size / 1e9:.2f} GB; {len(dropped)} only plainly enlarged (plain.txt)")
+
+
+if __name__ == "__main__":
+    main()

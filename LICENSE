@@ -1,0 +1,39 @@
+MIT License
+
+Copyright (c) 2026 raquisar159
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Not covered by this license
+
+- The Gecko cheat codes by Thomas83Lin in tools/live/cheats.py and docs/game/cheats.md
+  come from codes.rc24.xyz, which takes its codes from GameHacking.org. GameHacking.org
+  shares its codes for anyone to use however they play and supplies them to other
+  projects; its copyright notice covers only the site's layout and graphics. The codes
+  are used here with credit to Thomas83Lin and both sites (CREDITS.md); keep that credit
+  if you reuse them. Our own codes and the button-combo wrappers around his codes are
+  covered by the MIT license above.
+- The look of the "Archipelago Item" (the six-ball ring and its colours, built by
+  tools/randomizer/ap_item.py as a 3D model and a picture) is adapted from the Archipelago logo,
+  (c) 2022 Krista Corkos and Christopher Wilson, licensed under Creative Commons
+  Attribution-NonCommercial 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Changed:
+  made 3D, shaded, stronger colours. Keep the credit, and don't use it commercially.
+- Spectrobes: Origins and its files belong to their owners. This repository holds
+  no game files; you need your own copy of the game.
