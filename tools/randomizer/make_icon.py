@@ -1,4 +1,4 @@
-"""Draws the program's icon: a six-sided die with a fossil on its front. Our own drawing; nothing in it comes from the game.
+"""Draws the program's icon: a six-sided die with a fossil in place of the 6. Our own drawing; nothing in it comes from the game.
 
 What it does:
   Writes icon.ico next to this file, with every size Windows uses (16 to 256 pixels), see-through around the die. Small
@@ -13,13 +13,13 @@ import argparse
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 ICON = Path(__file__).with_name("icon.ico")
 SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
 FINE = 8                                    # drawn this many times larger, then made smaller: smooth edges
 EDGE = (150, 140, 240)                      # the die's rounded edges, between its faces
-SHELL, SHADE, SPOT = (250, 202, 98), (92, 48, 30), (244, 244, 255)
+SHELL, SHADE, SPOT = (250, 202, 98), (92, 48, 30), (110, 215, 255)
 TURNS, TIGHT = 2.6, 0.17                    # the shell: how often it goes round, how fast it gets smaller
 TALL, WIDE = 0.485, 0.42                    # from the die's middle to its top corner, and to its side ones
 # Its corners, clockwise from the top, and the three faces we see: where a face's own top left, top right and bottom left
@@ -27,9 +27,11 @@ TALL, WIDE = 0.485, 0.42                    # from the die's middle to its top c
 CORNERS = [(0.5, 0.5 - TALL), (0.5 + WIDE, 0.5 - TALL / 2), (0.5 + WIDE, 0.5 + TALL / 2),
            (0.5, 0.5 + TALL), (0.5 - WIDE, 0.5 + TALL / 2), (0.5 - WIDE, 0.5 - TALL / 2)]
 MIDDLE = (0.5, 0.5)
-FACES = {"top": ((CORNERS[5], CORNERS[0], MIDDLE), ((150, 118, 244), (122, 88, 224)), [(0.27, 0.27), (0.73, 0.73)]),
-         "right": ((MIDDLE, CORNERS[1], CORNERS[3]), ((104, 48, 176), (66, 28, 122)), [(0.25, 0.25), (0.5, 0.5), (0.75, 0.75)]),
-         "left": ((CORNERS[5], MIDDLE, CORNERS[4]), ((44, 70, 190), (26, 38, 122)), [])}
+# The shell stands for the 6, so with the 2 and the 3 beside it the opposite sides (5, 4 and 1, unseen) add up to 7,
+# and they go round this corner the way they do on a real die.
+FACES = {"top": ((CORNERS[5], CORNERS[0], MIDDLE), ((112, 72, 204), (92, 56, 184)), [(0.25, 0.25), (0.5, 0.5), (0.75, 0.75)]),
+         "right": ((MIDDLE, CORNERS[1], CORNERS[3]), ((104, 48, 176), (66, 28, 122)), []),
+         "left": ((CORNERS[5], MIDDLE, CORNERS[4]), ((40, 62, 176), (24, 34, 112)), [(0.27, 0.27), (0.73, 0.73)])}
 
 
 def draw(size):
@@ -37,7 +39,7 @@ def draw(size):
     small = size < 32
     image = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     body(ImageDraw.Draw(image), n)
-    for name, (corners, colors, spots) in FACES.items():
+    for corners, colors, spots in FACES.values():
         side = n // 2
         face = Image.new("RGBA", (1, side))
         for y in range(side):
@@ -47,8 +49,9 @@ def draw(size):
         spot = side * (0.13 if small else 0.1)
         for x, y in spots:
             d.ellipse((side * x - spot, side * y - spot, side * x + spot, side * y + spot), fill=SPOT)
-        if name == "left":
+        if not spots:
             shell(d, side, small)
+            face = ImageOps.mirror(face)        # this way round, the slant doesn't stretch it
         shape = Image.new("L", (side, side), 0)
         gap = side * (0.02 if small else 0.018)
         ImageDraw.Draw(shape).rounded_rectangle((gap, gap, side - gap, side - gap), side * 0.12, fill=255)
