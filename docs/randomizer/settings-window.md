@@ -19,7 +19,7 @@ How the program's window works, what a settings file looks like, how to add an o
   settings files, flags and the Archipelago world know nothing of them:
   - `SECTIONS`: the window's boxes and the order in them: what gets shuffled, what doors need, and game tweaks that
     shuffle nothing apart. Only the window uses it; the `group` of an option still decides its place in a settings file.
-  - `ONLY_WITH`: where new enemies come from, and mixing them, show only with "Other enemies in each area" or "... in story fights" on; the two "Enter areas early" options only with shuffled load zones.
+  - `ONLY_WITH`: where new enemies come from, and mixing them, show only with "Other enemies in each area" or "... in story fights" on; card-code Spectrobes only with "Shuffle evolutions"; the two "Enter areas early" options only with shuffled load zones.
   - `ONE_OF`: at most one can be on; ticking one unticks the other (the two "Enter areas early" options; "Key items at any check" and "Key items
     in important places").
   - `MERGED`: "Find planets, Shards and Cubes in order" and "Locked doors that need an item" are drop-downs that each set three options:

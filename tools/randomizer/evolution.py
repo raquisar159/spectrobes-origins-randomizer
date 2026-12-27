@@ -4,6 +4,7 @@ What it does:
   Feature `evolution_shuffle` of randomize.py: each child Spectrobe evolves into another line's
   adult, and that adult into another evolved form (code-only forms like Flamerax included,
   unless --no-code-evolutions).
+  With --no-evolution-shuffle the lines stay the game's own and only the starting pair is drawn.
   Details in docs/randomizer/evolution.md.
 
 How to run (from the project folder):
@@ -105,6 +106,9 @@ CODE_POOL = ["S029C", "S030C", "S031C", "S032C", "S033C"]
 # Option (randomize.py --no-code-evolutions turns it off): when False, the code-only evolved forms
 # stay out of the shuffle; each code keeps its own Spectrobe and children only grow into normal forms.
 CODE_FORMS = True
+# Option (randomize.py --no-evolution-shuffle turns it off): when False, every line and card code keeps the game's own
+# Spectrobes; only the starting pair can still be random (STARTERS).
+SHUFFLE = True
 
 
 def _rows(db):
@@ -165,7 +169,7 @@ def evolution_shuffle(db, rng, log):
     ls, codes = lines(db), code_rows(db)
     children = sorted(ls)
     adult_slots = [ls[c][1] for c in children]
-    evolved_slots = [ls[c][2] for c in children] + ([codes[n] for n in CODE_POOL] if CODE_FORMS else [])
+    evolved_slots = [ls[c][2] for c in children] + ([codes[n] for n in CODE_POOL] if CODE_FORMS and SHUFFLE else [])
     old_ct = {r: bytes(ct[FIRST + r * ROW:FIRST + (r + 1) * ROW])
               for r in adult_slots + evolved_slots + [ls[c][0] for c in children]}
     old_lt = {r: bytes(lt[FIRST + r * 8:FIRST + r * 8 + 8]) for r in old_ct}
@@ -178,16 +182,19 @@ def evolution_shuffle(db, rng, log):
     # The random picks: starters of different elements, every element among the evolved forms
     # (seed_plan.py, shared with the Archipelago world).
     plan = evolution_plan(rng, adult_slots, evolved_slots, len(children), lambda r: old_ct[r][ELEMENT],
-                          STARTERS, STARTER_ROWS)
+                          STARTERS, STARTER_ROWS, SHUFFLE)
     adults, evolved = plan["adults"], plan["evolved"]
     given_starters[:] = plan["given"]
     pair = " + ".join(name(r) for r in plan["pair"])
-    if STARTERS == "evolved":           # the new game gives two evolved rows instead. Code-only slots are
+    if given_starters != list(STARTER_ROWS):     # evolved, or no shuffle: the new game gives two other rows. Code-only slots are
         MEMORY_PATCHES.update({addr: struct.pack(">I", row)     # left out (their card-colour skins need CardTable)
                                for addr, row in zip(STARTER_ROW_ADDRS, given_starters)})
-        log.append(f"Starting pair (new game, evolved): {pair} (rows {given_starters[0]} and {given_starters[1]})")
+        kind = ", evolved" if STARTERS == "evolved" else ""
+        log.append(f"Starting pair (new game{kind}): {pair} (rows {given_starters[0]} and {given_starters[1]})")
     else:
         log.append(f"Starting pair (new game{', kept' if STARTERS == 'original' else ''}): {pair}")
+    if not SHUFFLE:
+        log.append("Off: every line keeps the game's own Spectrobes")
     for dst, src in list(zip(adult_slots, adults)) + list(zip(evolved_slots, evolved)):
         new = bytearray(old_ct[src])
         new[KEEP] = old_ct[dst][KEEP]

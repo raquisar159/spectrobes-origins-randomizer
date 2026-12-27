@@ -1,11 +1,5 @@
 {
   "dolphin_tool": "C:\\path\\to\\Dolphin-x64\\DolphinTool.exe",
   "game_file": "C:\\path\\to\\Spectrobes - Origins (USA).rvz",
-  "archipelago_dir": "C:\\path\\to\\Archipelago (optional)",
-  "ghidra": {
-    "install_dir": "C:\\path\\to\\ghidra_12.2_PUBLIC",
-    "project_dir": "C:\\path\\to\\spectrobes-randomizer\\ghidra-project\\project",
-    "java_home": "C:\\path\\to\\jdk-25",
-    "userdata_dir": "C:\\path\\to\\ghidra-userdata"
-  }
+  "archipelago_dir": "C:\\path\\to\\Archipelago (optional)"
 }

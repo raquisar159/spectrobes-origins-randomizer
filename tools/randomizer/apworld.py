@@ -52,15 +52,13 @@ def option_facts():
 
 def shuffle_facts(db):
     """What seed_plan.seed_facts needs to repeat a seed's shuffles: how long each shuffled list is
-    (enemies, spawn points: only their random draws matter), the fossils, and the evolution lines'
+    (enemies: only their random draws matter), the fossils, and the evolution lines'
     creature rows with their property numbers."""
-    from randomizer import evolution, fossils, logic, randomize, spawns
+    from randomizer import evolution, fossils, logic, randomize
     from randomizer.gamedata import ActorTable
     from research.items import item_names
     actors = ActorTable(db.table("ActorTable"))
     families = [slots for _, slots in sorted(actors.enemy_families().items())]
-    kept = spawns.keep()
-    points = [len([n for n in names if n not in kept.get(hit, ())]) for hit, names in spawns.spawn_points_by_hit().items()]
     ids, names = fossils.item_ids(db), item_names(db)
     allowed = sorted(ids[n] for n in fossils.FOSSIL_POOL)
     present = {item for entries in fossils.pool_entries(db).values() for _, item, _ in entries} & set(allowed)
@@ -71,7 +69,6 @@ def shuffle_facts(db):
     rows = sorted({r for forms in lines.values() for r in (forms[1], forms[2])} | set(code_forms))
     return {"enemy_families": [len(slots) for slots in families],
             "enemies_together": sum(actors.name(s) not in randomize.FIXED for slots in families for s in slots),
-            "spawn_points": [n for n in points if n >= 2],
             "fossils": {str(r): names[r] for r in allowed}, "pool_fossils": sorted(present), "tutorial_fossil": 112,
             "lines": [[name[:4], lines[name][1], lines[name][2]] for name in sorted(lines)],
             "code_forms": code_forms, "starter_rows": list(evolution.STARTER_ROWS),

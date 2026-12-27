@@ -2,7 +2,7 @@
 
 How an area finds the points where enemies appear, and the file that holds them.
 
-Tools: randomizer/spawns.py, randomizer/testing.py | See also: [enemy-data.md](enemy-data.md)
+Tools: randomizer/testing.py | See also: [enemy-data.md](enemy-data.md)
 
 ## How an area finds its spawn points
 1. `STAGE/List/Informations/StageList.STG`: `u32 count` (119), then 0x100-byte entries:
@@ -46,12 +46,6 @@ unknown, so `HitFile.move()` drags it along with the point.
 Leftover files like `_STG1_06_SOUGEN.HIT`, `*.HIT.true`, `*.HIT.new` aren't named by any list
 `.txt`, so they're probably unused.
 
-## Randomizer feature: `spawn_shuffle` (`tools/randomizer/spawns.py`)
-Within each `.HIT`, the spawn points trade position + facing. Enemies only move to spots the
-designers placed in the same area, so they stay on walkable ground.
-
-The area's `.HIT` is probably read when the area loads, so load a normal save to see the change, not a save state.
-
 ## Other ways enemies appear
 - **Dark Crystals** (dark sparkles; picking one up starts a fight): the `TY_xx` points, which
   `.STG` section 3 sends to TreasureTable row 84 (item `TOO_TEKIYOSERU`). 191 `TY_` points in 36
@@ -71,8 +65,7 @@ Story bosses in ordinary areas (not the `STAGE_*BOSS*` arenas) and scripted figh
 slot to `FUN_803B67A8`, 0-based into the area's `.STG` section 4 (slot 5 = `SPAWN_06` = `ENE_06`). They use
 224 of the 469 points. Moving one can put a fight out of reach (Dawn Bridge's boss lands across the broken bridge).
 
-The feature `spawn_shuffle` (`tools/randomizer/spawns.py`) lets the `ENE_` points of an area trade places. It leaves alone
-every point a story script uses: `keep()` reads them from the scripts. 38 areas have two or more points left to shuffle.
+The randomizer moves no `ENE_` point.
 
 ## Test aid: `--no-enemies` (`tools/randomizer/testing.py`)
 Moves every `BTL_xx` point with its box (except in boss arenas) and every `TY_xx` point 20000 units sideways, so no

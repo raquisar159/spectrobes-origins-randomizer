@@ -38,8 +38,10 @@ game.
 1. AP picks a number: the randomizer's seed. The rules depend on it, since some gifts want a
    Spectrobe of some property, and fossils and evolutions decide when you can have one.
 2. `seed_plan.seed_facts` repeats the build's shuffles in the same order with the same random
-   numbers, and gets the same fossils and evolution lines. Enemies and spawn points come first in
-   the build, so their list lengths are in `facts.json`: only their random draws matter.
+   numbers, and gets the same fossils and evolution lines. Enemies come first in
+   the build, so their list lengths are in `facts.json`: only their random draws matter. The draws of
+   `seed_plan.OLD_SPAWN_DRAWS` are made and thrown away; removing them would change a seed's fossils and
+   evolutions. With `fossil_shuffle` or `evolution_shuffle` off, the same numbers are drawn and the game's own are kept.
 3. `logic_table.build_table` makes that seed's table, and `world.py` turns it into AP's regions,
    locations, items and rules.
 4. The slot data (what AP gives the client) holds the seed, the options and the shuffled doors.

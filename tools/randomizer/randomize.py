@@ -1,7 +1,7 @@
 """Spectrobes: Origins randomizer: builds a Riivolution patch from a seed.
 
 What it does:
-  Shuffles the game's enemies, spawn points, fossils and evolutions (each a feature,
+  Shuffles the game's enemies, fossils and evolutions (each a feature,
   listed under Details at the top of this file), writes the changed files as a Riivolution patch in output/randomizer/
   with a spoiler log (spoiler.txt), and can start Dolphin on it.
 
@@ -26,12 +26,12 @@ Details (the features; not printed by --help):
   enemy_any      - (--cross-family) shuffles all normal enemies across families. It moves each
                    enemy's LearnTable row (its attack set) along with it; without that the game
                    crashes in battle, see docs/game/enemy-data.md.
-  spawn_shuffle  - enemy spawn points trade places within each area (tools/randomizer/spawns.py).
-  fossil_shuffle - fossil species trade places in the random dig-spot pools (tools/randomizer/fossils.py).
+  fossil_shuffle - fossil species trade places in the random dig-spot pools (tools/randomizer/fossils.py),
+                   unless --no-fossil-shuffle.
   mineral_shuffle- (--mineral-shuffle) each MIN_xx dig-spot pool gets its own even mix of the 7 colour
                    minerals (tools/randomizer/minerals.py, docs/randomizer/fossils.md). Not in FEATURES: own
                    random stream, so turning it on changes nothing else in a seed.
-  evolution_shuffle - each child Spectrobe evolves into another line's adult/evolved forms
+  evolution_shuffle - each child Spectrobe evolves into another line's adult/evolved forms, unless --no-evolution-shuffle
                    (tools/randomizer/evolution.py, docs/randomizer/evolution.md). Also makes the new game's two
                    starting adults different elements (seed_plan.py; --starters original keeps
                    Mayarex + Spikan, --starters evolved gives two evolved forms). The 5 code-only evolved
@@ -117,14 +117,13 @@ from randomizer.skip_boot import skip_boot_screens
 from randomizer.skip_tutorials import skip_tutorials
 from randomizer import names, options, settings
 from randomizer.gamedata import MEMORY_PATCHES, OUT_FILES, PACKED, PROJECT, USER_DIR, ActorTable, LxmfDatabase, dolphin_user_dir, learn_rows, load_config, own_dlls
-from randomizer.spawns import spawn_shuffle
 from randomizer.story_exits import story_exit_items
 from randomizer.team_slots import battle_slots, search_slots
 from randomizer.fossils import fossil_shuffle
 from randomizer.minerals import mineral_shuffle
 from randomizer.keyboard_moves import keyboard_moves
 from randomizer.testing import RICE_TEST, make_menu_test, make_warp, no_enemies, sparkle_test, stage_number
-from randomizer import evolution
+from randomizer import evolution, fossils
 from randomizer.evolution import evolution_shuffle
 
 OUT = USER_DIR / "output" / "randomizer"
@@ -175,7 +174,7 @@ def actors_name(entry_bytes):
     return entry_bytes[:16].split(b"\0")[0].decode()
 
 
-FEATURES = [enemy_variants, spawn_shuffle, fossil_shuffle, evolution_shuffle]
+FEATURES = [enemy_variants, fossil_shuffle, evolution_shuffle]
 
 XML = f"""<wiidisc version="1">
   <id game="RXXE" />
@@ -194,7 +193,7 @@ MEMORY_LINES  </patch>
 
 
 # Bump when a change makes old seeds give different results (it is in the spoiler log).
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 
 BUILT_FROM = "built_from.txt"
@@ -484,6 +483,7 @@ def run(opts, new_seed=False, install_it=False, play_it=False, ap=None):
             print(f"{name} is off in this build: {why}")
     features = list(FEATURES)
     code_forms, starters = evolution.CODE_FORMS, evolution.STARTERS
+    shuffles = evolution.SHUFFLE, fossils.SHUFFLE
     try:
         if opts.get("no_enemies"):
             FEATURES.append(no_enemies)
@@ -508,6 +508,8 @@ def run(opts, new_seed=False, install_it=False, play_it=False, ap=None):
             FEATURES.append(story_exit_items)
         evolution.CODE_FORMS = opts.get("code_evolutions", True)
         evolution.STARTERS = opts.get("starters", "random")
+        evolution.SHUFFLE = opts.get("evolution_shuffle", True)
+        fossils.SHUFFLE = opts.get("fossil_shuffle", True)
         if opts.get("cross_family"):
             FEATURES[FEATURES.index(enemy_variants)] = enemy_any
         OUT_FILES.clear()           # left over from an earlier build in the same program
@@ -524,6 +526,7 @@ def run(opts, new_seed=False, install_it=False, play_it=False, ap=None):
     finally:
         FEATURES[:] = features
         evolution.CODE_FORMS, evolution.STARTERS = code_forms, starters
+        evolution.SHUFFLE, fossils.SHUFFLE = shuffles
 
 
 def main(argv=None):

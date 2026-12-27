@@ -9,7 +9,7 @@ Tools: randomizer/randomize.py, randomizer/area_enemies.py | See also: [spawn-po
   enemies across families. A swap moves whole ActorTable entries *and* the matching LearnTable rows, so each enemy
   keeps its own attacks.
 - Table edits go into `DB/DB.LXMF`, not the loose `.bin` files.
-- Spawn *locations* are shuffled separately ([spawn-points.md](spawn-points.md)).
+- Spawn *locations* stay the game's own ([spawn-points.md](spawn-points.md)).
 - Which enemies each area uses is in its battle script, by **CreatureTable row**: e.g. `btl_dol_numa` runs
   `addEnemyAroundPlayer(h, 34 Znail)`.
 - `--area-enemies` changes the families of the field fights. `--story-enemies` does the same for story, liberation

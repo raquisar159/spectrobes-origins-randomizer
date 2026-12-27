@@ -84,6 +84,11 @@ OPTIONS = [
     Option("story_enemies", "bool", False, "Other enemies in story fights",
            "story, liberation and quest fights use other enemy families at about the same level; bosses, big "
            "enemies and the tutorial stay; the pool and mix options above count here too", "game"),
+    Option("fossil_shuffle", "bool", True, "Shuffle fossils",
+           "the fossils in dig spots trade places: a spot gives another Spectrobe than in the game; off: the game's own", "game"),
+    Option("evolution_shuffle", "bool", True, "Shuffle evolutions",
+           "a child Spectrobe grows into another line's adult, and that into another evolved form; off: the game's own "
+           "lines (the starting pair can still be random)", "game"),
     Option("code_evolutions", "bool", True, "Card-code Spectrobes in the evolution shuffle",
            "the 5 code-only evolved forms (Flamerax & co.) join the evolution shuffle; off: each card "
            "code gives its own Spectrobe", "game"),
@@ -229,7 +234,8 @@ OPTIONS = [
 # ---- how the window shows them (names, settings files and flags don't change) ----
 SECTIONS = {                # the boxes, top to bottom, and the options in each in order (the "test" group has its own place)
     "Spectrobes and enemies": (
-        "starters", "area_enemies", "story_enemies", "area_enemy_pool", "area_enemy_mix", "cross_family", "code_evolutions"),
+        "starters", "fossil_shuffle", "evolution_shuffle", "code_evolutions", "area_enemies", "story_enemies", "area_enemy_pool",
+        "area_enemy_mix", "cross_family"),
     "Places that give shuffled items": (
         "gifts", "monuments", "deposits", "memo_spots", "logbook_checks", "fossil_spots", "mineral_spots", "dig_spots_per_area"),
     "Items and doors": (
@@ -239,7 +245,7 @@ SECTIONS = {                # the boxes, top to bottom, and the options in each 
     "Game tweaks": ("skip_tutorials", "keyboard_moves", "sparkle_hint", "neal_once", "memo_spots_after"),
     "Archipelago": ("trap_percentage", "trap_link", "death_link", "accessibility", "progression_balancing")}
 NO_WEIGHTS = frozenset((    # how you like to play, not what the seed should pick: no "weights..." link (a file's weights still work)
-    "area_enemy_pool", "code_evolutions", "logbook_checks", "dig_spots_per_area", "key_items_anywhere", "key_items_important",
+    "area_enemy_pool", "fossil_shuffle", "evolution_shuffle", "code_evolutions", "logbook_checks", "dig_spots_per_area", "key_items_anywhere", "key_items_important",
     "mineral_shuffle", "warp_shuffle", "card_code_items",       # the everyday ones
     "skip_tutorials", "keyboard_moves", "sparkle_hint", "neal_once", "trap_link", "death_link", "accessibility",
     "progression_balancing",
@@ -247,7 +253,7 @@ NO_WEIGHTS = frozenset((    # how you like to play, not what the seed should pic
     "cheats", "starters", "memo_spots_after",
     "coordinate_items", "progressive_coordinates", "progressive_shards", "progressive_cubes"))
 ONLY_WITH = {               # does nothing, and so is hidden, unless one of these is on
-    "area_enemy_pool": ("area_enemies", "story_enemies"),
+    "area_enemy_pool": ("area_enemies", "story_enemies"), "code_evolutions": ("evolution_shuffle",),
     "early_entry_one_chapter": ("warp_shuffle",), "early_entry_no_limit": ("warp_shuffle",),
     "area_enemy_mix": ("area_enemies", "story_enemies")}
 DIG_CHECKS = ("deposits", "fossil_spots", "mineral_spots")

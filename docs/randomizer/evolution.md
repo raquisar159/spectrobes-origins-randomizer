@@ -67,6 +67,10 @@ gives Hikolossa"). Every element is kept among the 26 normal evolved slots (seed
 `tools/randomizer/evolution.py`.
 
 ## Options
+- **`evolution_shuffle`** ("Shuffle evolutions", on by default): with `--no-evolution-shuffle` every line and every
+  card code keeps the game's own Spectrobes. `starters` still works: the pair is drawn as usual, and since no row changes, the new game's
+  list is patched to the pair's own rows (as for the evolved pair, *Starting pair option*). `code_evolutions` then does nothing, so the
+  window hides it.
 - **Code-only forms in the pool** (on by default): `randomize.py --no-code-evolutions` keeps the 5 code-only slots out
   (`evolution.CODE_FORMS = False`): evolved forms shuffle among the 26 normal lines only, each code gives its own Spectrobe and
   no child grows into Flamerax & co. The 16 card-colour and costume rewards can't join any pool

@@ -24,10 +24,10 @@ You choose in the program's window:
 - **fossils:** which Spectrobe a dig spot gives
 - **evolutions:** what each child Spectrobe grows into
 - **the starting pair:** random, the game's own, or already evolved
-- **enemies:** other families in each area, in story fights, or across the whole game; where they stand is shuffled within each area
+- **enemies:** other families in each area, in story fights, or across the whole game
 - **load zones:** which door leads where, within a planet or across planets
 
-Three shuffles are always on and have no switch: fossils, evolutions, and enemies trading places with others of their own family.
+Enemies always trade places with others of their own family; that has no switch. Where enemies stand never changes.
 
 Every seed can be finished: the randomizer checks that before it builds. The *Tracker* tab shows which checks you can reach.
 

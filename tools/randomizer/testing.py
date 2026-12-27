@@ -92,7 +92,7 @@ def no_enemies(db, rng, log):
     for hit_rel in sorted(used_hits):
         key = f"STAGE/Hit/{hit_rel}"
         hit = HitFile(GAME / "STAGE" / "Hit" / hit_rel)
-        if key in OUT_FILES:            # start from another feature's edit (spawn_shuffle)
+        if key in OUT_FILES:            # start from another feature's edit
             hit.data = bytearray(OUT_FILES[key])
         lures = sorted(n for n in hit.points if n.startswith("TY_"))
         areas = [] if hit_rel in boss_hits else sorted(n for n in hit.points if n.startswith("BTL_"))

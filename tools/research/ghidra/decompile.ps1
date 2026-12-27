@@ -6,7 +6,7 @@
 # Optional: -OutFile <path> to keep the result (default: a temp file, printed then deleted).
 #
 # Needs: Ghidra 12.2 + GameCube loader, JDK 25 and the analysed project, at the paths in
-# config.json's "ghidra" part (see config.example.json).
+# config.json's "ghidra" part (see ghidra_config.ps1).
 # Uses -readOnly, so the analysed project is never changed. Only one Ghidra process can open
 # the project at a time: if it says the project is locked, wait or close the Ghidra GUI.
 param(

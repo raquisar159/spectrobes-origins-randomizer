@@ -2661,7 +2661,6 @@
  "shuffle": {
   "enemy_families": [6, 3, 3, 3, 3, 8, 6, 5, 5, 3, 3, 6, 6, 6, 2, 3, 3, 1, 3, 1, 1, 1, 1, 2, 1, 1],
   "enemies_together": 82,
-  "spawn_points": [3, 4, 14, 3, 8, 13, 4, 10, 5, 3, 4, 9, 4, 3, 11, 8, 10, 8, 4, 2, 5, 3, 3, 14, 4, 6, 2, 6, 4, 13, 4, 2, 3, 2, 9, 20, 5, 2],
   "fossils": {
    "109": "S000 Tekkapod",
    "110": "S001 Zenpod",
@@ -2797,6 +2796,8 @@
   {"name": "area_enemy_pool", "group": "game", "kind": "choice", "default": "same_planet", "label": "Where an area's new enemies come from", "help": "with area_enemies or story_enemies: any family; same planet: only families found in that planet's field fights; other planets: only families never found there", "low": 0, "high": 0, "choices": [["any", "Anywhere"], ["same_planet", "Same planet"], ["other_planets", "Other planets"]]},
   {"name": "area_enemy_mix", "group": "game", "kind": "bool", "default": true, "label": "Mix enemies within an area", "help": "with area_enemies or story_enemies: each spawn picks its own family, so one fight can have more kinds", "low": 0, "high": 0, "choices": []},
   {"name": "story_enemies", "group": "game", "kind": "bool", "default": false, "label": "Other enemies in story fights", "help": "story, liberation and quest fights use other enemy families at about the same level; bosses, big enemies and the tutorial stay; the pool and mix options above count here too", "low": 0, "high": 0, "choices": []},
+  {"name": "fossil_shuffle", "group": "game", "kind": "bool", "default": true, "label": "Shuffle fossils", "help": "the fossils in dig spots trade places: a spot gives another Spectrobe than in the game; off: the game's own", "low": 0, "high": 0, "choices": []},
+  {"name": "evolution_shuffle", "group": "game", "kind": "bool", "default": true, "label": "Shuffle evolutions", "help": "a child Spectrobe grows into another line's adult, and that into another evolved form; off: the game's own lines (the starting pair can still be random)", "low": 0, "high": 0, "choices": []},
   {"name": "code_evolutions", "group": "game", "kind": "bool", "default": true, "label": "Card-code Spectrobes in the evolution shuffle", "help": "the 5 code-only evolved forms (Flamerax & co.) join the evolution shuffle; off: each card code gives its own Spectrobe", "low": 0, "high": 0, "choices": []},
   {"name": "starters", "group": "game", "kind": "choice", "default": "random", "label": "Starting pair", "help": "the new game's two fighting Spectrobes: random adults of two elements, the game's own Mayarex + Spikan, or random evolved forms of two elements", "low": 0, "high": 0, "choices": [["random", "Random adults (two elements)"], ["original", "Mayarex + Spikan"], ["evolved", "Random evolved forms (two elements)"]]},
   {"name": "mineral_shuffle", "group": "game", "kind": "bool", "default": true, "label": "Shuffle minerals in dig spots", "help": "each group of mineral dig spots (MIN_xx) gives its own random mix of the 7 colour minerals, all equally likely; Blue Minerals always turn up in Wiitera's first areas (tools/randomizer/minerals.py)", "low": 0, "high": 0, "choices": []},

@@ -29,7 +29,7 @@ Details (where the data comes from; not printed by --help):
   TreasureTable row points at a weighted list in TreasureContentsTable, and the stage's .HIT file
   holds each point's position. See docs/randomizer/fossils.md. With --seed the randomizer's features run first
   (same order and random numbers as randomize.py), so contents match that seed's spoiler log.
-  Spot positions never change with a seed (spawn_shuffle only moves enemy points).
+  Spot positions never change with a seed.
 """
 import sys
 from pathlib import Path

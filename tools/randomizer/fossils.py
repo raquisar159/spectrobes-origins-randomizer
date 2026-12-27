@@ -25,6 +25,8 @@ POOL_ROWS = range(61, 73)          # TreasureTable rows of the random fossil poo
 # Fossils that may be handed out. Every one needs EXCAVATE/S0xxA_*.FOS dig layouts; S015 has none.
 # To add more (e.g. code-only Spectrobes), append their ItemTable names here.
 FOSSIL_POOL = [f"STONE_S{n:03d}" for n in range(29) if n != 15]
+# Option (randomize.py --no-fossil-shuffle turns it off): when False, every dig spot gives the game's own fossils.
+SHUFFLE = True
 # The tutorial fossil: after the first dig, Radese takes the quest item (TOOL_FIRST_BLOCK, item 172)
 # and gives a Torgapod block. Her script holds the commands removeItem(172) then addItem(112)
 # (opcodes 0x38 and 0x37, docs/game/scripts.md), stored as 4 big-endian words.
@@ -108,6 +110,9 @@ def fossil_shuffle(db, rng, log, pool=None):
     allowed = {ids[n] for n in (pool or FOSSIL_POOL)}
     pools = pool_entries(db)
     remap = fossil_swap(rng, allowed, {item for entries in pools.values() for _, item, _ in entries if item in allowed})
+    if not SHUFFLE:         # drawn all the same: the rest of the seed doesn't change
+        remap = {}
+        log.append("Off: every dig spot gives the game's own fossils")
     tc = db.table("TreasureContentsTable")
     fixed = pool_entries(db, fixed_rows())
     for entries in list(pools.values()) + list(fixed.values()):

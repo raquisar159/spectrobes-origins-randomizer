@@ -9,7 +9,7 @@ What it does:
 
 How to run (from the project folder; needs the game unpacked and Archipelago 0.6.7 or newer):
   python tools/randomizer/ap_check.py --copy-from INSTALL_FOLDER   make the test copy, once
-  python tools/randomizer/ap_check.py                 one seed per option set (80; a minute or two)
+  python tools/randomizer/ap_check.py                 one seed per option set (84; a minute or two)
   python tools/randomizer/ap_check.py --count 45 --first 100       more, other seeds
   python tools/randomizer/ap_check.py --only warp_shuffle --count 100   only the sets with that option
   python tools/randomizer/ap_check.py --build         also build every Spectrobes player's patch and read
@@ -51,7 +51,9 @@ SETS = [{}, {"key_items_anywhere": False}, {"gifts": False}, {"deposits": False,
         {"fossil_spots": True, "mineral_spots": True}, {"fossil_spots": True, "dig_spots_per_area": 3},
         {"coordinate_items": False}, {"starters": "random"}, {"starters": "evolved", "cross_family": True},
         {"progressive_coordinates": False, "progressive_cubes": False, "progressive_shards": False},
-        {"starters": "original", "code_evolutions": False}, {"monuments": False, "memo_spots": False},
+        {"starters": "original", "code_evolutions": False}, {"fossil_shuffle": False}, {"evolution_shuffle": False},
+        {"fossil_shuffle": False, "evolution_shuffle": False, "starters": "original", "fossil_spots": True},
+        {"evolution_shuffle": False, "starters": "evolved", "key_items_anywhere": False}, {"monuments": False, "memo_spots": False},
         {"progressive_coordinates": False, "key_items_anywhere": False}, {"key_items_anywhere": False, "deposits": False},
         {"mineral_spots": True, "gifts": False, "area_enemies": True, "memo_spots_after": "nothing"},
         {"warp_shuffle": "within_planet"}, {"warp_shuffle": "across_planets"},
@@ -201,11 +203,12 @@ def replay(data, asked):
     """(seed, options, number of checks, problems) of the player "Rallen", checked in our own logic."""
     from live.sparkles import randomized_db
     from live.ap_traps import TRAPS
-    from randomizer import evolution, fill, ids, item_doors, logic, options, randomize, settings, warp_layout
+    from randomizer import evolution, fill, fossils, ids, item_doors, logic, options, randomize, settings, warp_layout
     slot = next(s for s, info in data["slot_info"].items() if info[0] == "Rallen")
     seed, opts = data["slot_data"][slot]["seed"], data["slot_data"][slot]["options"]
     first = randomize.enemy_any if opts["cross_family"] else randomize.enemy_variants
-    with mock.patch.multiple(evolution, STARTERS=opts["starters"], CODE_FORMS=opts["code_evolutions"]), \
+    with mock.patch.multiple(evolution, STARTERS=opts["starters"], CODE_FORMS=opts["code_evolutions"], SHUFFLE=opts["evolution_shuffle"]), \
+            mock.patch.object(fossils, "SHUFFLE", opts["fossil_shuffle"]), \
             mock.patch.object(randomize, "FEATURES", [first, *randomize.FEATURES[1:]]):
         table = logic.build(randomized_db(seed), {k: v for k, v in opts.items() if k in logic.OPTIONS}, seed)
     items = {n: name for name, n in ids.item_name_to_id().items()}

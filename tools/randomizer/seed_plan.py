@@ -19,18 +19,26 @@ Notes:
 import copy
 import random
 
+# How many enemy spawn points each area has. Nothing uses these draws, but they are still made, so that a seed keeps the fossils and evolutions it had, and saves their Spectrobes.
+OLD_SPAWN_DRAWS = (3, 4, 14, 3, 8, 13, 4, 10, 5, 3, 4, 9, 4, 3, 11, 8, 10, 8, 4,
+                   2, 5, 3, 3, 14, 4, 6, 2, 6, 4, 13, 4, 2, 3, 2, 9, 20, 5, 2)
+
 
 def fossil_swap(rng, allowed, present):
-    """{fossil that a pool gives: fossil it gives instead} (ItemTable rows)."""
+    """{fossil that a pool gives: fossil it gives instead} (ItemTable rows). Runs right after the enemy shuffle."""
+    for count in OLD_SPAWN_DRAWS:
+        rng.shuffle(list(range(count)))
     present = sorted(present)
     return dict(zip(present, rng.sample(sorted(allowed), len(present))))
 
 
-def evolution_plan(rng, adult_slots, evolved_slots, lines, element, starters, starter_rows):
+def evolution_plan(rng, adult_slots, evolved_slots, lines, element, starters, starter_rows, shuffled=True):
     """Which adult and evolved Spectrobe each creature row gets.
     adult_slots, evolved_slots: creature rows, line by line (evolved_slots: then the card-code forms).
     lines: how many lines there are. element(row): the property number of a row's own Spectrobe.
     starters: the option ("random", "original", "evolved"); starter_rows: the new game's two rows.
+    shuffled: False = every line stays the game's own, and only the starting pair is drawn (evolved_slots: without
+    the card-code forms then); the new game gives the pair's own rows.
     Returns {"adults", "evolved": the row whose Spectrobe goes into each slot, "given": the two rows
     the new game gives, "pair": the two rows whose Spectrobes are the starting pair}."""
     adults = adult_slots[:]
@@ -62,21 +70,25 @@ def evolution_plan(rng, adult_slots, evolved_slots, lines, element, starters, st
         second = pick.choice([i for i in range(lines) if element(evolved[i]) != element(evolved[first])])
         given = [evolved_slots[first], evolved_slots[second]]
         pair = [evolved[first], evolved[second]]
+    if not shuffled:
+        return {"adults": adult_slots[:], "evolved": evolved_slots[:], "given": pair, "pair": pair}
     return {"adults": adults, "evolved": evolved, "given": given, "pair": pair}
 
 
 def seed_facts(facts, shuffle, seed, options):
     """The facts of the unchanged game (logic.read_facts) as they are in this seed.
-    shuffle: the numbers apworld.shuffle_facts() stored. options: cross_family, code_evolutions
-    and starters matter here. Mirrors randomize.FEATURES, in the same order."""
+    shuffle: the numbers apworld.shuffle_facts() stored. options: cross_family, code_evolutions,
+    starters, fossil_shuffle and evolution_shuffle matter here. Mirrors randomize.FEATURES, in the same order."""
     facts = copy.deepcopy(facts)
     rng = random.Random(seed)
     enemies = [shuffle["enemies_together"]] if options["cross_family"] else shuffle["enemy_families"]
-    for count in enemies + shuffle["spawn_points"]:     # only the draws matter here, not the results
+    for count in enemies:     # only the draws matter here, not the results
         rng.shuffle(list(range(count)))
 
     fossils = {int(row): name for row, name in shuffle["fossils"].items()}
-    swap = {fossils[a]: fossils[b] for a, b in fossil_swap(rng, fossils, shuffle["pool_fossils"]).items()}
+    swap = {fossils[a]: fossils[b] for a, b in fossil_swap(rng, fossils, shuffle["pool_fossils"]).items()}   # also when off: the draws
+    if not options["fossil_shuffle"]:
+        swap = {}
     species = {a[:4]: b[:4] for a, b in swap.items()}
     facts["pools"] = {row: sorted({species.get(s, s) for s in found}) for row, found in facts["pools"].items()}
     for rows in facts["spots"].values():
@@ -89,9 +101,10 @@ def seed_facts(facts, shuffle, seed, options):
     element = {int(row): e for row, e in shuffle["elements"].items()}.get
     lines = shuffle["lines"]
     adult_slots = [a for _, a, _ in lines]
-    evolved_slots = [e for _, _, e in lines] + (shuffle["code_forms"] if options["code_evolutions"] else [])
+    codes = options["code_evolutions"] and options["evolution_shuffle"]
+    evolved_slots = [e for _, _, e in lines] + (shuffle["code_forms"] if codes else [])
     plan = evolution_plan(rng, adult_slots, evolved_slots, len(lines), element,
-                          options["starters"], shuffle["starter_rows"])
+                          options["starters"], shuffle["starter_rows"], options["evolution_shuffle"])
     now = [shuffle["properties"][element(r)] for r in plan["evolved"][:len(lines)]]
     facts["elements"] = {name: [facts["elements"][name][0], now[i]] for i, (name, _, _) in enumerate(lines)}
     slots = evolved_slots if options["starters"] == "evolved" else adult_slots

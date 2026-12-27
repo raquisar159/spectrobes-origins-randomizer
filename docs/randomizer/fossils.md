@@ -42,6 +42,9 @@ Code: `tools/randomizer/fossils.py`. One random swap of fossil species, applied 
 S019" and so on. Weights and mineral pods stay, so each planet still has a few common and a few
 rare fossils, but which Spectrobes they are changes.
 
+Option `fossil_shuffle` ("Shuffle fossils", on by default): `--no-fossil-shuffle` keeps the game's own fossils
+everywhere, Radese's Torgapod included. The rest of the seed stays the same.
+
 The tutorial fossil is shuffled too (*Tutorial fossil* below). Not changed:
 - Cutscene fossils (Zen Fossil in Master's Cave, Zappi Fossil in Green Ruins, Ukabi Fossil):
   separate items (ItemTable 146–151) given by scripts.
