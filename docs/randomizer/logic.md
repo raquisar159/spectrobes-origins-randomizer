@@ -374,8 +374,13 @@ would both see Shard 162 missing and give it twice.
   still given once. Names no check gives (card-code rewards, dig items) are looked up in ItemTable.
 
 ### Items without a box
-(`logic.shows_box`, `Recipes.take`, `ap_seed.TheirItem`.) There is no "Obtained:" box for:
-- the **lowest tier** (`LOWEST_TIER`: the seven plain minerals, Lost Memos, Kyptos), at every kind of check, also in a seed
+(`logic.shows_box`, `logic.always_card`, `Recipes.take`, `ap_seed.TheirItem`.)
+
+**At gifts and Stone Markers every item has its box**, the lowest tier and another player's filler too; only traps have none
+there. Expansion Cubes 3 and 4 are dug up, so they follow the rule for dig spots.
+
+At dig spots, deposits and the log book there is no "Obtained:" box for:
+- the **lowest tier** (`LOWEST_TIER`: the seven plain minerals, Lost Memos, Kyptos), also in a seed
   without Archipelago;
 - another player's item that Archipelago calls filler, of any game, and **every trap**, ours or theirs. The build file says
   each item's tier; in a file without tiers our game's items and traps go by name and another game's items keep their box.
@@ -384,7 +389,8 @@ The item is given and the check sent as usual. What to know:
 - **Nothing waits for such a box.** Only story gifts wait for one (*Script gifts*, *The wait*); Stone Markers, dig spots and
   the log book don't.
 - **The lessons' own boxes stay:** the chief's fossil and the Blue, Orange and Evolve Mineral of the lessons are the script's
-  own gift; only the placed item on top follows the rule. Neal's later Purple Minerals on Doldogo have no box either.
+  own gift, on top of the placed item's box. The same item placed there shares its box. Neal's later Purple Minerals on
+  Doldogo keep theirs.
 - **Checks that are off** are as in the game, box included.
 - **At a dig spot** such an item is still a Rock Block that the script swaps (a Lost Memo, an Archipelago Item), so it rises
   as its own model. The sparkle doesn't go by the box either, but by the tier ([fossils.md](fossils.md)).
@@ -404,7 +410,7 @@ The item is given and the check sent as usual. What to know:
   a progressive item the row is only known in play, so the wait names each row it can have ended on.
   Talk gifts with no other condition also ask that their own talk was heard and the next one wasn't,
   so another box in the same area can't set them off.
-- **Nothing in the gift has a box** (*Items without a box*): the waiting event asks that the gift's event has run instead. An
+- **Nothing in the gift has a box** (only traps in it, *Items without a box*): the waiting event asks that the gift's event has run instead. An
   event switches off when it starts, so an empty twin with the same condition (`quietGift<n>`) is added, and
   `not eventEnabled(twin)` is true from the next frame on (the game does this itself in `wii_hasi_monument`). A twin,
   because some gift events share a name.

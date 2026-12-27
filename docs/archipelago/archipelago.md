@@ -412,5 +412,5 @@ talkHeard(478)"), so they can't be missed either. The ones with an end, in the u
   not talk 433's heard bit (save `+0x20F` bit 1), because the event can't tell a first talk from a repeat by
   that bit (it may already be set when the talk ends). Key 21 is one of the free "feature" keys
   (*Flags of our own*).
-- A placed item with no item box works in the tutorial too: the story then waits for the gift itself
+- A placed item with no item box (a trap) works in the tutorial too: the story then waits for the gift itself
   ([logic.md](../randomizer/logic.md), *Script gifts*).

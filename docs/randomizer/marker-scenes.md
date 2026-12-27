@@ -79,7 +79,7 @@ parts, so a card shows its blue background too.
   the drum and its shine depends on the side, so the texture (512x256) holds eight copies of the picture, each with its own side's shine painted on. Where
   the file would pass `MOST`: four copies, and no faces that point away from the viewer. Its corners follow several bones
   (`Shape.triangles(world)`).
-- A Kyptos in the lowest tier has no item box ([logic.md](logic.md), *Items without a box*), so the scene is what tells the player.
+- Only a trap has no item box at a marker ([logic.md](logic.md), *Items without a box*).
 - **The picture in the item box** isn't part of the scene: [fossils.md](fossils.md), *Item box picture*.
 - **The camera:** the `SCN0` animation: place, aim and a 31.4 degree view, the same angle in all 33.
 - **The 16 weapons without a marker** (Cosmo and card weapons) come from `WEAPON/WEP_*_R.brres`, held like a weapon of their

@@ -205,7 +205,8 @@ class Build:
             if (script, event) in placed_gifts.KEEP:        # the script's own item, on top of the placed one
                 old = self.script(script, self.before)
                 own, own_boxes = gives(old, old.events[show][2])
-                given, boxes = given - own, [b for b in boxes if b not in own_boxes]
+                given = given - own     # the placed item can share the box of the script's own
+                boxes = [b for b in boxes if b not in own_boxes or any(row == b for _, row in given)]
             both = found.setdefault((script, event), (Counter(), []))
             both[0].update(self.named(given))
             both[1].extend(boxes)
@@ -219,15 +220,16 @@ class Build:
         """({item name: how many}, texts of owner boxes, may a box open, must one) of what Archipelago placed at these checks."""
         placement = {c["location"]: c["placed"] for c in self.ap["checks"]}
         items, texts, copies, may, must = Counter(), set(), Counter(), False, False
+        card = self.card(table, places)
         for item in (placement[p] for p in places):
             count, base = logic.split_count(item)
             if isinstance(item, ap_seed.TheirItem):
                 if item.dialog is not None:
                     texts.add(item.box_text())
                     may = must = True
-            elif not logic.is_lowest(item):
+            elif card or not logic.is_lowest(item):
                 may = True          # a fossil or food in a dig spot has none
-                must |= base in table["progressive"] or not any(row in placed_deposits.BURIABLE for row, n in self.names.items() if n == base)
+                must |= card or base in table["progressive"] or not any(row in placed_deposits.BURIABLE for row, n in self.names.items() if n == base)
             if base in table["progressive"]:
                 copies[base] += count
             else:
@@ -235,6 +237,11 @@ class Build:
         for base, count in copies.items():
             items.update(self.names[row] for row in table["progressive"][base]["rows"][:count])
         return items, texts, may, must
+
+    @staticmethod
+    def card(table, places):
+        """Whether every item at these checks has a box."""
+        return any(logic.always_card(l) for l in table["locations"] if l["name"] in places)
 
     def problems(self):
         """Every check or door that is not what the seed's file says, as text lines (none = all right)."""
@@ -246,7 +253,8 @@ class Build:
             seen.update(places)
             want, owners, may, must = self.wanted(table, places)
             shown = {owner_boxes.box_text(texts, b) for b in boxes if b > 0xFF}
-            if boxes and not may or must and not boxes or any(logic.is_lowest(self.names[b]) for b in boxes if b <= 0xFF):
+            if boxes and not may or must and not boxes \
+                    or not self.card(table, places) and any(logic.is_lowest(self.names[b]) for b in boxes if b <= 0xFF):
                 out.append(f"{', '.join(places)}: item boxes {boxes} for {dict(want)}")
             if +items != +want or shown != owners:
                 out.append(f"{', '.join(places)}: gives {dict(items)} {sorted(shown)}, not {dict(want)} {sorted(owners)}")

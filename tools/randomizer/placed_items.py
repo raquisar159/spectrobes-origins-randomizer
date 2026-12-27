@@ -27,7 +27,8 @@ Notes:
   row is still given once. Items no check gives (card-code rewards, dig items) are looked up by
   name in ItemTable. A progressive item (logic.PROGRESSIVE) gives the first row of its group not
   owned yet, with that row's item box (next_row_cmd). The lowest tier (logic.is_lowest) and traps get no item box, nor does
-  another player's item of that kind (ap_seed.TheirItem). Doc: docs/randomizer/logic.md, *Checks give their placed items*.
+  another player's item of that kind (ap_seed.TheirItem); but at a gift or a Stone Marker only traps have none
+  (logic.always_card). Doc: docs/randomizer/logic.md, *Checks give their placed items*.
 """
 import sys
 from pathlib import Path
@@ -132,10 +133,11 @@ class Recipes:
         rows = {args[0] for _, args in gives}
         return gives, ([r for r in shown if r in rows] or closed or [gives[0][1][0]])[0]
 
-    def take(self, name):
-        """The recipe for one placement of `name`, as recipe(); the lowest tier without a box (dialog None)."""
+    def take(self, name, always=False):
+        """The recipe for one placement of `name`, as recipe(); the lowest tier without a box (dialog None), unless
+        always (logic.always_card: a gift or a Stone Marker). A TheirItem knows by itself (show_card)."""
         gives, dialog = self.recipe(name)
-        return gives, None if logic.is_lowest(name) else dialog
+        return gives, None if logic.is_lowest(name) and not always else dialog
 
     def recipe(self, name):
         """The recipe for one placement of `name`: a vanilla one of that name if any is left. A
@@ -283,7 +285,7 @@ def place_items(db, opts, seed, log, kept=None, ap=None):
         if not loc or not loc["shuffled"]:
             continue
         item = result["placement"][loc["name"]]
-        gives, dialog = recipes.take(item)
+        gives, dialog = recipes.take(item, logic.always_card(loc))
         rel, weapon = patch_monument(script, key, gives, dialog)
         log.append(f"{loc['name']} ({rel}): {names[weapon]} -> {item} ({give_text(gives, dialog)})")
         markers.append((weapon, gives, dialog))

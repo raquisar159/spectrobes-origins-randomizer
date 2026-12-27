@@ -63,6 +63,11 @@ class TheirItem(str):
         self.dialog = ap_item.ROW if self.tier is None and self.game != GAME or logic.shows_box(item, self.tier) else None
         return self
 
+    def show_card(self):
+        """It is at a gift or a Stone Marker (logic.always_card): a box for the lowest tier too."""
+        if self.dialog is None and logic.shows_box(self.item, self.tier, always=True):
+            self.dialog = ap_item.ROW
+
     def __format__(self, spec):
         return format(f"{self.item} (for {self.owner}, {self.game})", spec)
 
@@ -191,6 +196,9 @@ def result(data, table, fill_opts):
     if logic.fingerprint(table) != data["table"]:
         stop("this build's logic table is not the one Archipelago used, so the seed might not be beatable. "
              "The world and the randomizer must come from the same version")
+    for l in table["locations"]:
+        if logic.always_card(l) and isinstance(placement.get(l["name"]), TheirItem):
+            placement[l["name"]].show_card()
     order, problems = fill.playthrough(table, placement)
     if problems and alone(data):
         stop(f"it can't be finished: {problems[0]}")

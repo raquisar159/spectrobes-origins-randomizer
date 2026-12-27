@@ -273,6 +273,7 @@ CUBES = [("WII_MURA", "getVRData", "==", "1.6.6", "wii_mura_group_talk", 155),
          ("WII_SONTYOU", "getMenahutRoute", "==", "3.14.2", "wii_sontyou_group_talk", 156),
          ("BAH_KAZAN_B", "VR_CUBE_01", None, None, "bah_kazan_b", 157),
          ("WII_SANDO", "VR_CUBE_01", None, None, "wii_sando", 158)]
+CUBE_DIG_SCRIPTS = {script for _, _, how, _, script, _ in CUBES if how is None}     # Cubes 3 and 4: dig spots
 CUBE_GIVES = {("wii_ship_group_talk", "talkPartner07"), ("wii_ship_group_talk", "talkPartner02"),
               ("bah_ship_group_talk", "talkPartner02")}
 # Log book checks: from which step awakening counts (after the Lab's tutorial), and the species the new
@@ -745,9 +746,19 @@ def is_lowest(item):
     return any(word in item for word in LOWEST_TIER)
 
 
-def shows_box(item, tier=None):
-    """Whether finding an item shows its item box: not for the lowest tier and traps, whatever game they are for. tier: what the seed file says (TIERS); without it, an item of our own game goes by its name."""
+def shows_box(item, tier=None, always=False):
+    """Whether finding an item shows its item box: not for the lowest tier and traps, whatever game they are for.
+    tier: what the seed file says (TIERS); without it, an item of our own game goes by its name.
+    always: the item is at a place where always_card() is true: there only a trap has none."""
+    if always:
+        return tier != "trap"
     return tier in ("needed", "useful") if tier else not is_lowest(item)
+
+
+def always_card(location):
+    """Whether this check shows an item box for the lowest tier too: every gift and every Stone Marker.
+    Expansion Cubes 3 and 4 are dug up, so they aren't gifts here."""
+    return location["kind"] == "monument" or location["kind"] == "gift" and location["source"].partition(":")[0] not in CUBE_DIG_SCRIPTS
 
 
 def item_tiers(table, placement, spheres):

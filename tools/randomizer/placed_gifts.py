@@ -7,8 +7,8 @@ What it does:
   opens one item box per different item, one after another (itemboxes.py: the game alone would
   show only the last).
   Most stories wait for "the box of item X was closed"; that wait becomes "the last box closed".
-  Items of the lowest tier and traps have no box; with nothing else in the gift, the story goes on at once
-  (given_quietly). Neal's minerals, taken again, have none either.
+  Every item has its box, the lowest tier too (logic.always_card; not at the two Cube digs). Only a trap has none: with
+  nothing else in the gift, the story goes on at once (given_quietly).
   - Gifts the game shows first and gives after the box (cleaned fossils, coordinates): given
     together with their boxes; the event after the box keeps only its story step.
   - Tutorial gifts (KEEP: the chief's fossil, the Blue, Orange and Evolve Mineral): the script's own item is
@@ -227,16 +227,16 @@ def patch_event(s, script, event, show, wait, gift):
         return
     if (script, event) in REPEATS:
         key = GIFT_KEYS[script]
-        again = cx if gift.quiet else s.add_cond("and", cx, s.add_cond("keyEnabled", key))
         s.blocks.append(list(s.blocks[bx]))
-        vanilla = len(s.blocks) - 1
-        s.blocks[vanilla] = [c for c in s.blocks[vanilla] if s.cmds[c][0] != BOX]      # Purple Minerals: the lowest tier
+        vanilla, row = len(s.blocks) - 1, own_rows(s, bx, {BOX})[0]
         replace_gives(s, bx, gift.commands(s) + [s.add_cmd("enableKey", key)])
         s.blocks.append([s.add_cmd("if", s.add_cond("keyEnabled", key), vanilla, bx)])
         s.events[show] = (name, cx, len(s.blocks) - 1)
-        closed = given_quietly(s, again)
-        if not gift.quiet:
-            closed = s.add_cond("or", gift.last_closed(s), closed)
+        if gift.quiet:                      # the first time only: later the game's own gift has its box
+            closed = given_quietly(s, s.add_cond("and", cx, s.add_cond("not", s.add_cond("keyEnabled", key))))
+        else:
+            closed = gift.last_closed(s)
+        closed = s.add_cond("or", closed, s.add_cond("itemDialogClosed", row))
     else:
         replace_gives(s, bx, gift.commands(s))
         if wait is None:
@@ -330,7 +330,7 @@ def patch_gifts(db, table, placement, recipes, log):
                             if set(closed_rows(s, s.events[wait][1])) & set(own_rows(s, bx, {BOX})))
             else:
                 show, wait = find_events(s, event, label, names)
-            groups.setdefault((script, show, wait, event), []).append(recipes.take(item))
+            groups.setdefault((script, show, wait, event), []).append(recipes.take(item, logic.always_card(l)))
         log.append(f"{l['name']}: {item}")
     # indexes stay right while patching: events are only added at the end
     for (script, show, wait, event), taken in groups.items():
