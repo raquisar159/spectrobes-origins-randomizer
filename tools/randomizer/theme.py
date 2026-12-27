@@ -1,0 +1,160 @@
+"""The window's light and dark look (library: used by window.py and its tabs).
+
+What it does:
+  apply() switches the whole window. Light is Windows' own look. Windows draws that itself and lets nobody recolour it, so
+  dark uses Tk's "clam" look in our colours. ttk widgets follow by themselves; the older kinds (text boxes, sliders,
+  drawings, drop-down lists) and the title bar are set one by one: dress() does that for a window opened later.
+
+How to use:
+  from randomizer import theme
+  theme.apply(root, theme.load(path)); theme.dress(a_new_window); theme.color("tip")
+
+Notes:
+  A widget with keep_colors = True is left alone (the Tracker's map colours itself). ttk sends <<ThemeChanged>> after a switch.
+  Windows draws its own file pickers and message boxes: those stay light.
+"""
+import contextlib
+import ctypes
+import json
+import sys
+import tkinter as tk
+from pathlib import Path
+from tkinter import ttk
+
+BACK, FIELD, RAISED, HOVER, LINE = "#202124", "#2a2b2f", "#36383d", "#44464d", "#55585f"
+TEXT, FAINT, ACCENT, ON_ACCENT = "#e6e6e6", "#85888f", "#4f9cf0", "#10151c"
+# What is coloured by hand: {name: (light, dark)}
+COLORS = {"link": ("#0a5bb5", "#7ab8ff"), "link off": ("#a0a0a0", "#6b6e75"), "warning": ("#c4562f", "#ff9a73"),
+          "tip": ("#ffffe0", "#3a3b30"), "tip text": ("#000000", "#f0efe0")}
+# The older widgets' dark colours; light is what each has by itself.
+CLASSIC = {"Text": {"background": FIELD, "foreground": TEXT, "insertbackground": TEXT, "selectbackground": ACCENT,
+                    "selectforeground": ON_ACCENT, "highlightbackground": LINE, "relief": "flat"},
+           "Scale": {"background": HOVER, "foreground": TEXT, "troughcolor": FIELD, "activebackground": ACCENT,
+                     "highlightbackground": BACK},
+           "Canvas": {"background": BACK}, "Toplevel": {"background": BACK}, "Tk": {"background": BACK}}
+LIST = {"background": FIELD, "foreground": TEXT, "selectBackground": ACCENT, "selectForeground": ON_ACCENT}
+LIST_LIGHT = {"background": "SystemWindow", "foreground": "SystemWindowText", "selectBackground": "SystemHighlight",
+              "selectForeground": "SystemHighlightText"}
+TITLE_BAR, TITLE_BAR_OLD = 20, 19       # Windows' DWMWA_USE_IMMERSIVE_DARK_MODE, and its number in older Windows 10
+NCACTIVATE = 0x86
+
+dark = False        # how the window looks now
+usual = None        # the look Tk starts with
+
+
+def color(name):
+    return COLORS[name][dark]
+
+
+def windows_is_dark():
+    """Whether Windows is set to show programs dark."""
+    if sys.platform != "win32":
+        return False
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize") as key:
+            return winreg.QueryValueEx(key, "AppsUseLightTheme")[0] == 0
+    except OSError:
+        return False
+
+
+def load(path):
+    """What was picked before, else what Windows is set to."""
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))["dark"] is True
+    except (OSError, ValueError, KeyError, TypeError):
+        return windows_is_dark()
+
+
+def save(path, on):
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps({"dark": bool(on)}), encoding="utf-8")
+
+
+def apply(root, on):
+    """Switch the window, and every window open in it."""
+    global dark, usual
+    style = ttk.Style(root)
+    usual = usual or style.theme_use()
+    dark = bool(on)
+    style.theme_use("clam" if dark else usual)
+    if dark:
+        dark_styles(style)
+    style.configure("Main.TButton", font=("Segoe UI", 11, "bold"), padding=(24, 6))
+    style.configure("Link.TLabel", foreground=color("link"))
+    style.map("Link.TLabel", foreground=[("disabled", color("link off"))])
+    style.configure("Warning.TLabel", foreground=color("warning"))
+    for option, value in (LIST if dark else LIST_LIGHT).items():        # the lists of drop-downs not opened yet
+        root.option_add(f"*TCombobox*Listbox.{option}", value)
+    dress(root)
+
+
+def dark_styles(style):
+    style.configure(".", background=BACK, foreground=TEXT, fieldbackground=FIELD, troughcolor=FIELD, bordercolor=LINE,
+                    lightcolor=BACK, darkcolor=BACK, insertcolor=TEXT, selectbackground=ACCENT, selectforeground=ON_ACCENT,
+                    focuscolor=ACCENT, arrowcolor=TEXT)
+    style.map(".", foreground=[("disabled", FAINT)], background=[("disabled", BACK)])
+    style.configure("TButton", background=RAISED, lightcolor=RAISED, darkcolor=RAISED, padding=(5, 2))
+    pressed = [("disabled", BACK), ("pressed", LINE), ("active", HOVER)]
+    style.map("TButton", background=pressed, lightcolor=pressed, darkcolor=pressed)
+    for kind in ("TCheckbutton", "TRadiobutton"):
+        style.configure(kind, indicatorbackground=FIELD, indicatorforeground=ACCENT, upperbordercolor=FAINT, lowerbordercolor=FAINT)
+        style.map(kind, background=[("active", BACK)], indicatorbackground=[("disabled", BACK), ("active", HOVER)],
+                  indicatorforeground=[("disabled", FAINT)])
+    style.configure("TEntry", lightcolor=FIELD, darkcolor=FIELD)
+    style.configure("TCombobox", background=RAISED, lightcolor=FIELD, darkcolor=FIELD)
+    style.map("TCombobox", fieldbackground=[("disabled", BACK), ("readonly", FIELD)], foreground=[("disabled", FAINT), ("readonly", TEXT)],
+              selectbackground=[("readonly", FIELD)], selectforeground=[("disabled", FAINT), ("readonly", TEXT)],
+              background=[("disabled", BACK), ("active", HOVER)], arrowcolor=[("disabled", FAINT)])
+    style.configure("TLabelframe", labelmargins=(0, 0, 0, 0))       # no taller than in the light look: the main tab just fits
+    style.configure("TNotebook", background=BACK)
+    style.configure("TNotebook.Tab", background=BACK, foreground=FAINT, padding=(6, 1))
+    style.map("TNotebook.Tab", background=[("selected", RAISED), ("active", HOVER)], foreground=[("selected", TEXT), ("active", TEXT)],
+              lightcolor=[("selected", RAISED)])
+    style.configure("Treeview", background=FIELD, fieldbackground=FIELD, foreground=TEXT)
+    style.map("Treeview", background=[("selected", ACCENT)], foreground=[("selected", ON_ACCENT)])
+    style.configure("Treeview.Heading", background=RAISED, foreground=TEXT, lightcolor=RAISED, darkcolor=RAISED)
+    style.map("Treeview.Heading", background=[("active", HOVER)])
+    for kind in ("Vertical.TScrollbar", "Horizontal.TScrollbar"):
+        style.configure(kind, background=RAISED, lightcolor=RAISED, darkcolor=RAISED, troughcolor=BACK)
+        style.map(kind, background=[("disabled", BACK), ("active", HOVER)])
+    style.configure("Horizontal.TProgressbar", background=ACCENT, lightcolor=ACCENT, darkcolor=ACCENT)
+
+
+def dress(window):
+    """What ttk doesn't colour by itself: the older widgets in a window, the lists of its drop-downs, its title bar."""
+    todo = [window]
+    while todo:
+        widget = todo.pop()
+        todo += widget.winfo_children()
+        kind = widget.winfo_class()
+        if getattr(widget, "keep_colors", False):
+            continue
+        if isinstance(widget, (tk.Tk, tk.Toplevel)):
+            kind = "Toplevel"
+            title_bar(widget)
+        for option, value in CLASSIC.get(kind, {}).items():
+            widget[option] = value if dark else widget.configure(option)[3]        # [3]: what it has by itself
+        if kind == "TCombobox":
+            with contextlib.suppress(tk.TclError):      # it has no list before it was opened once
+                for option, value in (LIST if dark else LIST_LIGHT).items():
+                    widget.tk.call(f"{widget}.popdown.f.l", "configure", f"-{option.lower()}", value)
+
+
+def title_bar(window):
+    """Windows' title bar, dark or light. Windows versions that can't leave it light."""
+    if sys.platform != "win32" or window.overrideredirect():
+        return
+    window.update_idletasks()
+    user32, dwm = ctypes.WinDLL("user32"), ctypes.WinDLL("dwmapi")
+    user32.GetParent.restype, user32.GetParent.argtypes = ctypes.c_void_p, [ctypes.c_void_p]
+    user32.SendMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t]
+    user32.GetForegroundWindow.restype = ctypes.c_void_p
+    dwm.DwmSetWindowAttribute.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint]
+    frame, on = user32.GetParent(window.winfo_id()), ctypes.c_int(dark)
+    if dwm.DwmSetWindowAttribute(frame, TITLE_BAR, ctypes.byref(on), ctypes.sizeof(on)):        # not 0: this Windows doesn't know it
+        dwm.DwmSetWindowAttribute(frame, TITLE_BAR_OLD, ctypes.byref(on), ctypes.sizeof(on))
+    if window.winfo_viewable():         # Windows 10 paints an open window's bar again only when it gets or loses the focus
+        front = user32.GetForegroundWindow() == frame
+        user32.SendMessageW(frame, NCACTIVATE, not front, 0)
+        user32.SendMessageW(frame, NCACTIVATE, front, 0)

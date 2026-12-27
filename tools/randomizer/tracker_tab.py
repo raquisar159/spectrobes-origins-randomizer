@@ -26,7 +26,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from live import game_ram
-from randomizer import area_maps
+from randomizer import area_maps, theme
 from randomizer.check_tracker import AWAY, DONE, DOORS_FILE, FOLLOWING, LATER, NOW, STORY, DoorNotes, Held, NoSeed, Seed
 from randomizer.gamedata import USER_DIR
 from randomizer.logic_table import region_of
@@ -37,11 +37,14 @@ MOVE_EVERY = 0.2            # and between looks at where the player stands, whil
 NO_GAME_EVERY = 5.0         # while another tab is shown and no game was found
 WORDS = {DONE: "Done", NOW: "Reachable now", STORY: "After more story", LATER: "Not yet"}
 COLORS = {DONE: "#8c8c8c", NOW: "#1a8a45", STORY: "#2c6fb8", LATER: "#c4562f"}
+DARK_COLORS = {DONE: "#9a9da4", NOW: "#5fd08a", STORY: "#7ab8ff", LATER: "#ff9a73"}      # the list's words in the dark look
 FIRST = [NOW, STORY, LATER, DONE]       # a mark that stands for several checks shows the first of these
-FLOOR, EDGE, PAPER = "#ddd6c6", "#8d8572", "#f7f4ec"
-GROUND = "#ebe6d9"          # walkable ground the game's own map leaves out (side rooms, hidden corners)
+# The map's own colours: (light, dark). "ground": walkable ground the game's own map leaves out (side rooms, hidden corners)
+MAP = {"paper": ("#f7f4ec", "#1a1b1e"), "floor": ("#ddd6c6", "#4a4c53"), "ground": ("#ebe6d9", "#313338"),
+       "edge": ("#8d8572", "#8b8f99"), "words": ("#000000", "#e6e6e6"), "door": ("#6b4a2b", "#9a6a3c"),
+       "door words": ("#6b4a2b", "#e0b080")}
 AWAY_LOOKS = 6              # an area load takes 2-3 s: only after this many looks does the text say so
-DOOR, ME = "#6b4a2b", "#d11a7a"
+ME = "#d11a7a"
 MAX_FOUND = 100             # a search lists this many checks at most
 BADGE = "#f2c230"           # the "!" on a mark whose check needs a child Spectrobe the search team doesn't have
 SAME_MARK = 15              # checks closer than this many pixels share one mark. By design: the marks don't
@@ -105,6 +108,11 @@ class Follower(threading.Thread):
             return None             # the next look says what is wrong
 
 
+def shade(name):
+    """A colour of the map, as the window looks now."""
+    return MAP[name][theme.dark]
+
+
 class TrackerTab(ttk.Frame):
     """The tab itself. busy(): True while the window builds. folder, attach: other ones in tests."""
 
@@ -144,6 +152,8 @@ class TrackerTab(ttk.Frame):
             key = tk.Canvas(bar, width=16, height=16, highlightthickness=0)
             key.pack(side="left", padx=(8, 2))
             self.draw_mark(key, 8, 8, state)
+            if state == DONE:
+                self.done_key = key
             ttk.Label(bar, text=WORDS[state]).pack(side="left")
             if state == NOW:            # the same mark with its "!", beside the plain one
                 key = tk.Canvas(bar, width=22, height=22, highlightthickness=0)
@@ -173,17 +183,27 @@ class TrackerTab(ttk.Frame):
         panes.add(left, weight=1)
         right = ttk.PanedWindow(panes, orient="vertical")
         panes.add(right, weight=3)
-        self.canvas = tk.Canvas(right, width=520, height=300, background=PAPER, highlightthickness=1,
-                                highlightbackground=EDGE)
+        self.canvas = tk.Canvas(right, width=520, height=300, background=shade("paper"), highlightthickness=1,
+                                highlightbackground=shade("edge"))
+        self.canvas.keep_colors = True      # recolor() does it
         self.canvas.bind("<Configure>", lambda e: self.draw_map())
         self.canvas.bind("<Button-1>", self.map_clicked)
         right.add(self.canvas, weight=3)
         below = ttk.Frame(right)
         self.list = self.table(below, "tree headings", {"#0": ("Check", 250), "state": ("", 100), "more": ("Needs / held", 295)})
-        for state, color in COLORS.items():
-            self.list.tag_configure(state, foreground=color)
+        self.recolor()
+        self.bind("<<ThemeChanged>>", self.recolor)
         self.list.bind("<<TreeviewSelect>>", self.check_chosen)
         right.add(below, weight=2)
+
+    def recolor(self, _=None):
+        """The window went dark or light: what this tab colours itself follows."""
+        for state, color in (DARK_COLORS if theme.dark else COLORS).items():
+            self.list.tag_configure(state, foreground=color)
+        self.canvas.configure(background=shade("paper"), highlightbackground=shade("edge"))
+        self.done_key.delete("all")
+        self.draw_mark(self.done_key, 8, 8, DONE)
+        self.draw_map()
 
     @staticmethod
     def table(parent, show, columns):
@@ -404,16 +424,16 @@ class TrackerTab(ttk.Frame):
                                                  if k["name"] in self.seed.places]
         wide, high = c.winfo_width(), c.winfo_height()
         # the ground is thousands of shapes: as long as it would come out the same, only what lies on it is drawn again
-        floor = self.seed, self.area, self.shape(self.area), wide, high
+        floor = self.seed, self.area, self.shape(self.area), wide, high, theme.dark
         if fresh := floor != self.floor:
             c.delete("all")
             self.floor = floor
         else:
             c.delete("!ground")
-        c.create_text(10, 8, anchor="nw", text=self.seed.area_name(self.area), font=("", 11, "bold"), tags="title")
+        c.create_text(10, 8, anchor="nw", text=self.seed.area_name(self.area), font=("", 11, "bold"), fill=shade("words"), tags="title")
         c.tag_lower("title")            # the map lies over it
         if not flat:
-            c.create_text(10, 28, anchor="nw", tags="mark", text="Only the walkable ground: this area's own map isn't "
+            c.create_text(10, 28, anchor="nw", fill=shade("words"), tags="mark", text="Only the walkable ground: this area's own map isn't "
                           "unpacked yet.\nPress Setup... and then Set up on the Randomizer tab.")
         if not points or wide < 60 or high < 60:
             return
@@ -424,12 +444,12 @@ class TrackerTab(ttk.Frame):
         top = (high - scale * (max(zs) + min(zs))) / 2
         self.at = at = lambda p: (left + scale * p[0], top + scale * p[1])
         for g in ground if fresh else ():
-            shade = GROUND if flat else FLOOR
-            c.create_polygon(*(v for p in g for v in at(p)), fill=shade, outline=shade, tags="ground")
+            color = shade("ground" if flat else "floor")
+            c.create_polygon(*(v for p in g for v in at(p)), fill=color, outline=color, tags="ground")
         for t in flat if fresh else ():
-            c.create_polygon(*(v for p in t for v in at(p)), fill=FLOOR, outline=FLOOR, tags="ground")
+            c.create_polygon(*(v for p in t for v in at(p)), fill=shade("floor"), outline=shade("floor"), tags="ground")
         for a, b in edges if fresh else ():
-            c.create_line(*at(a), *at(b), fill=EDGE, tags="ground")
+            c.create_line(*at(a), *at(b), fill=shade("edge"), tags="ground")
         for d in doors:
             self.draw_door(d, *at(d.place), wide)
         for p, name in spots:
@@ -447,7 +467,7 @@ class TrackerTab(ttk.Frame):
             states = [self.states[n] for n in names]
             state = min(states, key=FIRST.index)
             if chosen & set(names):
-                c.create_oval(x - 12, y - 12, x + 12, y + 12, outline="black", width=2)
+                c.create_oval(x - 12, y - 12, x + 12, y + 12, outline=shade("words"), width=2)
             self.draw_mark(c, x, y, state, states.count(state))     # the number goes with the colour: done ones leave it
             if self.todo.keys() & set(names):
                 self.draw_badge(c, x, y)
@@ -462,14 +482,14 @@ class TrackerTab(ttk.Frame):
     def draw_door(self, door, x, y, wide):
         """A small doorway, with the area behind it, or a question mark."""
         c, to = self.canvas, self.leads_to(door)
-        c.create_arc(x - 7, y - 10, x + 7, y + 4, start=0, extent=180, fill=DOOR, outline="white", tags="mark")
-        c.create_rectangle(x - 7, y - 3, x + 7, y + 8, fill=DOOR, outline=DOOR, tags="mark")
+        c.create_arc(x - 7, y - 10, x + 7, y + 4, start=0, extent=180, fill=shade("door"), outline="white", tags="mark")
+        c.create_rectangle(x - 7, y - 3, x + 7, y + 8, fill=shade("door"), outline=shade("door"), tags="mark")
         if to is None:
             c.create_text(x, y, text="?", font=("", 9, "bold"), fill="white", tags="mark")
         else:
             left = x < wide / 2         # the words go towards the middle, where there is room
             c.create_text(x + (11 if left else -11), y, anchor="w" if left else "e", text=self.seed.area_name(to),
-                          font=("", 8), fill=DOOR, tags="mark")
+                          font=("", 8), fill=shade("door words"), tags="mark")
         self.exits.append((x, y, to))
 
     def draw_me(self):
@@ -496,10 +516,10 @@ class TrackerTab(ttk.Frame):
         elif state == LATER:
             c.create_rectangle(x - 6, y - 6, x + 6, y + 6, **look)
         else:
-            c.create_oval(x - 5, y - 5, x + 5, y + 5, fill=PAPER, outline=COLORS[state], width=2, tags="mark")
+            c.create_oval(x - 5, y - 5, x + 5, y + 5, fill=shade("paper"), outline=(DARK_COLORS if theme.dark else COLORS)[state], width=2, tags="mark")
         if count > 1:
             c.create_text(x, y, text=str(count), font=("", 8, "bold"), tags="mark",
-                          fill="black" if state == DONE else "white")
+                          fill=shade("words") if state == DONE else "white")
 
     @staticmethod
     def draw_badge(c, x, y):

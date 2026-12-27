@@ -37,7 +37,7 @@ OUT = PROJECT / "output" / "exe"
 WORK = OUT / "work"
 # Project files the window reads while running, packed at the same place they have in the project.
 DATA = ["apworld/spectrobes_origins/data/facts.json", "apworld/spectrobes_origins/archipelago.json",
-        "tools/randomizer/ids.json", "tools/randomizer/names.json"]
+        "tools/randomizer/ids.json", "tools/randomizer/names.json", "tools/randomizer/icon.ico"]
 # An empty file whose name says which version of our Archipelago world the .exe goes with. Names stand uncompressed in the
 # .exe, so the client can read it without running the file (EXE_MARK in apworld/spectrobes_origins/build_game.py).
 MARK = f"spectrobes-origins-world-{world_version()}.mark"
@@ -134,7 +134,7 @@ def build():
     (WORK / BUILT_FROM).write_text(version, encoding="utf-8")
     (WORK / MARK).write_text("", encoding="utf-8")
     command = [sys.executable, "-m", "PyInstaller", "--onefile", "--windowed", "--noconfirm", "--clean", "--log-level", "WARN",
-               "--name", NAME, "--paths", str(PROJECT / "tools"),
+               "--name", NAME, "--icon", str(PROJECT / "tools" / "randomizer" / "icon.ico"), "--paths", str(PROJECT / "tools"),
                "--distpath", str(OUT), "--workpath", str(WORK), "--specpath", str(WORK),
                "--add-data", f"{WORK / BUILT_FROM}:.", "--add-data", f"{WORK / MARK}:."]
     for name in UNUSED:

@@ -39,12 +39,14 @@ import traceback
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from randomizer import check_count, gamedata, item_doors, options, settings, setup
+from randomizer import check_count, gamedata, item_doors, options, settings, setup, theme
 from randomizer.hd_tab import HdTab
 from randomizer.keys_tab import KeysTab
 from randomizer.tracker_tab import TrackerTab
 
 REMEMBER = gamedata.USER_DIR / "output" / "settings.yaml"
+LOOK = "window.json"                # beside REMEMBER: whether the window is dark
+ICON = gamedata.PROJECT / "tools" / "randomizer" / "icon.ico"
 PARKED = "archipelago-off.yaml"     # beside REMEMBER while the Archipelago section is off: what was picked in it
 ARCHIPELAGO = [o.name for o in options.OPTIONS if o.group == "multiworld"]
 SAVE_AS = "Spectrobes Rando.yaml"   # the file name "Save .yaml..." suggests
@@ -107,13 +109,22 @@ class Window:
         self.build_main(self.main_frame)
         self.log_box = tk.Text(outer, height=10, wrap="word", state="disabled")
         self.log_box.pack(side="bottom", fill="both", expand=True, pady=(8, 0))
+        self.dark = tk.BooleanVar(value=theme.load(REMEMBER.with_name(LOOK)))
+        ttk.Checkbutton(root, text="Dark mode", variable=self.dark, command=self.switch_look).place(relx=1, x=-8, y=2, anchor="ne")
         self.show_screen()
+        theme.apply(root, self.dark.get())
         root.update_idletasks()         # the finished window opens; draw_only_changes() needs it open
         draw_only_changes(root)
         self.place = self.place_now()
         root.bind("<Configure>", self.moved, add="+")
         root.protocol("WM_DELETE_WINDOW", self.close)
         root.after(100, self.poll)
+
+    def switch_look(self):
+        """The "Dark mode" tick box, beside the tabs: counts at once and for the next start."""
+        theme.apply(self.root, self.dark.get())
+        with contextlib.suppress(OSError):
+            theme.save(REMEMBER.with_name(LOOK), self.dark.get())
 
     # ---- settings ----
     def load_remembered(self):
@@ -441,9 +452,6 @@ class Window:
         ttk.Checkbutton(f, text="Show advanced (test aids)", variable=self.adv_shown,
                         command=self.toggle_advanced).pack(anchor="w", pady=(6, 0))
         self.advanced = ttk.Frame(f, padding=(16, 0))
-        links = ttk.Style(self.root)
-        links.configure("Link.TLabel", foreground="#0a5bb5")
-        links.map("Link.TLabel", foreground=[("disabled", "#a0a0a0")])
         lines = {}
         rows = [(boxes[title], options.BY_NAME[name]) for title, names in options.SECTIONS.items() for name in names]
         rows += [(self.advanced, o) for o in options.OPTIONS if o.group == "test" and o.window]
@@ -465,7 +473,6 @@ class Window:
         self.action_buttons = [
             ttk.Button(buttons, text="Build + play", style="Main.TButton", command=lambda: self.start_build(play=True)),
         ]
-        ttk.Style(self.root).configure("Main.TButton", font=("Segoe UI", 11, "bold"), padding=(24, 6))
         self.action_buttons[0].pack(side="left")
         self.count_label = ttk.Label(buttons, font=("Segoe UI", 11))
         self.count_label.pack(side="left", padx=12)
@@ -904,6 +911,7 @@ class MergedList(tk.Toplevel):
         self.bind("<Escape>", lambda _: self.destroy())
         self.bind("<Button-1>", self.clicked)
         self.fill()
+        theme.dress(self)
         box = window.merged_boxes[label]
         self.geometry(f"+{box.winfo_rootx()}+{box.winfo_rooty() + box.winfo_height()}")
         self.grab_set()                 # clicks beside it come here too
@@ -977,6 +985,7 @@ class WeightsDialog(tk.Toplevel):
         ttk.Button(buttons, text="Use one value", command=self.one_value).pack(side="left", padx=4)
         ttk.Button(buttons, text="Cancel", command=self.destroy).pack(side="left")
         self.bind("<Escape>", lambda _: self.destroy())
+        theme.dress(self)
         self.geometry(f"+{parent.winfo_rootx() + 60}+{parent.winfo_rooty() + 80}")
         self.grab_set()
 
@@ -1010,6 +1019,7 @@ class WeightsDialog(tk.Toplevel):
             messagebox.showerror(TITLE, str(e), parent=self)
             return
         self.add_row(value, 50)
+        theme.dress(self.rows)
         self.new.set("")
 
     def ok(self):
@@ -1067,7 +1077,8 @@ class Tooltip:
         self.tip = tk.Toplevel(self.widget)
         self.tip.wm_overrideredirect(True)
         self.tip.wm_geometry(f"+{x}+{y}")
-        tk.Label(self.tip, text=self.text() if callable(self.text) else self.text, background="#ffffe0", relief="solid", borderwidth=1,
+        tk.Label(self.tip, text=self.text() if callable(self.text) else self.text, background=theme.color("tip"),
+                 foreground=theme.color("tip text"), relief="solid", borderwidth=1,
                  wraplength=420, justify="left").pack()
         self.tip.after(100, self.watch)
 
@@ -1087,6 +1098,8 @@ def main():
         print(__doc__.split("\nDetails")[0])
         return
     root = tk.Tk()
+    with contextlib.suppress(tk.TclError):
+        root.iconbitmap(default=str(ICON))      # default: the windows it opens too
     root.geometry(opening_size(root.winfo_screenwidth(), root.winfo_screenheight()))
     Window(root)
     root.mainloop()

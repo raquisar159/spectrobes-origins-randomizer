@@ -66,7 +66,7 @@ class KeysTab(ttk.Frame):
             self.pad_buttons[move].bind("<Key>", self.pad_key)
             ttk.Label(self, text=text, wraplength=215, justify="left").grid(row=row, column=3, sticky="nw", pady=4)
         ttk.Button(self, text="Back to the usual keys", command=self.reset).grid(row=8, column=0, columnspan=2, sticky="w", pady=(10, 0))
-        self.note = ttk.Label(self, foreground="#c4562f")
+        self.note = ttk.Label(self, style="Warning.TLabel")
         self.note.grid(row=8, column=2, columnspan=2, sticky="w", pady=(10, 0))
         self.status = ttk.Label(self, text=STATES[AWAY if self.on.get() else OFF], wraplength=520)
         self.status.grid(row=9, column=0, columnspan=4, sticky="w", pady=(10, 0))

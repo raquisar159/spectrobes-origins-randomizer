@@ -1,6 +1,6 @@
 # Settings window, options and settings files
 
-Tools: randomizer/window.py, randomizer/options.py, randomizer/settings.py, randomizer/check_count.py, randomizer/setup.py, randomizer/build_exe.py, randomizer/seed_file.py | See also: [check-tracker.md](check-tracker.md), [logic.md](logic.md), [archipelago.md](../archipelago/archipelago.md)
+Tools: randomizer/window.py, randomizer/options.py, randomizer/settings.py, randomizer/check_count.py, randomizer/setup.py, randomizer/theme.py, randomizer/make_icon.py, randomizer/build_exe.py, randomizer/seed_file.py | See also: [check-tracker.md](check-tracker.md), [logic.md](logic.md), [archipelago.md](../archipelago/archipelago.md)
 
 How the program's window works, what a settings file looks like, how to add an option, and what is in the `.exe`.
 
@@ -35,6 +35,10 @@ How the program's window works, what a settings file looks like, how to add an o
 - **The Tracker tab** (`tracker_tab.py`): the last build's checks and area maps while you play ([check-tracker.md](check-tracker.md)).
 - **The Keys tab** (`keys_tab.py`): which keyboard key or controller button does which swing, a check box to switch them off, and whether the running game takes them ([button-controls.md](button-controls.md)).
 - **The HD textures tab** (`hd_tab.py`): makes and installs sharper pictures ([hd-textures.md](hd-textures.md), *The HD textures tab*). Changes no seed or setting here.
+- **Dark mode** (`theme.py`): the tick box beside the tabs switches at once and is kept in `output/window.json`; a first start follows
+  Windows' own light or dark setting. Light is Windows' own look; it can't be recoloured, so dark is Tk's "clam" look in our colours.
+  - Colours set by hand must have a light and a dark one (`theme.COLORS`; the map's are `tracker_tab.MAP`). A new pop-up calls `theme.dress(self)`.
+  - Windows' own file pickers and message boxes stay light.
 
 ### The Archipelago section
 - A tick box, off at a first start. Off: its options are hidden and saved at their defaults, and what
@@ -146,7 +150,8 @@ The flag, the tick box (or drop-down) and the settings-file line come by themsel
 - **Archipelago builds:** the client starts the `.exe` with `--ap-seed FILE --play`
   ([archipelago-world.md](../archipelago/archipelago-world.md)). `Randomizer.pyw` then runs `seed_file.py` instead of the window: errors are printed for the client, since a
   windowed program would stop with a box. It carries an empty file named after our Archipelago world's version, which the client looks for.
-- **Not in it:** an icon of its own, the rest of the command line, and the research tools.
+- **The icon** (`icon.ico`: file, window and taskbar) is our own drawing, made by `python tools/randomizer/make_icon.py` (needs Pillow).
+- **Not in it:** the rest of the command line, and the research tools.
 
 ## A release
 One `.zip` with five files:

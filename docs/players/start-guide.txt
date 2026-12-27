@@ -59,7 +59,8 @@ START A RANDOM PLAYTHROUGH
      with the same settings and the same version gives the same game.
 
   2. Change any options you like, or leave them: they are ready to play. Hold
-     the mouse over an option to read what it does.
+     the mouse over an option to read what it does. "Dark mode", at the top
+     right, makes the window dark or light.
 
   3. Click "Build + play". Dolphin starts with the shuffled game.
 
