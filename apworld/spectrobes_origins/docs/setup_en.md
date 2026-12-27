@@ -33,8 +33,10 @@ The randomizer and the world must be the same version; it says so if they aren't
 2. The first time, choose `Spectrobes Randomizer.exe` (or `Randomizer.pyw` in the project folder). The client then builds the game and starts Dolphin.
 3. If the client isn't connected yet, type the server's address at the top of its window.
 4. Choose **New Game** in the game. Saves from other games are always refused, so that seeds can't get mixed up.
-5. Play. The client sends what you find and gives you what others find for you. Items come without a box in the game:
-   the client's window lists them.
+5. Play. The client sends what you find and gives you what others find for you. The client's window lists every item
+   you receive. Important ones (weapons, key items, Coordinates, Shards, Expansion Cubes, cleaned fossils) also show the game's own
+   "Obtained: ..." box once you are walking about freely; minerals, uncleaned fossils and Lost Memos don't. If many arrive at once, some
+   are only listed in the window.
 
 Don't use Dolphin's *Emulation > Reset*: it takes the randomizer out of the game. To start over, close Dolphin and type `/play`.
 
