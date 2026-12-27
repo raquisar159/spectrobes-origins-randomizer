@@ -1,10 +1,12 @@
-"""Draws the program's icon: a die whose middle spot is a fossil. Our own drawing; nothing in it comes from the game.
+"""Draws the program's icon: a six-sided die with a fossil on its front. Our own drawing; nothing in it comes from the game.
 
 What it does:
-  Writes icon.ico next to this file, with every size Windows uses (16 to 256 pixels). Small sizes are drawn simpler.
+  Writes icon.ico next to this file, with every size Windows uses (16 to 256 pixels), see-through around the die. Small
+  sizes are drawn simpler.
 
 How to run (from the project folder; needs Pillow):
   python tools/randomizer/make_icon.py                 write tools/randomizer/icon.ico
+  python tools/randomizer/make_icon.py --png FILE      also save the largest size as a .png
   python tools/randomizer/make_icon.py --picture FILE  also save all sizes side by side as a picture, to look at
 """
 import argparse
@@ -16,34 +18,67 @@ from PIL import Image, ImageDraw
 ICON = Path(__file__).with_name("icon.ico")
 SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
 FINE = 8                                    # drawn this many times larger, then made smaller: smooth edges
-TOP, BOTTOM, RIM = (52, 112, 150), (22, 48, 82), (13, 28, 50)
-SHELL, SHADE, SPOT = (246, 196, 92), (150, 88, 34), (240, 244, 248)
+EDGE = (150, 140, 240)                      # the die's rounded edges, between its faces
+SHELL, SHADE, SPOT = (250, 202, 98), (92, 48, 30), (244, 244, 255)
 TURNS, TIGHT = 2.6, 0.17                    # the shell: how often it goes round, how fast it gets smaller
+TALL, WIDE = 0.485, 0.42                    # from the die's middle to its top corner, and to its side ones
+# Its corners, clockwise from the top, and the three faces we see: where a face's own top left, top right and bottom left
+# corners are, its colours from top to bottom, and its spots.
+CORNERS = [(0.5, 0.5 - TALL), (0.5 + WIDE, 0.5 - TALL / 2), (0.5 + WIDE, 0.5 + TALL / 2),
+           (0.5, 0.5 + TALL), (0.5 - WIDE, 0.5 + TALL / 2), (0.5 - WIDE, 0.5 - TALL / 2)]
+MIDDLE = (0.5, 0.5)
+FACES = {"top": ((CORNERS[5], CORNERS[0], MIDDLE), ((150, 118, 244), (122, 88, 224)), [(0.27, 0.27), (0.73, 0.73)]),
+         "right": ((MIDDLE, CORNERS[1], CORNERS[3]), ((104, 48, 176), (66, 28, 122)), [(0.25, 0.25), (0.5, 0.5), (0.75, 0.75)]),
+         "left": ((CORNERS[5], MIDDLE, CORNERS[4]), ((44, 70, 190), (26, 38, 122)), [])}
 
 
 def draw(size):
     n = size * FINE
     small = size < 32
-    face = Image.new("RGB", (1, n))
-    for y in range(n):
-        face.putpixel((0, y), tuple(round(a + (b - a) * y / n) for a, b in zip(TOP, BOTTOM)))
-    shape = Image.new("L", (n, n), 0)
-    ImageDraw.Draw(shape).rounded_rectangle((0, 0, n - 1, n - 1), n * 0.2, fill=255)
     image = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    image.paste(face.resize((n, n)), (0, 0), shape)
-    d = ImageDraw.Draw(image)
-    d.rounded_rectangle((0, 0, n - 1, n - 1), n * 0.2, outline=RIM, width=round(n * 0.03))
-    spot = n * (0.075 if small else 0.062)
-    for x in (0.17, 0.83):
-        for y in (0.17, 0.83):
-            d.ellipse((n * x - spot, n * y - spot, n * x + spot, n * y + spot), fill=SPOT)
-    shell(d, n, small)
+    body(ImageDraw.Draw(image), n)
+    for name, (corners, colors, spots) in FACES.items():
+        side = n // 2
+        face = Image.new("RGBA", (1, side))
+        for y in range(side):
+            face.putpixel((0, y), (*(round(a + (b - a) * y / side) for a, b in zip(*colors)), 255))
+        face = face.resize((side, side))
+        d = ImageDraw.Draw(face)
+        spot = side * (0.13 if small else 0.1)
+        for x, y in spots:
+            d.ellipse((side * x - spot, side * y - spot, side * x + spot, side * y + spot), fill=SPOT)
+        if name == "left":
+            shell(d, side, small)
+        shape = Image.new("L", (side, side), 0)
+        gap = side * (0.02 if small else 0.018)
+        ImageDraw.Draw(shape).rounded_rectangle((gap, gap, side - gap, side - gap), side * 0.12, fill=255)
+        face.putalpha(shape)
+        image.alpha_composite(lay(face, corners, n))
     return image.resize((size, size), Image.LANCZOS)
+
+
+def body(d, n):
+    """The die's outline with rounded corners, in the colour of its edges."""
+    r = n * 0.05
+    inside = [(n / 2 + (x - 0.5) * n * (1 - 0.05 / WIDE), n / 2 + (y - 0.5) * n * (1 - 0.05 / WIDE)) for x, y in CORNERS]
+    d.polygon(inside, fill=EDGE)
+    for (ax, ay), (bx, by) in zip(inside, inside[1:] + inside[:1]):
+        d.line((ax, ay, bx, by), fill=EDGE, width=round(2 * r))
+        d.ellipse((ax - r, ay - r, ax + r, ay + r), fill=EDGE)
+
+
+def lay(face, corners, n):
+    """The square face, slanted onto its place on the die."""
+    (ox, oy), (ux, uy), (vx, vy) = [(x * n, y * n) for x, y in corners]
+    ux, uy, vx, vy = ux - ox, uy - oy, vx - ox, vy - oy
+    s = face.width / (ux * vy - uy * vx)
+    turn = (vy * s, -vx * s, (vx * oy - vy * ox) * s, -uy * s, ux * s, (uy * ox - ux * oy) * s)
+    return face.transform((n, n), Image.AFFINE, turn, Image.BICUBIC)
 
 
 def shell(d, n, small):
     """A coiled shell: circles along a spiral, from its wide mouth inwards."""
-    across, down, reach = n * 0.435, n * 0.495, n * (0.27 if small else 0.255)      # its wide mouth reaches further right
+    across, down, reach = n * 0.42, n * 0.49, n * (0.34 if small else 0.3)      # its wide mouth reaches further right
     turns = 1.6 if small else TURNS
     steps = 700
     along = []
@@ -51,7 +86,7 @@ def shell(d, n, small):
         angle = turns * 2 * math.pi * i / steps
         r = reach * math.exp(-TIGHT * angle)
         along.append((across + r * math.cos(angle - 0.5), down + r * math.sin(angle - 0.5), r * 0.46, angle))
-    edge = n * (0.03 if small else 0.018)
+    edge = n * (0.035 if small else 0.024)
     for x, y, r, _ in along:                                    # the dark line around it, all first
         d.ellipse((x - r - edge, y - r - edge, x + r + edge, y + r + edge), fill=SHADE)
     hole = reach * 0.35
@@ -75,11 +110,14 @@ def shell(d, n, small):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--png", metavar="FILE")
     ap.add_argument("--picture", metavar="FILE")
     a = ap.parse_args()
     images = [draw(size) for size in SIZES]
     images[-1].save(ICON, sizes=[(s, s) for s in SIZES], append_images=images[:-1])
     print(f"Wrote {ICON.name}: {', '.join(map(str, SIZES))} pixels")
+    if a.png:
+        images[-1].save(a.png)
     if a.picture:
         sheet = Image.new("RGB", (sum(SIZES) + 12 * (len(SIZES) + 1), 2 * 280), "#f3f3f3")
         sheet.paste("#202124", (0, 280, sheet.width, 560))
