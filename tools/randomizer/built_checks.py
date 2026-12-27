@@ -13,7 +13,8 @@ How to run:
 
 Notes:
   Read as at the start of a game: nothing owned, no flag set, so a progressive item gives its first row.
-  Several gifts of one event name are compared together.
+  Several gifts of one talk (an old man's Lost Memos) are compared together. Two talks that share an event name (the
+  Slayso and Bahmud Coordinates) are compared one by one.
 """
 import sys
 from pathlib import Path
@@ -198,7 +199,7 @@ class Build:
                 for stg, _, _ in places:
                     held = spot_row(self.files[stg], n) >> 8 & 0xFF      # its lower byte: what later digs give
                     out.append(([name], *self.dug(s, self.event(s, f"{spot_checks.EVENT_NAME}{n}"), held)))
-        found = {}
+        found, talks = {}, Counter((script, event) for script, _, _, event in self.gifts)
         for script, show, _, event in self.gifts:
             s = self.script(script)
             given, boxes = gives(s, s.events[show][2])
@@ -207,14 +208,18 @@ class Build:
                 own, own_boxes = gives(old, old.events[show][2])
                 given = given - own     # the placed item can share the box of the script's own
                 boxes = [b for b in boxes if b not in own_boxes or any(row == b for _, row in given)]
-            both = found.setdefault((script, event), (Counter(), []))
-            both[0].update(self.named(given))
-            both[1].extend(boxes)
+            if talks[script, event] > 1:            # each talk by itself, told apart by the item it gives in the unpatched script
+                old = self.script(script, self.before)
+                own = [self.names[row] for row in gives(old, old.events[show][2])[1]]
+                names = [n for n in gift_places[script, event] if any(f" {item} (" in n for item in own)]
+                out.append((names, self.named(given), boxes))
+            else:
+                found[script, event] = self.named(given), boxes
         for script in {script for script, _ in gift_places} & set(placed_gifts.CUBE_DIGS):
             s = self.script(script)
             given, boxes = gives(s, s.events[self.event(s, "placedCubeDug")][2])
             found[script, next(e for sc, e in gift_places if sc == script)] = self.named(given), boxes
-        return out + [(gift_places[at], *found.get(at, (Counter(), []))) for at in gift_places]
+        return out + [(gift_places[at], *found.get(at, (Counter(), []))) for at in gift_places if talks[at] < 2]
 
     def wanted(self, table, places):
         """({item name: how many}, texts of owner boxes, may a box open, must one) of what Archipelago placed at these checks."""
