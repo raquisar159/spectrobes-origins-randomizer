@@ -65,7 +65,7 @@ STORY_KEEP_PREFIXES = ("wii_siren_tutorial",   # training: checks what the playe
 # Big enemies that keep away from the player, so one that got through a wall (a jump can do that) doesn't come
 # back, and a story fight only ends when all are beaten (docs/game/enemy-data.md, "Enemies behind a wall"):
 WALL_STRAYS = {"E018", "E021", "E023", "E025"}   # Sardogan/Pygodan, Pentagos, Grapatar, Thundorix
-MIX_LIMIT = 4                              # story fights with mix: families per block (4 at once checked in play)
+MIX_LIMIT = 4                              # story fights with mix: families per block (the game's own blocks reach 4 too)
 
 
 def creature_rows(db):

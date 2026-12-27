@@ -11,7 +11,7 @@ How to run (from the project folder; needs the game unpacked):
   python tools/randomizer/team_bar.py        self-check: builds both and prints how much room the tables take
 
 Notes:
-  English (US) layouts only. docs/randomizer/team-slots-longer-bar.md: how the screens work, what was tried in play.
+  English (US) layouts only. docs/randomizer/team-slots-longer-bar.md: how the screens work, and the limits.
 
 Details
   Each screen is one object with its lists inside: animations (0x38 bytes each), panes (pointers), shut marks, and in the

@@ -16,7 +16,7 @@ What it does:
       So no area is ever entered earlier than in the unchanged game;
     - unless early_entry_one_chapter or early_entry_no_limit is on: then only a door's own step counts
       (and two areas', KEEP_STEP), so many more doors change. What would break the story on an early visit is
-      held back (INNER, GUARDS), and logic counts some checks later (READY). Not tested in play yet.
+      held back (INNER, GUARDS), and logic counts some checks later (READY). Not verified in the game.
 
 How to run (from the project folder):
   python tools/randomizer/randomize.py --warp-shuffle within_planet     a build with it
