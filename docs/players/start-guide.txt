@@ -147,7 +147,7 @@ Once:
   1. Install Archipelago.
   2. Double-click spectrobes_origins.apworld from this folder, then close and
      open the Archipelago Launcher again. Everyone who plays Spectrobes, and
-     whoever makes the shared game, needs this same file (version 0.19.0).
+     whoever makes the shared game, needs this same file (version 0.20.0).
   3. In the randomizer, tick "Archipelago". Type your name; everyone needs a
      different one. Choose your options, click "Save .yaml..." and send that
      file to whoever makes the shared game.
