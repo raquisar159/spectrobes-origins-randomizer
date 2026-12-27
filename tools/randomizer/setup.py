@@ -1,8 +1,8 @@
 """First-time setup for a new player: check their game and Dolphin, unpack the files the build needs.
 
 What it does:
-  Checks that a game file is Spectrobes: Origins (USA, RXXE4Q) and that a Dolphin folder has
-  DolphinTool.exe, saves both in config.json, then unpacks only the game folders the randomizer
+  Checks that a game file is Spectrobes: Origins (USA, RXXE4Q) and that a Dolphin folder has both
+  DolphinTool.exe and Dolphin.exe, saves the game file and DolphinTool.exe in config.json, then unpacks only the game folders the randomizer
   reads (NEEDED, about 200 MB) into the game folder, using DolphinTool. The settings window
   (window.py) runs this from its Setup screen; it can also run on its own.
 
@@ -17,7 +17,7 @@ Notes:
   sys/main.dol on its own (it isn't in the disc's file table), so this extracts the whole game
   partition into a temporary folder (about 2.7 GB, half a minute), keeps NEEDED and deletes the rest.
   Developers can still unpack more with tools/research/unpack.py. Library: status(), check_game(),
-  dolphin_tool_in(), save_config(), unpack(); for the window's client button: archipelago_dir(), start_client().
+  dolphin_tool_in(), dolphin_problem(), save_config(), unpack(); for the window's client button: archipelago_dir(), start_client().
 """
 import sys
 from pathlib import Path
@@ -63,10 +63,14 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # no console window fla
 
 
 def status():
-    """{"config", "game_file", "dolphin_tool", "missing"}: what's set up, and NEEDED folders not unpacked."""
+    """{"config", "game_file", "dolphin_tool", "dolphin_dir", "missing"}: what's set up, and NEEDED folders not unpacked.
+    dolphin_dir is the folder picked before, for the Setup screen. A DolphinTool without Dolphin.exe beside it doesn't count: the game couldn't be started."""
     cfg = gamedata.load_config()
     ok = lambda key: cfg.get(key) if cfg.get(key) and Path(cfg[key]).exists() else None
-    return {"config": gamedata.CONFIG_FILE, "game_file": ok("game_file"), "dolphin_tool": ok("dolphin_tool"),
+    tool = ok("dolphin_tool")
+    return {"config": gamedata.CONFIG_FILE, "game_file": ok("game_file"),
+            "dolphin_tool": tool if tool and gamedata.dolphin_exe(tool).is_file() else None,
+            "dolphin_dir": str(Path(tool).parent) if tool else "",
             "missing": [f for f in NEEDED if not (gamedata.GAME / f).exists()]}
 
 
@@ -79,6 +83,14 @@ def dolphin_tool_in(folder):
         if (p / name).exists():
             return p / name
     return None
+
+
+def dolphin_problem(folder):
+    """None if a Dolphin folder has both programs we start, else a message saying which one is missing."""
+    tool = dolphin_tool_in(folder)
+    if not tool:
+        return "No DolphinTool.exe in that folder: pick the folder Dolphin.exe is in."
+    return None if gamedata.dolphin_exe(tool).is_file() else gamedata.no_dolphin(tool)
 
 
 def run_tool(command):
@@ -265,9 +277,7 @@ def main():
               f"game folders missing: {', '.join(s['missing']) or 'none'}")
         return
     tool = dolphin_tool_in(a.dolphin_dir or "")
-    if not tool:
-        sys.exit(f"No DolphinTool.exe in {a.dolphin_dir}: pick the folder Dolphin.exe is in")
-    problem = check_game(a.game_file, tool)
+    problem = dolphin_problem(a.dolphin_dir or "") or check_game(a.game_file, tool)
     if problem:
         sys.exit(problem)
     if not a.unpack_to:

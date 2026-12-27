@@ -79,8 +79,8 @@ How the program's window works, what a settings file looks like, how to add an o
   the standard library has no YAML. Options can have weights (*Weights*, below). Unknown names and bad weights stop with a message naming the line.
   `randomize.py --settings FILE` builds from one, and `--save-settings FILE` writes one.
 - **`setup.py`**: first-time setup. It checks the game file is RXXE4Q (`DolphinTool header -j`)
-  and that the Dolphin folder has DolphinTool, saves both in `config.json`, and unpacks only
-  `NEEDED`. DolphinTool can't extract `sys/main.dol` alone, so it extracts the whole partition
+  and that the Dolphin folder has DolphinTool.exe and Dolphin.exe, saves the game file and DolphinTool in
+  `config.json`, and unpacks only `NEEDED`. A saved folder that loses its Dolphin.exe brings the Setup screen back. DolphinTool can't extract `sys/main.dol` alone, so it extracts the whole partition
   to a temporary folder (at least 3.7 GB for a moment) and keeps about 235 MB. Takes one or two minutes.
 - **`randomize.run(opts, ...)`**: one build. The command line (`main`) and the window both call it.
   It chooses the seed, rolls the options that have weights, then sets the switches (FEATURES, `evolution.CODE_FORMS`, `evolution.STARTERS`) for one build and puts them back, so the

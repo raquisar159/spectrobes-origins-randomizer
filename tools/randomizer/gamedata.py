@@ -76,6 +76,18 @@ def _game_dir():
 GAME = _game_dir()
 
 
+def dolphin_exe(tool):
+    """The Dolphin.exe that goes with a DolphinTool.exe: the one in the same folder. It may be missing."""
+    return Path(tool).with_name("Dolphin.exe")
+
+
+def no_dolphin(tool):
+    """What to tell the player when that Dolphin.exe is missing."""
+    return (f"There is no Dolphin.exe in {Path(tool).parent}, so the game can't be started. Pick the folder you start Dolphin from. "
+            "If this is that folder, the file was renamed or removed (an antivirus program may do that): "
+            "rename it back to Dolphin.exe, or unpack Dolphin again.")
+
+
 def dolphin_user_dir():
     """Dolphin's user folder (Load/, StateSaves/, GameSettings/): <Dolphin folder>/User for a
     portable Dolphin (portable.txt next to Dolphin.exe, config.json's dolphin_tool), else

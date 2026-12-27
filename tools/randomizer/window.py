@@ -368,10 +368,12 @@ class Window:
             self.main_frame.pack(fill="x", before=self.log_box)     # in a short window the log gives way first
         else:
             self.game_var.set(s["game_file"] or "")
-            self.dolphin_var.set(str(Path(s["dolphin_tool"]).parent) if s["dolphin_tool"] else "")
+            self.dolphin_var.set(s["dolphin_dir"])
             self.setup_frame.pack(fill="x", before=self.log_box)
             self.log("First, show the randomizer your copy of the game and your Dolphin folder.\n"
                      "It unpacks the game files it needs (about 200 MB) once.\n")
+            if s["dolphin_dir"] and not s["dolphin_tool"]:      # set up before, but Dolphin.exe isn't there
+                self.log(f"{setup.dolphin_problem(s['dolphin_dir'])}\n")
 
     def build_setup(self, f):
         self.game_var, self.dolphin_var = tk.StringVar(), tk.StringVar()
@@ -571,14 +573,14 @@ class Window:
         s = setup.status()
         self.archipelago_dir.set(setup.archipelago_dir() or "")
         self.game_var.set(s["game_file"] or "")
-        self.dolphin_var.set(str(Path(s["dolphin_tool"]).parent) if s["dolphin_tool"] else "")
+        self.dolphin_var.set(s["dolphin_dir"])
         self.setup_frame.pack(fill="x", before=self.log_box)
 
     def do_setup(self):
-        tool = setup.dolphin_tool_in(self.dolphin_var.get())
-        if not tool:
-            messagebox.showerror(TITLE, "No DolphinTool.exe in that folder: pick the folder Dolphin.exe is in.")
+        if problem := setup.dolphin_problem(self.dolphin_var.get()):
+            messagebox.showerror(TITLE, problem)
             return
+        tool = setup.dolphin_tool_in(self.dolphin_var.get())
         game, archipelago = self.game_var.get(), self.archipelago_dir.get().strip()
         if archipelago and not (Path(archipelago) / setup.LAUNCHER).exists():
             messagebox.showerror(TITLE, f"No {setup.LAUNCHER} in the Archipelago folder: pick the folder it is in, or leave the box empty.")

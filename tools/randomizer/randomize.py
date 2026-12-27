@@ -116,7 +116,7 @@ from randomizer.seed_mark import mark_build
 from randomizer.skip_boot import skip_boot_screens
 from randomizer.skip_tutorials import skip_tutorials
 from randomizer import names, options, settings
-from randomizer.gamedata import MEMORY_PATCHES, OUT_FILES, PACKED, PROJECT, USER_DIR, ActorTable, LxmfDatabase, dolphin_user_dir, learn_rows, load_config, own_dlls
+from randomizer.gamedata import MEMORY_PATCHES, OUT_FILES, PACKED, PROJECT, USER_DIR, ActorTable, LxmfDatabase, dolphin_exe, dolphin_user_dir, learn_rows, load_config, no_dolphin, own_dlls
 from randomizer.story_exits import story_exit_items
 from randomizer.team_slots import battle_slots, search_slots
 from randomizer.fossils import fossil_shuffle
@@ -393,7 +393,14 @@ def write_mod_descriptor():
     }
     path = OUT / "randomizer.json"
     path.write_text(json.dumps(desc, indent=2), encoding="utf-8")
-    return path, Path(cfg["dolphin_tool"]).with_name("Dolphin.exe")
+    return path, dolphin_exe(cfg["dolphin_tool"])
+
+
+def need_dolphin():
+    """Stop with a plain message if the Dolphin.exe to start isn't there."""
+    tool = load_config(need=("dolphin_tool",))["dolphin_tool"]
+    if not dolphin_exe(tool).is_file():
+        raise SystemExit(no_dolphin(tool))
 
 
 def play(state=None, cheats=False):
@@ -462,6 +469,8 @@ def run(opts, new_seed=False, install_it=False, play_it=False, ap=None):
     Sets the switches for this build only and puts them back after, so the window can build again.
     ap: an Archipelago seed (ap_seed.read()), with opts from ap_seed.build_options()."""
     opts = options.resolve(opts)   # options left out (e.g. not shown in the window) get their defaults
+    if play_it or opts.get("state"):
+        need_dolphin()      # before the build, not after it
     seed = pick_seed(opts.get("seed"), new_seed, ap is not None)
     opts, rolled = options.roll(opts, seed)     # after the seed is known, before anything looks at an option
     if rolled:

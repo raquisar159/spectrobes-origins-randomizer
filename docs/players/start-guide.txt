@@ -123,6 +123,9 @@ GOOD TO KNOW
     randomizer is still open. Its Keys tab says whether the game hears them.
   - "No DolphinTool.exe in that folder": choose the folder with Dolphin.exe in
     it. "DolphinTool failed": your Dolphin may be too old; get the newest one.
+  - "There is no Dolphin.exe in ...": choose the folder you start Dolphin from.
+    If it is that folder, the file was renamed or removed: rename it back to
+    Dolphin.exe, or unpack Dolphin again.
   - Something went wrong? Send the person who gave you this a picture of the
     randomizer's window, the seed, and what you were doing.
   - To remove everything: delete this folder, and the folder you get when you
