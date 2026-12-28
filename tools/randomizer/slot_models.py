@@ -120,16 +120,6 @@ def _picture(colour, look):
     return rows
 
 
-def _rgba8(rows):
-    """Rows of (red, green, blue, how solid) as an RGBA8 texture: per 4x4 pixels first how solid and red, then green and blue."""
-    out = bytearray()
-    for by in range(0, len(rows), 4):
-        for bx in range(0, len(rows[0]), 4):
-            block = [tuple(map(round, c)) for row in rows[by:by + 4] for c in row[bx:bx + 4]]
-            out += bytes(v for r, _, _, a in block for v in (a, r)) + bytes(v for _, g, b, _ in block for v in (g, b))
-    return ms.RGBA8, len(rows[0]), len(rows), bytes(out)
-
-
 # ---- the shape ----
 
 def _facing(points, places, out, normals=None):
@@ -225,7 +215,7 @@ def _seen(turn):
 @functools.cache
 def shape(row):
     """(mesh in view space, texture) of a slot item's ItemTable row."""
-    return _seen(TURN), _rgba8(_picture(*LOOKS[row]))
+    return _seen(TURN), ms._rgba8(_picture(*LOOKS[row]))
 
 
 # ---- the file for a dig spot ----

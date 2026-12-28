@@ -18,8 +18,9 @@ Details
   A marker's scene has one material with one plain texture, but the crystals mix two textures, one of them looked up
   by which way the surface faces the camera. So their colours are worked out here for the pose they are shown in
   (_Material does what the graphics chip's colour stages do), and painted on a texture in which every triangle has a
-  place of its own. Left out: the tiny wobble of the shine (2 of 64 pixels). A Rice Ball is see-through: the inside of
-  its glass, its red balls and the outside of its glass, drawn in that order (marker_scenes.SeeThrough).
+  place of its own. Left out: the tiny wobble of the shine (2 of 64 pixels). A mineral is
+  see-through: the inside of its far walls, then its front, both with their edges drawn lighter; its metal beads are solid
+  (_crystal). A Rice Ball too: the inside of its glass, its red balls and the outside of its glass, drawn in that order (marker_scenes.SeeThrough).
   The stones only have plain textures, but of 512x512; they are made half as big and put together in one.
   A Kyptos uses its picture eight times around the drum. Each time gets its own copy of the picture, with the shine of
   that side painted on it (_drum).
@@ -47,6 +48,7 @@ FILES = tuple(dict.fromkeys(ROWS.values()))
 TURN = 10, -22, 0                               # degrees, as the cards and the cube
 FOSSIL_TURN = 10, 135                           # tilt, then around: their fronts face away, and the game's pictures turn them so
 FINE = 4                                        # glass is painted this many times larger, then shrunk
+BEADS = "MINE_PEARL_b"                          # the first texture of a mineral's metal beads: they stay solid
 GLASS = 0.45, 0.75, 1.0                         # the tint of a Rice Ball's glass
 BALLS, GLASS_TURN = "pSphere", (10, -68, 0)    # a Rice Ball: its red balls' bones; the flat side to the viewer
 DRUM_TURN = 10, -22, 0                          # degrees, as the others
@@ -61,11 +63,12 @@ def file_for(row):
 
 @functools.cache
 def shape(file, small=False):
-    """(mesh in view space, texture) of one of FILES; small: a fossil's or Kyptos' texture takes 32 KB at most, not 64."""
+    """(mesh in view space, texture) of one of FILES; small: a texture of 32 KB at most, not 64;
+    a mineral's: 56 KB."""
     if file.startswith(kyptos_models.FOLDER):
         return _drum(ms.Model(kyptos_models.model(Path(file).stem[-1])), small)
     model = _model(file)
-    return _stone(model, small) if file.startswith("EXCAVATE") else _painted(model)
+    return _stone(model, small) if file.startswith("EXCAVATE") else _painted(model, small)
 
 
 @functools.lru_cache(maxsize=8)             # the big and the small texture of an item are made one after the other
@@ -94,6 +97,7 @@ class _Material:
         d, at = model.d, part.material
         layers = at + ms._u32(d, at + 0x30)
         self.pictures = []
+        self.first = ms._name(d, layers + ms._u32(d, layers))
         for i in range(ms._u32(d, at + 0x2C)):
             o = layers + 0x34 * i
             palette = ms._name(d, o + ms._u32(d, o + 4)) if ms._u32(d, o + 4) else None
@@ -289,22 +293,51 @@ def _glass_colour(normal):
     return (*(255 * (white + (1 - white) * v) for v in GLASS), 255 * (1 / 7 + 0.4 * rim))      # 7 steps of solid
 
 
-def _painted(model):
-    """(mesh, texture) of a model with its colours worked out: every triangle gets half a square of the texture."""
+def _crystal(colour, normal, inside, line):
+    """(red, green, blue, how solid: 0-255) of a crystal's spot: clearest where it faces the viewer, its rim, its shine and
+    its edges (line: 0-1) more solid and lighter. inside: the far wall, seen through the front; a little darker."""
+    rim = max(0, (0.8 - abs(normal[2])) / 0.8)
+    shine = 0 if inside else max(0, ms._dot(normal, HALFWAY)) ** (2 * SHINE)
+    white = 0.4 * shine + (0.2 if inside else 0.45) * line
+    dark = 0.9 if inside else 1.3
+    return (*(min(255, dark * v + (255 - v) * white) for v in colour), 255 * min(1, 0.5 + 0.3 * rim + 0.25 * shine + 0.35 * line))
+
+
+def _edges(triangles):
+    """Per triangle, for the side across from each corner: does the crystal bend there (or end)?"""
+    spot = lambda c: tuple(round(v, 3) for v in c[0])
+    flat = [ms._unit(ms._cross(*([q - p for p, q in zip(t[0][0], t[i][0])] for i in (1, 2)))) for t in triangles]
+    at = {}
+    for t, normal in zip(triangles, flat):
+        for i in range(3):
+            at.setdefault(frozenset((spot(t[i - 2]), spot(t[i - 1]))), []).append(normal)
+    return [[(ways := at[frozenset((spot(t[i - 2]), spot(t[i - 1])))]) and (len(ways) < 2 or min(ms._dot(normal, w) for w in ways) < 0.97)
+             for i in range(3)] for t, normal in zip(triangles, flat)]
+
+
+def _painted(model, small):
+    """(mesh, texture) of a model with its colours worked out: every triangle gets half a square of the texture.
+    A mineral is see-through: the inside of its far walls first, then its front."""
     if any(part.bone[0].startswith(BALLS) for part in model.shapes):
         return _glass(model)
     turn = ms._matrix((1, 1, 1), TURN, (0, 0, 0))
     todo = [(material, t) for part in model.shapes for material in [_Material(model, part)] for t in _posed(model, part)]
-    across = math.ceil(math.sqrt(math.ceil(len(todo) / 2)))
-    cell = SIZE // across
+    tall = SIZE - 16 if small else SIZE
+    cell = next(c for c in range(SIZE, 0, -1) if (SIZE // c) * (tall // c) >= math.ceil(len(todo) / 2))
+    across = SIZE // cell
     if cell < 6:
         raise ValueError("too many triangles to paint")
-    rows, mesh, long = [[(0, 0, 0)] * SIZE for _ in range(SIZE)], [], cell - 4
+    rows, mesh, long = [[(0, 0, 0, 0)] * SIZE for _ in range(tall)], [], cell - 4
+    metal = [material.first == BEADS for material, _ in todo]
+    bends = _edges([t for _, t in todo])
     for n, (material, t) in enumerate(todo):
         left, top, flip = n // 2 % across * cell, n // 2 // across * cell, n % 2
-        corner = lambda i, j: ((left + (cell - 1 - i if flip else i) + 0.5) / SIZE, (top + (cell - 1 - j if flip else j) + 0.5) / SIZE)
+        corner = lambda i, j: ((left + (cell - 1 - i if flip else i) + 0.5) / SIZE, (top + (cell - 1 - j if flip else j) + 0.5) / tall)
         mesh.append(tuple((p, normal, corner(*at)) for (p, normal, _, _), at in zip(t, ((1, 1), (1 + long, 1), (1, 1 + long)))))
         normals = [ms._apply(turn, c[1]) for c in t]
+        inside = sum(v[2] for v in normals) < 0                             # a far wall: we see its other side
+        if inside:
+            normals = [tuple(-v for v in normal) for normal in normals]
         colours = [[v / 255 for v in c[2]] if c[2] else None for c in t]
         points = [c[3] or (0, 0) for c in t]
         for j in range(cell):
@@ -312,9 +345,16 @@ def _painted(model):
                 weights = [(i - 1) / long, (j - 1) / long]
                 weights = [1 - sum(weights), *weights]
                 x, y = (left + cell - 1 - i, top + cell - 1 - j) if flip else (left + i, top + j)
-                rows[y][x] = tuple(material.colour(ms._unit(_mix(weights, normals)), colours[0] and [max(0, v) for v in _mix(weights, colours)],
-                                                  _mix(weights, points)))
-    return ms._posed(mesh, TURN, ms.HALF), ms._rgb565(rows)
+                normal = ms._unit(_mix(weights, normals))
+                colour = material.colour(normal, colours[0] and [max(0, v) for v in _mix(weights, colours)], _mix(weights, points))
+                line = max([0] + [1 - w * long for w, bend in zip(weights, bends[n]) if bend]) if long >= 10 else 0
+                rows[y][x] = (*colour, 255) if metal[n] else _crystal(colour, normal, inside, min(1, line))
+    glass, solid = ([t for t, m in zip(mesh, metal) if m == which] for which in (False, True))
+    walls = [tuple((p, tuple(-v for v in n), uv) for p, n, uv in reversed(t)) for t in glass]
+    depth = lambda t: sum(ms._apply(turn, c[0])[2] for c in t)
+    middle = sum(map(depth, glass)) / len(glass)
+    layers = [part for part in (walls, [t for t in solid if depth(t) < middle], glass, [t for t in solid if depth(t) >= middle]) if part]
+    return ms.SeeThrough(ms._posed(sum(layers, []), TURN, ms.HALF), [len(part) for part in layers]), ms._rgba8(rows)
 
 
 # ---- Kyptos ----

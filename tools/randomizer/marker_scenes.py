@@ -497,6 +497,16 @@ def _rgb5a3(rows):
         for by in range(0, height, 4) for x in range(0, width, 4) for y in range(by, by + 4))
 
 
+def _rgba8(rows):
+    """Rows of (red, green, blue, how solid) as an RGBA8 texture: per 4x4 pixels first how solid and red, then green and blue."""
+    out = bytearray()
+    for by in range(0, len(rows), 4):
+        for bx in range(0, len(rows[0]), 4):
+            block = [tuple(map(round, c)) for row in rows[by:by + 4] for c in row[bx:bx + 4]]
+            out += bytes(v for r, _, _, a in block for v in (a, r)) + bytes(v for _, g, b, _ in block for v in (g, b))
+    return RGBA8, len(rows[0]), len(rows), bytes(out)
+
+
 def _pixels(tpl):
     """An item picture (.tpl, 128x128, C8) as rows of (red, green, blue)."""
     palette = tpl[_u32(tpl, 0x10) + 7]

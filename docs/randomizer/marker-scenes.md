@@ -65,6 +65,10 @@ parts, so a card shows its blue background too.
   are worked out for the pose they are shown in and painted on: the shine doesn't slide as the item tilts. The disc has no stone
   for S015 and S029-S033; none is a placed item. The fossils' fronts face away in their files, so they are turned around
   (`FOSSIL_TURN`, as in the game's own item pictures).
+- **See-through minerals** (`_painted()`, `_crystal()`): the inside of the far walls first, then the front, as the Rice Balls are drawn.
+  A spot is clearest where it faces the viewer; the rim, the shine and the edges between two faces are more solid and lighter (`_edges()`;
+  not where a triangle has under 10 pixels: Attack, Guard, Life and Super Mineral). The metal beads stay solid. The texture is
+  RGBA8, 128x128; two scenes (S005, S029) would pass `MOST` with it and get 128x112.
 - **See-through Rice Balls**, with a slight blue tint (`_see_through()`): the inside of the glass, the
   red balls (furthest first), then the outside, in one mesh in that order. The texture (RGB5A3) says how solid each spot is. The scene's
   weapon material becomes a blended one: blend on, no depth writes, no alpha test, backs hidden; its shader passes on texture x fade (S003 and S020 do that already); its entry
