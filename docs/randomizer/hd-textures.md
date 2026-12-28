@@ -42,7 +42,8 @@ own copy of the game hold no game data: the way this randomizer works too.
   (`DumpTextures`, writes to `Dump/Textures/RXXE4Q/`), *Prefetch Custom Textures* (`CacheHiresTextures`: loads all at the start,
   so not for a big pack). All off by default. HD textures only show at a raised internal resolution, such as 3x.
 - **Next to the randomizer:** both work together. Pictures the randomizer makes itself ("Key Items",
-  the Archipelago Item) have contents of their own, so names of their own: without an HD version they simply stay as they are. A picture
+  the Archipelago Item) have contents of their own, so names of their own: without an HD version they simply stay as they are. The "Key Items"
+  label has one: `built_label()` in `tools/research/hd_pack.py` draws it as the build does. A picture
   the randomizer moves to another item keeps its name and its HD version.
 - **What Dolphin takes** (version 2612): any PNG, always unpacked to 4 bytes a pixel; DDS as BC1, BC2, BC3,
   BC7 or plain, sides a multiple of 4, smaller copies inside. With a `.png` and a `.dds` of one name only one counts.

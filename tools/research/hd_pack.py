@@ -23,6 +23,7 @@ Details
   Colour and transparency are enlarged apart (NAME.png and NAME.a.png), since the upscaler only smooths transparency. Colour is
   first spread into the see-through part, or its black would show as a dark edge. Each result is made small again and
   compared with the original; one that differs too much is replaced by a plain enlargement and listed in plain.txt.
+  built_label(): the randomizer's own "Key Items" label isn't in the game's files, so it is drawn here as the build draws it.
   Models: each picture gets both names, with and without _m (docs/randomizer/hd-textures.md, Names), as two names for one file on disk.
 """
 import sys
@@ -37,11 +38,13 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 
 from randomizer.gamedata import GAME, STAGE_LIST, own_dlls, read_stage_list
+from randomizer.menu_option import ARC as MENU
 from research.textures import WORKERS, dolphin_name, kind, listed, repeats, rgba, textures
 
 OUT = Path(__file__).resolve().parents[2] / "output" / "hd-pack"
 SKIP = ("areas", "effects")                                # areas only with --areas
 NO_PICTURE = ("0", "1", "2", "3")                          # grey formats: in areas these are light, shadow and masks
+LABEL = "US/timg/menu_fnt06.tpl"                          # the label our build adds to the pause menu
 OTHER_LANGUAGE = re.compile(r"/(jp|fr|de|it|es|ne)[/.]", re.I)      # the US game reads us; ne is Dutch
 # The first is cleanest on words and small numbers; the second is made for photos, softer on ground, rock and rough skin.
 MODEL = {"menus and text": "realesr-animevideov3", "areas": "realesrgan-x4plus", "enemies": "realesrgan-x4plus",
@@ -130,12 +133,28 @@ def bordered(im, wrap=(False, False)):
     return out
 
 
+def built_label(file, data):
+    """[(path inside, texture)]: the "Key Items" label that the randomizer's build adds to the pause menu's file, as textures() would find it."""
+    if file != MENU:
+        return []
+    from randomizer.label_picture import key_items
+    from research.layouts import u8_files
+    return [(LABEL, t) for _, t in textures(key_items(dict(u8_files(data))), LABEL)]
+
+
+def with_label(rows, game):
+    """The rows of textures.scan() and, if the pause menu's pictures are among them, one for our label."""
+    if not any(r[0] == MENU for r in rows):
+        return rows
+    return [*rows, *((MENU, inside, *t[:5], dolphin_name(t)) for inside, t in built_label(MENU, (Path(game) / MENU).read_bytes()))]
+
+
 def take(job):
     """Writes one game file's pictures to work/in; returns [(name, kind, format, levels)]."""
     from PIL import Image
     file, rows = job
     data = (GAME / file).read_bytes()
-    found, done = textures(data, file), []
+    found, done = textures(data, file) + built_label(file, data), []
     again = repeats(data) if kind(file) == "areas" else {}
     for r in rows:
         t = next(t for inside, t in found if inside == r[1] and t[0] == r[2])
@@ -372,7 +391,7 @@ def build(rows, program, game=GAME, out=OUT, before=lambda: None, tell=show, are
     use(game, out)
     for d in ("original", "in", "up"):
         (OUT / "work" / d).mkdir(parents=True, exist_ok=True)
-    files = by_file(rows, areas)
+    files = by_file(with_label(rows, game), areas)
     print(f"{sum(map(len, files.values()))} pictures from {len(files)} files", flush=True)
     with ProcessPoolExecutor(WORKERS, initializer=use, initargs=(GAME, OUT)) as pool:
         jobs = once(j for part in pool.map(take, files.items(), chunksize=4) for j in part)

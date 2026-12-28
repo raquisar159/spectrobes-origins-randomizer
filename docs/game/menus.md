@@ -297,12 +297,15 @@ Row 7's label, "Key Items", is made by `tools/randomizer/label_picture.py` (used
   [formats.md](formats.md) "Textures (.tpl)"), on its own material `menu_fnt06` (a copy of `menu_fnt05`'s) and
   texture entry; the `menu_fnt06` pane points at that material.
 - **How it's drawn:** letters cut out of the six game labels without their shadows and put side by side on one line; one shadow is then
-  drawn for the whole word. The letters are slanted 0.2 px per row and touch
+  drawn for the whole word, fitted to the game's own. All labels' letters stand on the same rows; only the change from light
+  to dark differs (row 13, 14 or 15), so a letter from another label is recoloured, never moved. The letters are slanted 0.2 px per row and touch
   through their outlines, so each cut runs along the slant through the thinnest join. Available
   letters: L i n e U p E q u m t M s o x c a v d I C l k D S y g. The game has no capital K: the tool
   draws it (`K_SHAPE`, `draw`) in the other letters' slant, stroke width and greys. Other words: add pieces to
   `label_picture.LETTERS` (label number, left and right cut column at row 15).
 - Preview: `python tools/randomizer/label_picture.py --png FILE`.
+- **HD version:** the HD pack draws the label too (`hd_pack.built_label`) and enlarges it like the other six. A changed label gets a
+  new Dolphin name, so the pack must be made with the same version as the game; if they differ, the plain label shows.
 - Highlighted, the row turns gold like the others (the highlight animations reach the new material through the `AS_` groups).
 
 ## Key Items button: rows and backing

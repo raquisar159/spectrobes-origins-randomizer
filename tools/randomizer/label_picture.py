@@ -22,10 +22,11 @@ Notes:
 Details (how it works; not printed by --help):
   The labels' letters are slanted (0.2 px right per row up) and touch each other through their
   outline. Each is cut between two slanted lines at the thinnest join (column x at row 15, the middle
-  of the letters); a cut can be moved for some rows (the y's tail runs under the S). The labels don't
-  all sit at the same height, so a piece also has a number of rows to move, and all letters stand on
-  one line. Their shadows are left out and one is made for the whole word (_shadow): cut ones showed
-  as stripes. Where two pieces' pixels meet, the more opaque one wins.
+  of the letters); a cut can be moved for some rows (the y's tail runs under the S). All labels' letters stand on
+  the same line, but the change from light to dark is at row 13, 14 or 15: a piece from a label with a lower one is
+  recoloured (_recolour), not moved.
+  Shadows are left out and one is made for the whole word (_shadow): cut ones showed
+  as stripes. Its place and softness are the best fit to the game's own. Where two pieces' pixels meet, the more opaque one wins.
   draw() works out each pixel from SUB x SUB points: inside the shape = fill (lighter above row SPLIT),
   up to 1 px outside it = outline (white at the top, grey at the bottom), else empty. The numbers are
   read off the I of "Items"; I_SHAPE is that letter, so a test can compare draw() with the game's.
@@ -41,14 +42,15 @@ import zlib
 
 W, H = 256, 32          # every label picture
 SLANT, MID = 0.2, 15    # cut lines: x moves SLANT px right per row up from row MID
+ROOM = 5                # empty columns left of a letter in its piece: the y's tail sticks out 3
 SPACE = 7               # width of a space (as between "Excavated" and "Items")
 LABEL = "US/timg/menu_fnt0{}.tpl"
 
-# letter (or run of letters): (label number, left cut, right cut, rows to move down, {row: (left, right)
+# letter (or run of letters): (label number, left cut, right cut, rows its dark half starts below SPLIT, {row: (left, right)
 # where the cut is a plain column instead}), cut columns at row MID
 LETTERS = {
     "e": (3, 183, 199, 0, {}),       # Excavated It[e]ms
-    "y": (5, 38, 51, -2,             # S[y]stem Settings (that label sits 2 rows lower)
+    "y": (5, 38, 51, 2,              # S[y]stem Settings
           {**{y: (38, 54) for y in range(12)}, 12: (38, 53), 13: (38, 53), 14: (38, 52),
            **{y: (38, 51) for y in range(15, 23)}, **{y: (35, 51) for y in range(23, H)}}),
     "Items": (3, 164, 240, 0, {}),   # Excavated [Items]
@@ -119,16 +121,34 @@ def _is_shadow(v):
     return not v & 0x8000 and not v & 0xFFF
 
 
-def _cut(rows, left, right, down=0, columns=None):
-    """(width, piece): the pixels of a label between two slanted cut lines, without shadow and moved `down`
-    rows; None = not part."""
+def _outline(y):
+    """The outline's grey on this row."""
+    return max(0x84, min(0xEE, 0xEE - 0x11 * (y - 10)))
+
+
+def _fill(y):
+    return 0x5A if y < SPLIT else 0x31
+
+
+def _recolour(v, y, low):
+    """Pixel v of row y from a label whose colours sit `low` rows lower, as it would be in ours. Each pixel is a mix of fill and outline."""
+    old, new = _fill(y - low), _fill(y)
+    grey = (v & 31) * 255 / 31 if v & 0x8000 else (v & 15) * 17
+    part = min(1, max(0, (grey - old) / (_outline(y - low) - old)))
+    dark = min(0, grey - old)                                   # the fill is a little darker in places
+    return _grey(max(0, new + dark + part * (_outline(y) - new)), alpha(v))
+
+
+def _cut(rows, left, right, low=0, columns=None):
+    """(width, piece): the pixels of a label between two slanted cut lines, without shadow, recoloured if its
+    dark half starts `low` rows lower; None = not part."""
     piece = [[None] * W for _ in range(H)]
     for y in range(H):
         off = SLANT * (MID - y)
         lo, hi = (columns or {}).get(y, (left + off, right + off))
         for x in range(W):
-            if lo <= x < hi and 0 <= y + down < H and not _is_shadow(rows[y][x]):
-                piece[y + down][x - left + 2] = rows[y][x]
+            if lo <= x < hi and not _is_shadow(rows[y][x]):
+                piece[y][x - left + ROOM] = _recolour(rows[y][x], y, low) if low else rows[y][x]
     return right - left, piece
 
 
@@ -143,7 +163,7 @@ def _over(dest, piece, at):
 
 def draw(shape):
     """(width, piece) of a letter from its corner points, in the labels' style (Details)."""
-    points = [(x + 3 + SLANT * (MID - y), y) for x, y in shape]
+    points = [(x + ROOM + 1 + SLANT * (MID - y), y) for x, y in shape]
     edges = list(zip(points, points[1:] + points[:1]))
 
     def inside(x, y):
@@ -161,9 +181,8 @@ def draw(shape):
     width = round(max(x for x, _ in shape)) + 1
     piece = [[None] * W for _ in range(H)]
     for y in range(H):
-        line = max(0x84, min(0xEE, 0xEE - 0x11 * (y - 10)))         # the outline's grey on this row
-        fill = 0x5A if y < SPLIT else 0x31
-        for x in range(width + 8):
+        line, fill = _outline(y), _fill(y)
+        for x in range(width + ROOM + 6):
             greys = []
             for i in range(SUB * SUB):
                 px, py = x + (i % SUB + 0.5) / SUB, y + (i // SUB + 0.5) / SUB
@@ -178,15 +197,15 @@ def draw(shape):
 
 
 def _shadow(rows):
-    """The word with the labels' shadow: 3 px right and down, soft edges, under everything."""
-    solid = lambda x, y: 0 <= x < W and 0 <= y < H and rows[y][x] is not None and alpha(rows[y][x]) > 120
+    """The word with the labels' shadow under it: 2 px right and 3 down, soft, at most 2/7 opaque."""
+    solid = [[0 if v is None else alpha(v) / 255 for v in r] for r in rows]
+    soft = [(i, j, (4 - 3 * abs(i)) * (4 - 3 * abs(j)) / 36) for i in (-1, 0, 1) for j in (-1, 0, 1)]
     out = [list(r) for r in rows]
     for y in range(H):
         for x in range(W):
             if rows[y][x] is None:
-                n = sum(solid(x - 3 + i, y - 3 + j) for i in (-1, 0, 1) for j in (-1, 0, 1))
-                if n >= 3:
-                    out[y][x] = 0x2000 if n >= 6 else 0x1000
+                part = sum(k * solid[y - 3 + j][x - 2 + i] for i, j, k in soft if 0 <= y - 3 + j < H and 0 <= x - 2 + i < W)
+                out[y][x] = round(2 * part) << 12
     return out
 
 
@@ -200,8 +219,8 @@ def _piece(files, name):
         return SPACE, [[None] * W for _ in range(H)]
     if name == "K":
         return _drawn_k()
-    n, left, right, down, columns = LETTERS[name]
-    return _cut(tpl_read(files[LABEL.format(n)])[2], left, right, down, columns)
+    n, left, right, low, columns = LETTERS[name]
+    return _cut(tpl_read(files[LABEL.format(n)])[2], left, right, low, columns)
 
 
 def label(files, pieces):
@@ -210,7 +229,7 @@ def label(files, pieces):
     width = sum(w for w, _ in parts)
     assert width <= W, f"too wide: {width} px"
     out = [[None] * W for _ in range(H)]
-    at = (W - width) // 2
+    at = (W - width) // 2 + 2 - ROOM
     for w, piece in parts:
         _over(out, piece, at)
         at += w
