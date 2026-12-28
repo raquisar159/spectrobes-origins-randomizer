@@ -95,6 +95,15 @@ game files, so never commit or share it. Everything is big-endian.
   combo and missile parameters with column names), `KASEKI/GANSEKI/ExcavateStoneList.csv`
   (dig rock layout).
 
+### Stage gimmick lists
+Read by `Gimmick_ParseScene` ([game-code.md](game-code.md)).
+- `STAGE/Gimmick/List/<planet>/<name>.txt` describes one gimmick: its models, animations and what is there in each state.
+- `SCENE "<model>.brres" "word" ...`: the words say how the model is drawn: `shadow`, `effect`, `water`, `bloom`, `p1`-`p7`, `transparent`.
+- **`transparent` puts the whole gimmick in a later drawing group**, after the see-through models without the word. Two see-through models that don't
+  write depth cover each other in drawing order: the last one drawn wins. `p7` alone changed nothing against a `transparent` model. That `p1`-`p7`
+  is the order inside a group is a guess from the numbers; the game itself uses `"transparent" "p5"` (`Doldogo07_water_fall_01.txt`).
+- The area lists in `STAGE/List` know the same words, plus `none` (`StageList_SceneWord`).
+
 ## Save inventory and weapons
 From `Profile_Create` (Ghidra) and save files.
 

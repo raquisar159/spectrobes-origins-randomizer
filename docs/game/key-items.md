@@ -124,6 +124,12 @@ None of them gates an area.
   The Ancient Village's only other exit is behind the King Gate, so **the Ancient Village, and
   through it `WII_SANDO` and `WII_KYOKUGEN`, need riding**: the logic rule for chapter 7.
 
+  **High Meadow's bridge can't be seen over the water in the original game.** It is drawn before the swamp's water, which covers it: gone
+  over dirty water (before 2.6), pale and green over clean water. Every build fixes this (`tools/randomizer/fixes.py`): it adds
+  `"transparent" "p7"` to the bridge's `SCENE` line, so it comes after the water ([formats.md](formats.md), *Stage gimmick lists*). Over clean
+  water the bridge is then brighter than in the original game; the water looks the same. The other three show fully as they are, Tree of
+  Life's also over its dirty water.
+
 ## NPC blockers
 Events that push Rallen back (`movePlayer`) when he walks into a zone at certain story steps:
 

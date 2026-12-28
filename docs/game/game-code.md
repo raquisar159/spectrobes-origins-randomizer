@@ -84,6 +84,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x800A40E8` | NunchukSwing_CheckStart | a Nunchuk swing starts: length above 1.4 for 6 samples, or, while +0x1D02 is 1 (as in the Lab), z above 1.3 for 5 | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x800A4398` | NunchukSwing_Started | returns +0x1D14: a swing started this frame | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x800A6374` | NameList_Find | (object, name): walks the object's list (+0x40, count at list +4; records of 0xA0 bytes at +0x44), returns the index of that name or -1; crashes at 0x800A6398 if +0x40 is 0 (Return in a boss fight); what the list holds: ? | a crash, disassembly | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
+| `0x800B7828` | StageList_SceneWord | area list files (STAGE/List): the same as Gimmick_SceneWord for a SCENE line there, words from StageSceneWords | disassembly | [formats.md](formats.md) |
 | `0x800BAB10` | Item_TreasureKind | kind of an ItemTable row: 1 fossil/mineral pod, 2 mineral, 0 consumable, 3 key item/tool, 4 Kyptos, 6 none (weapons, Lost Memos 1-30) | Ghidra | [fossils.md](../randomizer/fossils.md) |
 | `0x800BAC4C` | TreasureInfo_Property | +0x38; next to it 0x800BAC54 item kind +0x3C, 0x800BAC5C item number +0x40, 0x800BAC3C active | Ghidra | [fossils.md](../randomizer/fossils.md) |
 | `0x800BAC6C` | Treasure_FlagBit1 | dig spot record: bit 1 of its flags (+0x34); no other bit | disassembly | [fossils.md](../randomizer/fossils.md) |
@@ -121,6 +122,8 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x8010C480` | ItemModel_IndexOf | ItemModel name -> index | Ghidra | [fossils.md](../randomizer/fossils.md) |
 | `0x8010C500` | ItemModel_LoadFile | loads DATA/ITEM/<name>.brres (0x8010C5EC: the background version) | Ghidra | [fossils.md](../randomizer/fossils.md) |
 | `0x8010C93C` | ItemModelServer_Get | the object that holds the loaded pickup models | Ghidra | [fossils.md](../randomizer/fossils.md) |
+| `0x80110C74` | Gimmick_ParseScene | reads a SCENE line of a gimmick list file into the gimmick's record: p1-p7 = 0-6 at +0x150, transparent = byte +0x154 (for the whole gimmick), shadow +5, water +6, bloom +7 | disassembly | [formats.md](formats.md) |
+| `0x80110F90` | Gimmick_SceneWord | gimmick list files (STAGE/Gimmick/List): turns a word after a SCENE model into its place in GimmickSceneWords | disassembly | [formats.md](formats.md) |
 | `0x80118F70` | TreasureEffect_Spawn | starts an effect by index from the name table at 0x8063B8E0 | Ghidra | [fossils.md](../randomizer/fossils.md) |
 | `0x8011DC90` | Training_End | Incubator Room training, last step: cancelled (+0x9BC = 1) keeps the gear in the room, trained calls Room_UseUpGear | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x8011E230` | Training_Result | Incubator Room training, result step: on a success adds the XP between this level and the next (one level; none at 100) | Ghidra | [evolution.md](../randomizer/evolution.md) |
@@ -843,6 +846,8 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 <!-- ghidra: label -->
 | Address | Name | What it does | Found by | Details |
 |---|---|---|---|---|
+| `0x805D3340` | StageSceneWords | table of the words an area's SCENE line knows, with a bit each: shadow 1, effect 2, water 4, bloom 8, p1-p7 0x10-0x400, transparent 0x800 | disassembly | [formats.md](formats.md) |
+| `0x805DA17C` | GimmickSceneWords | table of the words a gimmick's SCENE line knows: shadow, effect, water, bloom, p1-p7, transparent | disassembly | [formats.md](formats.md) |
 | `0x805DBD21` | str_Script_Parser_cpp | source-name string near the script built-ins' debug prints | strings | [formats.md](formats.md) |
 | `0x805DBF80` | str_Script_Source_cpp | same | strings | [formats.md](formats.md) |
 | `0x805DE090` | str_Script_System_cpp | same | strings | [formats.md](formats.md) |

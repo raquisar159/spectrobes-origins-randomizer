@@ -44,8 +44,8 @@ Details (the features; not printed by --help):
   story_enemies  - (--story-enemies) the same for story, liberation and quest fights, except bosses,
                    big enemies, special copies and the tutorial. Own random stream; uses the same
                    pool and mix options. Not in FEATURES: run after them, for the final names.
-  game fixes     - always on, no randomness: fixes softlocks in the unmodified game, like the
-                   bah_kazan_b Dark Crystal jam (tools/randomizer/fixes.py).
+  game fixes     - always on, no randomness: the bah_kazan_b Dark Crystal jam, and High Meadow's
+                   Light Bridge that couldn't be seen (tools/randomizer/fixes.py).
   missable checks- always on: Neal's two Purple Mineral gifts stay offered after their chapter
                    (tools/randomizer/missables.py). --neal-once: the Doldogo one once in chapter 5 too.
                    The two Rice Ball gifts become checks (tutorial item + its box; tavern first talk,
