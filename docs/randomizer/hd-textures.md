@@ -8,7 +8,7 @@ the game's. The game isn't changed, and it works together with the randomizer. T
 ## The HD textures tab
 The tab is `hd_tab.py`, the work `hd_textures.py`, in a process of its own with a low priority.
 
-- **Steps:** download Real-ESRGAN (45 MB, checksum compared), unpack six picture folders of the player's game (with the areas also `Fld`, `Gimmick` and
+- **Steps:** download Real-ESRGAN (45 MB, checksum compared), unpack seven picture folders of the player's game (with the areas also `Fld`, `Gimmick` and
   `List` of `STAGE`, 1.8 GB), `hd_pack.build()`, move the
   pack to `Load/Textures/RXXE4Q/randomizer-hd`, set `HiresTextures` and (a tick box; only if still 1x) `InternalResolution = 3` in `GFX.ini`.
 - **Time and space** on an RTX 5070: about 15 minutes, a pack of about 1.7 GB and up to 8 GB in use while it works. Other graphics cards are untested.
@@ -67,13 +67,13 @@ What can go wrong:
 - **Changed colours:** if a mod changes one pixel, the name changes and the HD version no longer shows.
 
 ## What textures there are
-`python tools/sr.py textures count` (about 5 seconds). 41,857 textures, 12,144 different ones; leftover files not counted.
+`python tools/sr.py textures count` (about 5 seconds). 42,052 textures, 12,339 different ones; leftover files not counted.
 Size = the longer side in pixels.
 
 | Kind | Different | up to 64 | to 128 | to 256 | over 256 | Megapixels | Gain |
 |---|---|---|---|---|---|---|---|
 | Areas | 5,681 | 455 | 1,358 | 1,926 | 1,942 | 610 | small to medium: 1,364 are 512x512 |
-| Menus and text | 4,533 | 1,607 | 1,386 | 723 | 817 | 98 | **biggest**: shown flat and close; 7 languages |
+| Menus and text | 4,728 | 1,607 | 1,386 | 723 | 1,012 | 104 | **biggest**: shown flat and close; 7 languages |
 | Effects | 475 | 341 | 73 | 42 | 19 | 8 | small: soft on purpose |
 | Spectrobes | 469 | 17 | 8 | 444 | 0 | 29 | medium |
 | Enemies and bosses | 394 | 32 | 58 | 303 | 1 | 21 | medium |
@@ -87,8 +87,8 @@ Models are nearly all CMPR (compressed, blocky up close); menus are mostly C8 (2
 The upscaler is [Real-ESRGAN ncnn](https://github.com/xinntao/Real-ESRGAN) (BSD-3 / MIT, a portable zip).
 Left out: effects, and menus in the six languages the US game doesn't read.
 
-- **Models:** `realesr-animevideov3` for menus (the others put scribbles into small numbers with soft shadows),
-  `realesrgan-x4plus` for areas, enemies and bosses (the anime model wipes grass and stone grain away and turns rough skin into glassy streaks),
+- **Models** (`recipe()`): `realesr-animevideov3` for menus (the others put scribbles into small numbers with soft shadows),
+  `realesrgan-x4plus` for areas, enemies, bosses, stone and the fossils' item cards (the anime model wipes grass and stone grain away and turns rough skin into glassy streaks),
   `realesrgan-x4plus-anime` for the rest: crisp lines that suit the game's drawn look.
 - **Transparency** is enlarged apart from the colour, so see-through edges are sharp too.
 - **Pictures 8 pixels thin crash the upscaler and the NVIDIA driver with it** (Windows restarts the driver: the whole PC hangs for
@@ -96,8 +96,27 @@ Left out: effects, and menus in the six languages the US game doesn't read.
   prevents it. **Don't run it while you play.**
 - **Batches:** 48 pictures at a time. The upscaler starts anew for each batch, so batches of 8 take ten times as long on a busy processor.
 - **Priority:** the upscaler always runs at normal priority; at a low one it can stand still.
-- **Check:** each result is made small again and compared with the original; the few that differ too much are only plainly enlarged.
+- **Check:** each result is made small again and compared with the original; one that differs too much gets the difference back
+  (`give_back()`), and one that is still wrong is only plainly enlarged.
 - **Shared pictures:** 33 are in an item and in an area. `by_file()` keeps the item's at 4x, with all the smaller copies the area needs.
+
+### Letters, digits and stone
+Some pictures need more than the upscaler alone:
+
+| Picture | What goes wrong | What the pack does |
+|---|---|---|
+| Running text: name keyboard, talks, boxes, menus | it is drawn from the letter sheets in `FONT/*.brfnt`, not from the menu pictures | `textures.py` reads them (195 sheets); the `debug` fonts are left out |
+| Level numbers and counts | the upscaler makes most digits crisp but too bright | all digits get `give_back()`, so a set of ten is made one way: crisp, and as bright as the game's |
+| The glass buttons of the name keyboard | their see-through colours have only 16 shades, and the upscaler draws a line at every step | `smooth_steps()` blurs the steps first, by no more than half a shade |
+| Fossils, rocks, and their icons in the Lab and in Excavated Items | the models for drawings wipe the grain away | the photo model, and `give_back()` |
+| The item cards of fossils | the same | the photo model alone: `give_back()` would bring back the dots in the blue background |
+
+- **The Rock Block stays soft:** all blocks share one 512x512 sheet (`EXCAVATE/kaseki_512_F.tpl`), stretched wide over the cube.
+- **Edges of stone:** the photo model takes a border of repeated pixels for a pattern and draws it inwards as stripes. Stone gets a mirrored
+  border (`bordered(mirror=True)`). Enemies and areas use the same model with the plain border; whether they show such stripes hasn't been checked.
+- **No new detail:** the icons are 124x84 pixels and the cards 128x128. They get grain and clean edges, but nothing that the game doesn't have.
+  The fossil cards that the build draws itself (`fossil_pictures.py`) aren't in the pack.
+- **An installed pack doesn't change by itself:** it has to be made again.
 
 ### Areas (ground, walls, trees)
 - **At 2x, not 4x:** about 85% of the ground on screen uses copies smaller than the original picture, 3% the 2x one and 6% the 4x one.

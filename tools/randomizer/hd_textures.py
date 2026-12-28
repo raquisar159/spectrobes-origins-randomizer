@@ -42,7 +42,7 @@ from randomizer import gamedata, setup
 URL = "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip"
 SHA256 = "abc02804e17982a3be33675e4d471e91ea374e65b70167abc09e31acb412802d"
 HOME = gamedata.USER_DIR / "output" / "hd-textures"
-FOLDERS = ("CHARA", "EXCAVATE", "ITEM", "KASEKI", "LAYOUT", "WEAPON")      # where the pictures hd_pack.wanted() takes are
+FOLDERS = ("CHARA", "EXCAVATE", "FONT", "ITEM", "KASEKI", "LAYOUT", "WEAPON")      # where the pictures hd_pack.wanted() takes are
 AREA_FOLDERS = ("STAGE/Fld", "STAGE/Gimmick", "STAGE/List")               # and for the areas: hd_pack.area_files()
 OURS = "randomizer-hd"          # our folder in Load/Textures/RXXE4Q, so that other packs there are left alone
 SPACE, SPACE_AREAS = 12, 30     # GB that must be free while it works: without and with the areas

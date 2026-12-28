@@ -1,11 +1,11 @@
 """Textures: count every picture in the game's files, and export some with the file names Dolphin gives them.
 
 What it does:
-  Reads the textures inside game/ (.brres models, .tpl menu pictures, effects; also inside .arc and .LXMF
-  archives). Dolphin names a texture by a hash of its contents, so the names for an HD texture pack can be
+  Reads the textures inside game/ (.brres models, .tpl menu pictures, effects, the letters in .brfnt; also inside .arc
+  and .LXMF archives). Dolphin names a texture by a hash of its contents, so the names for an HD texture pack can be
   worked out here, without playing up to the place where the game shows it.
 
-How to run (from the project folder; unpack first: python tools/sr.py unpack CHARA LAYOUT STAGE ...):
+How to run (from the project folder; unpack first: python tools/sr.py unpack CHARA FONT LAYOUT STAGE ...):
   python tools/sr.py textures count              the table: how many of each kind, size and format (about a minute);
                                                  also writes the list, one line per texture, to output/textures.tsv
   python tools/sr.py textures find WORD          lines of that list with WORD in the file or texture name
@@ -36,7 +36,7 @@ from research.decode_all import lxmf_members
 from research.layouts import u8_files
 
 LIST = Path(__file__).resolve().parents[2] / "output" / "textures.tsv"
-ENDINGS = (".brres", ".tpl", ".arc", ".lxmf", ".breft", ".breff")
+ENDINGS = (".brres", ".tpl", ".arc", ".lxmf", ".breft", ".breff", ".brfnt")
 # format number: (name, bits per pixel, block width, block height)
 FORMATS = {0: ("I4", 4, 8, 8), 1: ("I8", 8, 8, 4), 2: ("IA4", 8, 8, 4), 3: ("IA8", 16, 4, 4), 4: ("RGB565", 16, 4, 4),
            5: ("RGB5A3", 16, 4, 4), 6: ("RGBA8", 32, 4, 4), 8: ("C4", 4, 8, 8), 9: ("C8", 8, 8, 4),
@@ -117,12 +117,27 @@ def breft(d):
         yield name, w, h, fmt, mips + 1, d[pixels:pixels + level_size(w, h, fmt)], pfmt, d[pixels + size:pixels + size + 2 * colours]
 
 
+def brfnt(d, name):
+    """The letters of a font (RFNT): its TGLP block has sheets of them, all one size."""
+    at = struct.unpack_from(">H", d, 0xC)[0]
+    while at < len(d):
+        block, size = d[at:at + 4], struct.unpack_from(">I", d, at + 4)[0]
+        if block == b"TGLP":
+            sheet, count, fmt, _, _, w, h, first = struct.unpack_from(">IHHHHHHI", d, at + 0xC)
+            for i in range(count):
+                start = first + i * sheet
+                yield f"{name}#{i}", w, h, fmt & 0x7FFF, 1, d[start:start + level_size(w, h, fmt & 0x7FFF)], 0, b""
+        at += max(size, 8)
+
+
 def textures(d, name):
     """[(path inside the file, texture)] in one file's bytes, also inside archives."""
     if d[:4] == b"bres":
         return [("", t) for t in brres(d)]
     if d[:4] == b"REFT":
         return [("", t) for t in breft(d)]
+    if d[:4] == b"RFNT":
+        return [("", t) for t in brfnt(d, name.rsplit("/", 1)[-1])]
     if d[:4] == b"\0\x20\xaf\x30":
         return [("", t) for t in tpl(d, name.rsplit("/", 1)[-1])]
     if d[:4] == b"U\xaa8-":
@@ -278,7 +293,7 @@ def kind(path):
     name = rest.rsplit("/", 1)[-1]
     if top == "EFFECT" or "_EFF" in name.split(".")[0].upper():
         return "effects"
-    if top == "LAYOUT":
+    if top in ("LAYOUT", "FONT"):
         return "menus and text"
     if top == "CHARA":
         return {"S": "Spectrobes", "E": "enemies", "B": "bosses", "C": "people"}.get(name[:1].upper(), "other characters")

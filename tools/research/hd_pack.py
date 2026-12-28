@@ -22,7 +22,9 @@ Details
   small(): the AI leaves noise in the lowest bits of the colours, which PNG can't compress; rounding it away nearly halves the pack.
   Colour and transparency are enlarged apart (NAME.png and NAME.a.png), since the upscaler only smooths transparency. Colour is
   first spread into the see-through part, or its black would show as a dark edge. Each result is made small again and
-  compared with the original; one that differs too much is replaced by a plain enlargement and listed in plain.txt.
+  compared with the original; one that differs too much gets the difference back (give_back), as areas, stone and digits always do;
+  one that is still wrong, or was noise, is replaced by a plain enlargement and listed in plain.txt.
+  smooth_steps(): the glass of the name keyboard has 16 shades, and the upscaler would draw a line at each step between two.
   built_label(): the randomizer's own "Key Items" label isn't in the game's files, so it is drawn here as the build draws it.
   Models: each picture gets both names, with and without _m (docs/randomizer/hd-textures.md, Names), as two names for one file on disk.
 """
@@ -51,10 +53,20 @@ MODEL = {"menus and text": "realesr-animevideov3", "areas": "realesrgan-x4plus",
          "bosses": "realesrgan-x4plus"}
 SCALE = {"areas": 2}                                       # the rest 4: ground is seldom seen closer (docs/randomizer/hd-textures.md)
 OTHER_MODEL = "realesrgan-x4plus-anime"                    # crispest on people and Spectrobes
+# Stone: fossils, rocks and the ground they are cleaned on, their icons in the Lab. The two models for drawings wipe
+# its grain into smooth patches, so it goes through the photo one and then give_back(). The cards of the fossils only
+# through the photo one: give_back() also brings back the coarse dots of their blue background.
+STONE = re.compile(r"^(EXCAVATE/(\w+_STONE|kaseki_\d+_F)\.|KASEKI/(GANSEKI|KOMAINU|STRATUM)/)|/(ex_ico_s\d|ex_blk_ico_|lab_ico_s\d)", re.I)
+CARD = re.compile(r"/item_pic/STONE_", re.I)
+# Digits: the upscaler makes most of them too bright. All of a set get give_back(), or a 1 would be whiter than the 0 beside it.
+DIGIT = re.compile(r"^LAYOUT/.*num_?([a-z]+_?)?\d+[a-z]?(\.tpl)?$", re.I)
+# The glass buttons of the name keyboard: their see-through colours have 16 shades, and the upscaler draws a line at each step.
+GLASS = re.compile(r"^LAYOUT/common/_?name\.arc/.*name_(button|cell)", re.I)
+SHADE = 17                      # one such shade, of 255
 BORDER = 16                     # pixels put round each picture: one 8 pixels thin crashes the graphics driver
 BATCH, PAUSE = 60, 1.0          # pictures at a time, seconds between
 TOO_DIFFERENT = 12              # average difference (of 255) from the original
-NOISE = 40                      # the same for areas before give_back(): smeared grass is at most 26, noise far more
+NOISE = 40                      # the same before give_back(): smeared grass is at most 26, too bright digits 30, noise far more
 STEP, BUSY = 4, 12              # colours are rounded to steps of 4 where they differ by 12 or more within 5x5 pixels, else of 2
 EDGE = 8                        # pixels round what can be seen that keep their colour, for smooth edges
 running = None                  # the upscaler at work now (run_upscaler)
@@ -76,6 +88,7 @@ def wanted(row, areas=()):
     if kind(row[0]) == "areas":
         return row[0].lower() in areas and str(row[5]) not in NO_PICTURE and max(int(row[3]), int(row[4])) > 8
     return (kind(row[0]) not in SKIP and not OTHER_LANGUAGE.search(row[0]) and "/gomi/" not in row[0]      # gomi: rubbish
+            and not row[0].startswith("FONT/debug")
             and max(int(row[3]), int(row[4])) > 8)
 
 
@@ -107,11 +120,18 @@ def tiles(im):
     return tuple(out)
 
 
-def bordered(im, wrap=(False, False)):
+def bordered(im, wrap=(False, False), mirror=False):
     """The picture with BORDER more pixels on every side: its outermost ones repeated or, where wrap says so
-    (sideways, up and down), the opposite side's, so that a repeating picture still fits itself afterwards."""
-    from PIL import Image
+    (sideways, up and down), the opposite side's, so that a repeating picture still fits itself afterwards.
+    mirror: the picture goes on as in a mirror; the photo model takes repeated pixels in stone for stripes, and draws them inwards."""
+    from PIL import Image, ImageOps
     w, h, b = *im.size, BORDER
+    if mirror and min(w, h) >= b:
+        out = Image.new(im.mode, (w + 2 * b, h + 2 * b))
+        for x, across in ((b - w, ImageOps.mirror), (b, lambda i: i), (b + w, ImageOps.mirror)):
+            for y, down in ((b - h, ImageOps.flip), (b, lambda i: i), (b + h, ImageOps.flip)):
+                out.paste(down(across(im)), (x, y))
+        return out
     if any(wrap):
         across, down = b if wrap[0] else 0, b if wrap[1] else 0
         big = Image.new(im.mode, (w + 2 * across, h + 2 * down))
@@ -133,6 +153,14 @@ def bordered(im, wrap=(False, False)):
     return out
 
 
+def recipe(row):
+    """(model, does it always get give_back()) for one row of the list."""
+    path, what = "/".join(filter(None, row[:3])), kind(row[0])
+    stone = bool(STONE.search(path))
+    model = MODEL["areas"] if stone or CARD.search(path) else MODEL.get(what, OTHER_MODEL)
+    return model, stone or what == "areas" or bool(DIGIT.search(path))
+
+
 def built_label(file, data):
     """[(path inside, texture)]: the "Key Items" label that the randomizer's build adds to the pause menu's file, as textures() would find it."""
     if file != MENU:
@@ -149,8 +177,20 @@ def with_label(rows, game):
     return [*rows, *((MENU, inside, *t[:5], dolphin_name(t)) for inside, t in built_label(MENU, (Path(game) / MENU).read_bytes()))]
 
 
+def smooth_steps(im):
+    """Soft shading instead of steps of one shade: blurred, but no colour moves further than the rounding to that shade had moved it.
+    What can be seen through stays exactly as it is, or a faint haze would stand round the button."""
+    from PIL import ImageChops, ImageFilter
+    alpha = im.getchannel("A")
+    low, high = im.point(lambda v: v - SHADE // 2 - 1), im.point(lambda v: v + SHADE // 2 + 1)
+    for _ in range(6):
+        im = ImageChops.darker(ImageChops.lighter(im.filter(ImageFilter.GaussianBlur(1.5)), low), high)
+    im.putalpha(alpha)
+    return im
+
+
 def take(job):
-    """Writes one game file's pictures to work/in; returns [(name, kind, format, levels)]."""
+    """Writes one game file's pictures to work/in; returns [(name, kind, format, levels, recipe())]."""
     from PIL import Image
     file, rows = job
     data = (GAME / file).read_bytes()
@@ -163,13 +203,16 @@ def take(job):
             continue
         name = dolphin_name(t)
         im.save(OUT / "work/original" / f"{name}.png")
+        if GLASS.search("/".join(r[:3])):
+            im = smooth_steps(im)
         spread = im.convert("RGB") if t[3] in (0, 1) else spread_colour(im)
         wrap = tuple(a and b for a, b in zip(again.get(t[0], (False, False)), tiles(spread)))
-        bordered(spread, wrap).save(OUT / "work/in" / f"{name}.png")
+        stone = bool(STONE.search("/".join(r[:3])))
+        bordered(spread, wrap, stone).save(OUT / "work/in" / f"{name}.png")
         low, high = im.getextrema()[3]
         if t[3] not in (0, 1) and low < high:
-            bordered(im.getchannel("A").convert("RGB"), wrap).save(OUT / "work/in" / f"{name}.a.png")
-        done.append((name, kind(file), t[3], int(r[6])))
+            bordered(im.getchannel("A").convert("RGB"), wrap, stone).save(OUT / "work/in" / f"{name}.a.png")
+        done.append((name, kind(file), t[3], int(r[6]), recipe(r)))
     return done
 
 
@@ -193,42 +236,50 @@ def give_back(new, old):
 def finish(job):
     """Puts one picture together, checks it and writes it into the pack; returns its name if the AI version was dropped."""
     from PIL import Image
-    name, what, fmt, levels = job
+    name, what, fmt, levels, (_, fix) = job
     old = Image.open(OUT / "work/original" / f"{name}.png").convert("RGBA")
     scale = SCALE.get(what, 4)
     size = (old.width * scale, old.height * scale)
     up, up_alpha = (OUT / "work/up" / f"{name}{end}.png" for end in ("", ".a"))
     inner = (BORDER * 4, BORDER * 4, (BORDER + old.width) * 4, (BORDER + old.height) * 4)
 
-    def cut(path, mode):
-        """The upscaler's 4x picture without its border, at the size the pack gets."""
+    def cut(path, mode, fix):
+        """The upscaler's 4x picture without its border, at the size the pack gets; fix: with give_back()."""
         nonlocal noise
         whole = Image.open(path).convert(mode)
         if whole.size != ((old.width + 2 * BORDER) * 4, (old.height + 2 * BORDER) * 4):
             return whole                                    # not what was asked for: the check below drops it
-        if scale == 4:
-            return whole.crop(inner)
-        whole = whole.resize([n * scale // 4 for n in whole.size], Image.BOX)
-        if mode == "RGB":                                   # with the border on, so that repeating pictures still fit
+        if scale != 4:
+            whole = whole.resize([n * scale // 4 for n in whole.size], Image.BOX)
+        if fix and mode == "RGB":                                   # with the border on, so that repeating pictures still fit
             seen = Image.open(OUT / "work/in" / path.name).convert(mode)
             noise = difference(whole.convert("RGBA"), seen.convert("RGBA")) > NOISE
             whole = give_back(whole, seen)
         return whole.crop([n * scale // 4 for n in inner])
 
-    plain = old.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
-    dropped, noise = None, False
-    if up.exists():
-        new = cut(up, "RGB")
+    def put_together(fix):
+        new = cut(up, "RGB", fix)
         if fmt in (0, 1, 2, 3):                    # grey pictures stay grey
             new = new.convert("L").convert("RGB")
         if fmt in (0, 1):
             alpha = new.convert("L")
         elif up_alpha.exists():
-            alpha = cut(up_alpha, "L")
+            alpha = cut(up_alpha, "L", fix)
         else:
             alpha = plain.getchannel("A").resize(new.size)
         new.putalpha(alpha)
-    if not up.exists() or new.size != size or noise or difference(new, old) > TOO_DIFFERENT:
+        return new
+
+    def good():
+        return new.size == size and not noise and difference(new, old) <= TOO_DIFFERENT
+
+    plain = old.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
+    new, dropped, noise = plain, None, False
+    if up.exists():
+        new = put_together(fix)
+        if not fix and new.size == size and not good():     # crisp, but too bright or too dark: most digits of the levels
+            new = put_together(True)
+    if not up.exists() or not good():
         new, dropped = plain, name
     folder = OUT / "RXXE4Q" / what.replace(",", "").replace(" ", "-")
     folder.mkdir(parents=True, exist_ok=True)
@@ -358,10 +409,10 @@ def once(jobs):
     """Each picture one time: an item's and an area's can be the same but for the levels, and both would get the same names.
     Keeps the first, with the most levels of them all."""
     out = {}
-    for name, what, fmt, levels in jobs:
+    for name, what, fmt, levels, how in jobs:
         key = name if what == "menus and text" else name.replace("_m_", "_")
-        first = out.get(key, (name, what, fmt, levels))
-        out[key] = (*first[:3], max(first[3], levels))
+        first = out.get(key, (name, what, fmt, levels, how))
+        out[key] = (*first[:3], max(first[3], levels), first[4])
     return sorted(out.values())
 
 
@@ -396,7 +447,7 @@ def build(rows, program, game=GAME, out=OUT, before=lambda: None, tell=show, are
     with ProcessPoolExecutor(WORKERS, initializer=use, initargs=(GAME, OUT)) as pool:
         jobs = once(j for part in pool.map(take, files.items(), chunksize=4) for j in part)
         print(f"{len(jobs)} to enlarge (the rest are one colour or the same)", flush=True)
-        model_of = {j[0]: MODEL.get(j[1], OTHER_MODEL) for j in jobs}
+        model_of = {j[0]: j[4][0] for j in jobs}
         todo = sorted(p for p in (OUT / "work/in").glob("*.png")
                       if p.name.split(".")[0] in model_of and not (OUT / "work/up" / p.name).exists())
         total, done, seconds = sum(map(pixels, todo)), 0, 0.0
