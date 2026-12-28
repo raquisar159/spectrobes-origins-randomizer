@@ -13,7 +13,7 @@ What it does:
       areas fit behind them; the other story doors stay as in the game;
     - an area's own story step travels with it (ENTER): the door that leads there stays shut until
       the step at which the game first lets you in, and your partner says so (need_message.py), as at
-      three walls (WALLS, ICE_CAVE). So no area is ever entered earlier than in the unchanged game;
+      three walls (WALLS, ICE_CAVE) and, with early entry, three puzzles (PUZZLES). So no area is ever entered earlier than in the unchanged game;
     - unless early_entry_one_chapter or early_entry_no_limit is on: then only a door's own step counts
       (and two areas', KEEP_STEP), so many more doors change. What would break the story on an early visit is
       held back (INNER, GUARDS), and logic counts some checks later (READY). Not verified in the game.
@@ -102,6 +102,12 @@ ICE_CAVE = ("KOG_KUREBASU", 1), "3.3.3", ("03Kogoeria/STG3_05_KUREBASU.HIT", "AR
 TALKS_ANYWHERE = "SCRIPT/dol_taizyu_group_talk", {"putTalk03": "2.3.0", "putTalk04": "2.4.0"}
 
 # ---- early entry only ----
+# Puzzles that don't react before their step: the same line, in a zone like those of WALLS. It stops where the puzzle starts.
+PUZZLES = {
+    "DOL_ISEKI": ("2.6.0", 8),      # Green Ruins B1: the first child tunnel, held back by GUARDS; without early entry it works sooner
+    "BAH_KAZAN_B": ("6.2.0", 2),    # Fire Ruins B1: the shut door with the green switch; the story speaks there from 6.2.0
+    "BAH_KAZAN_D": ("6.4.0", 4),    # Fire Ruins B3: the shut door; the story speaks there from 6.4.0
+}
 # doors without an own step in the way (no wall, no closeExit) while the story is before their chapter: the game never
 # lets the player in there so early
 OPEN_BEFORE = {("MEN_MURA", 1), ("MEN_SABAKU", 7), ("BAH_KAZAN_C", 1)}
@@ -311,14 +317,14 @@ def wall_lines(warps, early=None):
     """{area: the step (text) until which the partner says that the way is shut}: WALLS and ICE_CAVE, where the
     player can come sooner than that."""
     entry = first_steps(warps, early=early)
-    until = {area: s for area, (s, _) in WALLS.items()} | {ICE_CAVE[0][0]: ICE_CAVE[1]}
+    until = {area: s for area, (s, _) in (WALLS | (PUZZLES if early else {})).items()} | {ICE_CAVE[0][0]: ICE_CAVE[1]}
     return {area: s for area, s in until.items() if entry[area] < step(s)}
 
 
 def add_wall_line(s, stg, area, until):
     """The line of wall_lines() in the area's parsed script s; returns the stage list (the ice cave's has two more zones)."""
-    if area in WALLS:
-        zone, around, name = WALLS[area][1], None, WALL_NAME
+    if area in WALLS | PUZZLES:
+        zone, around, name = (WALLS | PUZZLES)[area][1], None, WALL_NAME
     else:
         (_, n), _, sign = ICE_CAVE
         need_message.put_box(*sign, behind=75)          # the sign box keeps its far end, so the name sign still shows

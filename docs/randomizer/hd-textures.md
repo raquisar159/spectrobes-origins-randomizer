@@ -11,11 +11,12 @@ The tab is `hd_tab.py`, the work `hd_textures.py`, in a process of its own with 
 - **Steps:** download Real-ESRGAN (45 MB, checksum compared), unpack seven picture folders of the player's game (with the areas also `Fld`, `Gimmick` and
   `List` of `STAGE`, 1.8 GB), `hd_pack.build()`, move the
   pack to `Load/Textures/RXXE4Q/randomizer-hd`, set `HiresTextures` and (a tick box; only if still 1x) `InternalResolution = 3` in `GFX.ini`.
-- **Time and space** on an RTX 5070: about 15 minutes, a pack of about 1.7 GB and up to 8 GB in use while it works. Other graphics cards are untested.
+- **Time and space** on an RTX 5070: about 15 minutes, or about half an hour when the processor is busy with other things; a pack of about 1.7 GB and up to 8 GB in use while it works. Other graphics cards are untested.
 - **Landscapes** (the areas): a tick box, off by default, since the gain is modest. `area_files()` reads the stage lists from the player's own
   unpacked files. About 40 minutes more; the pack grows to 3.6 GB. The tab asks for 30 GB free: an estimate, with room to spare.
   Adding them later makes everything again, because the enlarged pictures are deleted once the pack is installed.
 - **Remove from Dolphin** deletes only that folder and puts both settings back. Other packs stay.
+- **Another pack already in `RXXE4Q`** isn't replaced: the tab says so before it starts and installs beside it. Where both have a picture, either may show.
 - **Safety:** waits while Dolphin runs; stops at the upscaler's first error, or when most of a batch comes back broken; installs nothing
   if over 10% of the pictures differ too much. Stop ends the upscaler at once; finished pictures are kept for the next time.
 - **Graphics card:** the upscaler picks it, since on a laptop number 0 can be the slow built-in one.
@@ -129,7 +130,7 @@ Some pictures need more than the upscaler alone:
 - **Edges:** with a border of repeated pixels, the outermost 2 to 4 pixels come out as short streaks on grass, earth and rock, and a band of
   about 100 pixels along the edge gets too grainy. So area pictures of 128 pixels and up (`MIRROR_FROM`) go on as in a mirror on the sides that
   don't repeat. In some smaller ones that costs grain in the middle, so those keep the plain border. Enemies and bosses do too: measured,
-  they hardly have the streaks. Compared on the pictures only, not in the game.
+  they hardly have the streaks. The difference is small: in the one area compared in the game, none could be seen.
 - **Loading** is no slower. Dolphin loads the pictures in the background, so some ground can come in just after arriving.
 
 ### File size

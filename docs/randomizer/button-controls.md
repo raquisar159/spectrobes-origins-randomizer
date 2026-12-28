@@ -68,7 +68,7 @@ combination is pressed gives the game the same signal as the real movement, and 
 | Dodge roll | Nunchuk flick, any of 4 directions, turned to fit the camera | slots 3-6, `0x800F3A70` |
 | Pet the child | Nunchuk left/right close to it | slots 3-4, `0x800F35E0` (before the dodge) |
 | Shield | both held upward | slot 12, `0x800F4AEC` |
-| Two-step action: hold both up, then swing both | both | slots 10 and 11, `0x80373B34` (steps 5 and 6); which attack or scene is not known |
+| Two-step action: hold both up, then swing both | both | slots 10 and 11, `0x80373B34` (steps 5 and 6); the Spectrobe's special attack, after B with a full charge gauge and an enemy locked on |
 | Excavation hammer | point, A locks the spot, remote swing; 2.0 g is the weakest hit, 3.0 g the strongest | `0x8024ABC4` |
 | Awakening song | blue note = remote shake, pink note = Nunchuk push | `0x8026DF9C` |
 | Incubator gear training | remote up/down (help text 3973) | not found; it must come through the slots, as nothing else reads swings |

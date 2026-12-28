@@ -113,7 +113,17 @@ What the build does so that an early visit can't break anything:
   | Glacier Valley 1, the ice cave | 3.3.3, when it opens | a new zone before the unseen wall; the name sign's box is moved with it |
   | Aurora Pass, the rock | 3.6.3: then the story's own scene plays there | the game's zone 0 |
 
-  The walls themselves look as before: no boulder is drawn at the ice cave. Three resting puzzles have no line.
+  The walls themselves look as before: no boulder is drawn at the ice cave.
+- **And at three puzzles that don't react yet** (`PUZZLES`): the same line and event (`warpWall`), only with an early-entry option on.
+  Without one, the tunnel of Green Ruins B1 works from the day you can come in.
+
+  | Place | Said until | Where |
+  |---|---|---|
+  | Green Ruins B1, the first child tunnel: the child walks up but won't go in | 2.6.0, when its puzzle wakes (`GUARDS`) | the game's zone 8 |
+  | Fire Ruins B1, the shut door: its green switch can be pressed, nothing opens | 6.2.0: then the story's own talk plays there | the game's zone 2 |
+  | Fire Ruins B3, the shut door: the blue switch can be pressed, nothing opens | 6.4.0: then the story speaks there | the game's zone 4 |
+
+  No line: Green Ruins B1's second tunnel, the two switch rooms of Fire Ruins B1, and the single switches.
 - The ways back out are open at every step (scripts read), so an early visit can't trap the player.
 - All events that could move the main story in an area entered early start only at their own story step, apart from the
   Stone Markers at 3.5.0, where the game means any marker.
