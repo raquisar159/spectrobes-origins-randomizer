@@ -7,6 +7,7 @@ What it does:
   Freeze  Rallen can't move for 4 seconds          Poison  a quarter of the health, bit by bit; can kill
   Return  back to the entrance of the area
   A trap waits, however long, while the game can't take it or it could block the story; it is never dropped.
+  Return Traps that waited together count as one: going back twice in a row does nothing more.
 
 How to run:
   Nothing to run on its own: from live.ap_traps import TRAPS, Traps
@@ -124,11 +125,14 @@ class Traps:
         return []
 
     def happened(self, trap):
-        if trap[1] is None and trap in self.linked:
-            self.linked.remove(trap)
-        else:
-            self.fired.append(trap)
-        return [trap]
+        # A Return takes every other waiting one with it: you are at the entrance already (docs/archipelago/archipelago-traps.md)
+        done = [trap] if trap[0] != RETURN else [trap] + left([t for t in self.waiting() if t[0] == RETURN], [trap])
+        for one in done:
+            if one[1] is None and one in self.linked:
+                self.linked.remove(one)
+            else:
+                self.fired.append(one)
+        return done
 
     # ---- may it happen now? ----
 

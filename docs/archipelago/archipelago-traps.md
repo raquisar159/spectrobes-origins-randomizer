@@ -31,6 +31,9 @@ game counts them down.
   that can happen does; one that can't yet lets the others pass.
 - **Return** asks for the area change and counts as happened when the game takes it. If it doesn't within 5 seconds, the request
   is taken back and the trap waits again.
+- **Return Traps that waited together count as one:** when one happens, every other Return still waiting counts as happened too, those
+  from trap link as well. Going back again would only be another loading screen. The client names each of them, and passes each on that
+  came as an item. One that arrives later is a new one.
 - **TrapLink** (`trap_link`, default off; `/traplink`): every trap that came as an item is sent on when it happens. A linked one
   is never sent on, and is dropped if the game is closed. Known names: the five above, and Ice, Frozen (Freeze) and Slowness (Slow).
 - `live/ap_traps.py` (`Traps`) decides and writes; the client looks about ten times a second while a trap waits or runs.
@@ -153,7 +156,7 @@ with the defeated-enemy count from before.
   next talk lies behind it. The win opens the door; a load opens it only when the section is past 2.7 (`dol_boss`, `initialize`).
 
 ## When a trap must wait
-**A trap is held in a queue while any of these is true**, then fired. It is never dropped, only late.
+**A trap is held in a queue while any of these is true**, then fired. It is never dropped, only late (Return Traps that waited together count as one).
 Health never counts, and fights hold back only Ambush (any fight) and Return (its own rule below).
 
 | Wait while | How the client knows | Where |
