@@ -2,7 +2,7 @@
 
 What a Stone Marker shows when it is opened, and how the randomizer makes it show the placed item.
 
-Tools: randomizer/marker_scenes.py (called by placed_items.py); uses randomizer/item_models.py, dig_models.py, made_models.py, ap_item.py, slot_models.py, tracker.py | See also: [fossils.md](fossils.md), [formats.md](../game/formats.md), [logic.md](logic.md), [code-patches.md](../game/code-patches.md)
+Tools: randomizer/marker_scenes.py and marker_lines.py (called by placed_items.py); uses randomizer/item_models.py, dig_models.py, made_models.py, ap_item.py, slot_models.py, tracker.py | See also: [fossils.md](fossils.md), [formats.md](../game/formats.md), [logic.md](logic.md), [code-patches.md](../game/code-patches.md)
 
 The weapon above an opened marker is part of that marker's own scene file, so in the unmodified game it is always the marker's
 *original* weapon. The build writes a changed copy of the file that shows the placed item. No machine code, no script change.
@@ -88,8 +88,33 @@ parts, so a card shows its blue background too.
   stays as in the unmodified game.
 - **Not touched:** the `*_monument` scripts, `livekeys.py`, `doneflags.py`, the Archipelago world and client.
 
-**Talks at an opened marker say "weapon" whatever it gave:** "We got a new weapon!" and "Rallen, we've already got the weapon that was
-here." These are the game's own lines; they are not changed.
+## What is said at a marker
+Code: `tools/randomizer/marker_lines.py`. The game's own lines call whatever a marker gave a weapon ("We got a new weapon!").
+
+All 33 markers share the same talks (read from their scripts), so one set of lines has to be right for any item: the player's
+own, another player's, a trap or a real weapon. The new lines name no item; the item box does that. No script and no talk table changes, only the texts.
+
+| Talk | When | Line | Now |
+|---|---|---|---|
+| 1312-1315 | not open yet | all | unchanged, they name no weapon |
+| 1316 | the first marker ever (story line 15 at 1.0.1) | 0, Jeena | "So this is what was sealed inside! The Cosmokey really works!" |
+| | | 3, Rallen | "Wow, so I guess we're the first to open this marker since ancient times." |
+| | | 6, Jeena | "Let's go tell Kamtoga that we opened a stone marker!" |
+| | | 1, 2, 4, 5, 7 | unchanged, they fit any item |
+| 1317 | every later one | 0, Jeena | "That's another stone marker opened!" |
+| | | 1, Rallen | "You never know what you'll find in these things!" |
+| 1318 | already opened, playing Rallen | 0, Jeena | "Rallen, we've already opened this stone marker." |
+| 1319 | already opened, playing Jeena | 0, Rallen | "Jeena, forget about this stone marker. We already opened it." |
+| 882 | Kamtoga, after the first marker (3.5.1) | 0, Rallen | "Kamtoga, we opened a stone marker!" |
+| 439 | the information dealer in the tavern | 0 | "Hey, great to see ya again. Whoa! You opened one of those stone marker things!?" |
+| | | 1 | "I have a few tidbits about those markers if you're interested." ("those kinds of weapons" pointed at line 0) |
+| goal hint | story 3.5.1 | | "You opened a stone marker! Go talk to Kamtoga!" |
+
+- **Unchanged:** what people say markers hold ("Legendary Weapons are scattered about the planets"), Kamtoga's
+  other lines about Legendary Weapons, and the goal hint before the first marker ("collect new weapons").
+- **The talk can't name the item:** the shared talks would need one of their own per marker, and the box has just named it.
+- With `monuments` off the game's own lines stay.
+- The line said while playing as Jeena (1319) hasn't been seen in the game.
 
 ## Limits and risks
 - The fade-in and the white flash with another item's model are not verified in the game.
