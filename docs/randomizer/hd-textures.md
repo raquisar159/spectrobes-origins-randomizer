@@ -113,7 +113,7 @@ Some pictures need more than the upscaler alone:
 
 - **The Rock Block stays soft:** all blocks share one 512x512 sheet (`EXCAVATE/kaseki_512_F.tpl`), stretched wide over the cube.
 - **Edges of stone:** the photo model takes a border of repeated pixels for a pattern and draws it inwards as stripes. Stone gets a mirrored
-  border (`bordered(mirror=True)`). Enemies and areas use the same model with the plain border; whether they show such stripes hasn't been checked.
+  border (`bordered(mirror=True)`), and so do large area pictures (below).
 - **No new detail:** the icons are 124x84 pixels and the cards 128x128. They get grain and clean edges, but nothing that the game doesn't have.
   The fossil cards that the build draws itself (`fossil_pictures.py`) aren't in the pack.
 - **An installed pack doesn't change by itself:** it has to be made again.
@@ -126,6 +126,10 @@ Some pictures need more than the upscaler alone:
 - **Flicker:** each picture gets its smaller copies (`_mip1`, ...). Dolphin uses them even where the game's texture has none.
 - **Seams:** nearly all area textures are set to repeat, but not all have edges that fit. Where both hold, the border is filled from the other
   side of the picture.
+- **Edges:** with a border of repeated pixels, the outermost 2 to 4 pixels come out as short streaks on grass, earth and rock, and a band of
+  about 100 pixels along the edge gets too grainy. So area pictures of 128 pixels and up (`MIRROR_FROM`) go on as in a mirror on the sides that
+  don't repeat. In some smaller ones that costs grain in the middle, so those keep the plain border. Enemies and bosses do too: measured,
+  they hardly have the streaks. Compared on the pictures only, not in the game.
 - **Loading** is no slower. Dolphin loads the pictures in the background, so some ground can come in just after arriving.
 
 ### File size

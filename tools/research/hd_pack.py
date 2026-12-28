@@ -65,6 +65,7 @@ GLASS = re.compile(r"^LAYOUT/common/_?name\.arc/.*name_(button|cell)", re.I)
 SHADE = 17                      # one such shade, of 255
 BORDER = 16                     # pixels put round each picture: one 8 pixels thin crashes the graphics driver
 BATCH, PAUSE = 60, 1.0          # pictures at a time, seconds between
+MIRROR_FROM = 128               # area pictures this big go on past their edge as in a mirror; in some smaller ones that costs grain in the middle
 TOO_DIFFERENT = 12              # average difference (of 255) from the original
 NOISE = 40                      # the same before give_back(): smeared grass is at most 26, too bright digits 30, noise far more
 STEP, BUSY = 4, 12              # colours are rounded to steps of 4 where they differ by 12 or more within 5x5 pixels, else of 2
@@ -123,15 +124,9 @@ def tiles(im):
 def bordered(im, wrap=(False, False), mirror=False):
     """The picture with BORDER more pixels on every side: its outermost ones repeated or, where wrap says so
     (sideways, up and down), the opposite side's, so that a repeating picture still fits itself afterwards.
-    mirror: the picture goes on as in a mirror; the photo model takes repeated pixels in stone for stripes, and draws them inwards."""
+    mirror: the other sides go on as in a mirror; the photo model takes repeated pixels in stone and grass for stripes, and draws them inwards."""
     from PIL import Image, ImageOps
     w, h, b = *im.size, BORDER
-    if mirror and min(w, h) >= b:
-        out = Image.new(im.mode, (w + 2 * b, h + 2 * b))
-        for x, across in ((b - w, ImageOps.mirror), (b, lambda i: i), (b + w, ImageOps.mirror)):
-            for y, down in ((b - h, ImageOps.flip), (b, lambda i: i), (b + h, ImageOps.flip)):
-                out.paste(down(across(im)), (x, y))
-        return out
     if any(wrap):
         across, down = b if wrap[0] else 0, b if wrap[1] else 0
         big = Image.new(im.mode, (w + 2 * across, h + 2 * down))
@@ -140,8 +135,14 @@ def bordered(im, wrap=(False, False), mirror=False):
                 big.paste(im, (x, y))
         if all(wrap):
             return big
-        edge = bordered(big)
+        edge = bordered(big, mirror=mirror)
         return edge.crop((across, down, edge.width - across, edge.height - down))
+    if mirror and min(w, h) >= b:
+        out = Image.new(im.mode, (w + 2 * b, h + 2 * b))
+        for x, across in ((b - w, ImageOps.mirror), (b, lambda i: i), (b + w, ImageOps.mirror)):
+            for y, down in ((b - h, ImageOps.flip), (b, lambda i: i), (b + h, ImageOps.flip)):
+                out.paste(down(across(im)), (x, y))
+        return out
     out = Image.new(im.mode, (w + 2 * b, h + 2 * b))
     wide = Image.new(im.mode, (w + 2 * b, h))
     wide.paste(im.crop((0, 0, 1, h)).resize((b, h)), (0, 0))
@@ -207,11 +208,11 @@ def take(job):
             im = smooth_steps(im)
         spread = im.convert("RGB") if t[3] in (0, 1) else spread_colour(im)
         wrap = tuple(a and b for a, b in zip(again.get(t[0], (False, False)), tiles(spread)))
-        stone = bool(STONE.search("/".join(r[:3])))
-        bordered(spread, wrap, stone).save(OUT / "work/in" / f"{name}.png")
+        mirror = bool(STONE.search("/".join(r[:3]))) or kind(file) == "areas" and min(im.size) >= MIRROR_FROM
+        bordered(spread, wrap, mirror).save(OUT / "work/in" / f"{name}.png")
         low, high = im.getextrema()[3]
         if t[3] not in (0, 1) and low < high:
-            bordered(im.getchannel("A").convert("RGB"), wrap, stone).save(OUT / "work/in" / f"{name}.a.png")
+            bordered(im.getchannel("A").convert("RGB"), wrap, mirror).save(OUT / "work/in" / f"{name}.a.png")
         done.append((name, kind(file), t[3], int(r[6]), recipe(r)))
     return done
 
