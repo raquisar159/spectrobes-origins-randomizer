@@ -23,7 +23,8 @@ from randomizer import hd_textures, setup
 
 TITLE = "HD textures"
 INTRO = ("Optional, and separate from the randomizer: makes the pictures of menus, people, Spectrobes, enemies and items sharper. It works "
-         "with every seed and with the normal game, and changes no seed or save. Landscapes stay as they are unless you tick them below.")
+         "with every seed and with the normal game, and changes no seed or save. Landscapes stay as they are unless you tick them "
+         "below, except the village's cloths and one cave.")
 FACTS = (
     ("It takes a while.", "About 15 minutes on the one computer it was tried on (an RTX 5070). An older or a laptop graphics card can "
                           "take an hour or much longer. You can stop, and go on another time."),

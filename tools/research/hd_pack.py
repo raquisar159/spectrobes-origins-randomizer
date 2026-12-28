@@ -3,7 +3,7 @@
 What it does:
   Takes the pictures that textures.py finds, enlarges them 4x with Real-ESRGAN on this computer's graphics card, and writes
   them under the names Dolphin looks for. Nothing is sent anywhere, and the game's files stay as they are.
-  Left out: areas (unless asked for), effects, menus in other languages than the US game's, and pictures of 8 pixels or a single colour.
+  Left out: areas (unless asked for; three pictures of them always, ALWAYS), effects, menus in other languages than the US game's, and pictures of 8 pixels or a single colour.
 
 How to run (from the project folder, after: python tools/sr.py textures count):
   python tools/sr.py hd_pack --upscaler FOLDER              the whole pack, in output/hd-pack/RXXE4Q/
@@ -26,6 +26,7 @@ Details
   one that is still wrong, or was noise, is replaced by a plain enlargement and listed in plain.txt.
   smooth_steps(): the glass of the name keyboard has 16 shades, and the upscaler would draw a line at each step between two.
   cloth(): the cloths over Haven Village's streets get a new, finer weave and smooth tears.
+  rocky(): the walls of the first Stone Marker's cave are soft in the game itself; they get the grain of a cliff from the same area.
   built_label(): the randomizer's own "Key Items" label isn't in the game's files, so it is drawn here as the build draws it.
   Models: each picture gets both names, with and without _m (docs/randomizer/hd-textures.md, Names), as two names for one file on disk.
 """
@@ -69,6 +70,12 @@ GLASS = re.compile(r"^LAYOUT/common/_?name\.arc/.*name_(button|cell)", re.I)
 # The cloths over Haven Village's streets: four to a 256x256 picture, a coarse weave, holes that are either there or not.
 # Enlarged they stay grain with stairs for edges, so their weave is taken off and a finer one drawn (cloth()).
 CLOTH = re.compile(r"^STAGE/.*MuraCloth", re.I)
+# The walls of the first Stone Marker's cave: the left half of their picture. ROCK: a cliff of the same area, and its part without grass.
+CAVE = re.compile(r"^STAGE/.*STG1_04_HAKKUTU\.brres/s01_04_najia_03$", re.I)
+ROCK, ROCK_PART = "s01_04_cliff_04", (0, 312, 512, 512)
+# Area pictures that are always made, also without the areas: {file: picture}
+ALWAYS = {"STAGE/Fld/01Wiitera/STG1_03muraCloth.brres": "cloth_01", "STAGE/Fld/01Wiitera/STG1_15_MuraCloth.brres": "S15_cloth_01",
+          "STAGE/Fld/01Wiitera/STG1_04_HAKKUTU.brres": "s01_04_najia_03"}
 SHADE = 17                      # one such shade, of 255
 BORDER = 16                     # pixels put round each picture: one 8 pixels thin crashes the graphics driver
 BATCH, PAUSE = 60, 1.0          # pictures at a time, seconds between
@@ -93,6 +100,8 @@ def area_files(game=GAME):
 
 
 def wanted(row, areas=()):
+    if ALWAYS.get(row[0]) == row[2]:
+        return True
     if kind(row[0]) == "areas":
         return row[0].lower() in areas and str(row[5]) not in NO_PICTURE and max(int(row[3]), int(row[4])) > 8
     return (kind(row[0]) not in SKIP and not OTHER_LANGUAGE.search(row[0]) and "/gomi/" not in row[0]      # gomi: rubbish
@@ -182,11 +191,38 @@ def cloth(im, alpha):
     return im
 
 
+def rock_grain(cliff):
+    """The grain of the cliff picture's bare part around middle grey: twice, the second upside down, so that it repeats without a seam."""
+    from PIL import Image, ImageChops, ImageFilter, ImageOps
+    bare = cliff.convert("L").crop(ROCK_PART)
+    w, h = bare.width, 2 * bare.height
+    wide = Image.new("L", (3 * w, 3 * h))
+    for x in range(0, 3 * w, w):
+        for y in range(0, 3 * h, h):
+            wide.paste(bare, (x, y))
+            wide.paste(ImageOps.flip(bare), (x, y + bare.height))
+    return ImageChops.subtract(wide, wide.filter(ImageFilter.GaussianBlur(6)), 1 / 1.6, 128).crop((w, h, 2 * w, 2 * h))
+
+
+def rocky(im, grain):
+    """The enlarged cave picture with that grain on its left half, the walls; the right half is a cliff outside, sharp already."""
+    from PIL import Image, ImageChops
+    half, all_over = im.crop((0, 0, im.width // 2, im.height)), Image.new("L", (im.width // 2, im.height))
+    for x in range(0, half.width, grain.width):
+        for y in range(0, half.height, grain.height):
+            all_over.paste(grain, (x, y))
+    im.paste(ImageChops.overlay(half, Image.merge("RGB", (all_over,) * 3)), (0, 0))
+    im.putalpha(255)
+    return im
+
+
 def recipe(row):
-    """(model, does it always get give_back(), or "cloth") for one row of the list."""
+    """(model, does it always get give_back(), or "cloth" or "cave") for one row of the list."""
     path, what = "/".join(filter(None, row[:3])), kind(row[0])
     if CLOTH.search(path):
         return MODEL["menus and text"], "cloth"
+    if CAVE.search(path):
+        return MODEL["menus and text"], "cave"
     stone = bool(STONE.search(path))
     model = MODEL["areas"] if stone or CARD.search(path) else MODEL.get(what, OTHER_MODEL)
     return model, stone or what == "areas" or bool(DIGIT.search(path) or BUBBLE.search(path))
@@ -241,6 +277,9 @@ def take(job):
         spread = im.convert("RGB") if t[3] in (0, 1) or whole else spread_colour(im)
         if recipe(r)[1] == "cloth":
             spread = without_weave(spread)
+        if recipe(r)[1] == "cave":
+            cliff = next(t for _, t in found if t[0] == ROCK)
+            rock_grain(Image.frombytes("RGBA", cliff[1:3], rgba(cliff))).save(OUT / "work/original" / f"{name}.grain.png")
         wrap = tuple(a and b for a, b in zip(again.get(t[0], (False, False)), tiles(spread)))
         mirror = bool(STONE.search("/".join(r[:3]))) or kind(file) == "areas" and min(im.size) >= MIRROR_FROM
         bordered(spread, wrap, mirror).save(OUT / "work/in" / f"{name}.png")
@@ -275,7 +314,7 @@ def finish(job):
     from PIL import Image
     name, what, fmt, levels, (_, fix, whole) = job
     old = Image.open(OUT / "work/original" / f"{name}.png").convert("RGBA")
-    scale = 4 if fix == "cloth" else SCALE.get(what, 4)
+    scale = 4 if fix in ("cloth", "cave") else SCALE.get(what, 4)
     size = (old.width * scale, old.height * scale)
     up, up_alpha = (OUT / "work/up" / f"{name}{end}.png" for end in ("", ".a"))
     inner = (BORDER * 4, BORDER * 4, (BORDER + old.width) * 4, (BORDER + old.height) * 4)
@@ -297,6 +336,8 @@ def finish(job):
     def put_together(fix):
         if fix == "cloth":
             return cloth(cut(up, "RGB", False), old.getchannel("A"))
+        if fix == "cave":
+            return rocky(cut(up, "RGB", True), Image.open(OUT / "work/original" / f"{name}.grain.png"))
         new = cut(up, "RGB", fix)
         if fmt in (0, 1, 2, 3):                    # grey pictures stay grey
             new = new.convert("L").convert("RGB")
@@ -487,7 +528,7 @@ def show(done, total, seconds):
 def build(rows, program, game=GAME, out=OUT, before=lambda: None, tell=show, areas=()):
     """Makes the pack out/RXXE4Q from these rows of textures.scan(). before(): called before each batch, may wait or raise.
     tell(done, total, seconds): how far it is, in pixels and seconds of work. areas: area_files(), or nothing for a pack
-    without areas (the game folder then needs no STAGE). Returns (pictures, names only plainly enlarged)."""
+    without areas (of STAGE the game folder then needs only the files of ALWAYS). Returns (pictures, names only plainly enlarged)."""
     use(game, out)
     for d in ("original", "in", "up"):
         (OUT / "work" / d).mkdir(parents=True, exist_ok=True)

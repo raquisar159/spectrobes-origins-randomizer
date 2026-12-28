@@ -194,19 +194,23 @@ def upscaler(url=URL, sha256=SHA256):
 
 
 def unpack_pictures(game_file, tool, areas=False):
-    """The game folders with the pictures, in HOME/game."""
+    """The game folders with the pictures, in HOME/game; of STAGE, without areas, only the few files of hd_pack.ALWAYS."""
+    from research.hd_pack import ALWAYS
     game = HOME / "game"
     game.mkdir(parents=True, exist_ok=True)
-    todo = [f for f in FOLDERS + (AREA_FOLDERS if areas else ()) if not (game / f).exists()]
+    fld = game / AREA_FOLDERS[0]
+    if areas and {p.relative_to(game).as_posix() for p in fld.rglob("*") if p.is_file()} <= set(ALWAYS):
+        shutil.rmtree(fld, ignore_errors=True)              # only those few, from a stopped run without areas
+    todo = [f for f in (*FOLDERS, *(AREA_FOLDERS if areas else ALWAYS)) if not (game / f).exists()]
     if todo:
         print("Unpacking the pictures from your game...", flush=True)
     for folder in todo:
         with tempfile.TemporaryDirectory(dir=HOME, prefix="unpack-") as tmp:
             r = setup.run_tool([str(tool), "extract", "-i", str(game_file), "-g", "-q", "-s", f"DATA/{folder}", "-o", tmp])
             found = Path(tmp) / "DATA" / "files" / "DATA" / folder
-            if r.returncode or not found.is_dir():
+            if r.returncode or not found.exists():
                 raise SystemExit(f"DolphinTool couldn't unpack {folder}: {(r.stderr or r.stdout).strip()[:300]}")
-            (game / folder).parent.mkdir(exist_ok=True)
+            (game / folder).parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(found), str(game / folder))
     return game
 

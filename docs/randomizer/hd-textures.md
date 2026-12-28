@@ -112,9 +112,12 @@ Some pictures need more than the upscaler alone:
 | Fossils, rocks, and their icons in the Lab and in Excavated Items | the models for drawings wipe the grain away | the photo model, and `give_back()` |
 | The speech bubble | the upscaler thins the cream line of the box's corner, which the game stretches along the whole box, so the tail looks pasted on | `give_back()` |
 | The cloths over Haven Village (`S15_cloth_01`) | four share 256x256 pixels: a coarse weave, and holes that are there or not | `cloth()` takes the old weave off, enlarges 4x, and draws finer threads and smooth tears |
+| The walls of the first Stone Marker's cave | one soft picture (`s01_04_najia_03`, the left half of 256x512): an upscaler finds nothing to sharpen | `rocky()` enlarges it 4x and adds the grain of a cliff of the same area (`s01_04_cliff_04`, its part without grass) |
 | See-through colours on something drawn solid, such as the shine of the player's ship | the colours there do show, so replacing them makes stripes | `drawn_solid()` in `textures.py` finds such materials, and their colours are kept |
 | The item cards of fossils | the same | the photo model alone: `give_back()` would bring back the dots in the blue background |
 
+- **Always in the pack:** the two pictures of the village's cloths and the cave's, also without the landscapes (`ALWAYS` in `hd_pack.py`). The tab
+  then unpacks only their three small files of `STAGE` (2 MB).
 - **The Rock Block stays soft:** all blocks share one 512x512 sheet (`EXCAVATE/kaseki_512_F.tpl`), stretched wide over the cube.
 - **Edges of stone:** the photo model takes a border of repeated pixels for a pattern and draws it inwards as stripes. Stone gets a mirrored
   border (`bordered(mirror=True)`), and so do large area pictures (below).
@@ -149,8 +152,7 @@ Pictures are stored as **gently rounded PNG** (`small()` in `hd_pack.py`): a lit
   the Wii's size. Dolphin's graphics mods "All Games Blurred Bloom" (round and small) and "All Games Native Resolution Bloom" (the wide, soft
   glow of the Wii) take them away. Tick one of them and "Spectrobes Origins" in the game's properties, *Graphics Mods*, with "Enable Graphics
   Mods" on. Turning "Scaled EFB Copy" off instead makes the whole picture coarse.
-- **The game's own, also without the pack:** the straight lower edge of a dig's glow, Rallen's boxy shadow, and the blurry Stone Marker cave, where
-  one dark, soft 256x512 picture covers everything.
+- **The game's own, also without the pack:** the straight lower edge of a dig's glow, and Rallen's boxy shadow.
 - **Known limit:** for a picture that several files share, only the materials of the one file it is taken from are looked at.
 
 ## Making your own pictures
