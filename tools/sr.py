@@ -25,7 +25,7 @@ TOOLS = Path(__file__).resolve().parent
 PROJECT = TOOLS.parent
 GROUPS = {"randomizer": "builds the patch", "live": "the running game in Dolphin",
           "research": "reads and decodes the game"}
-LIBRARIES = {"gamedata", "exe_check", "asm", "need_message", "spawns", "area_enemies", "fixes", "missables", "placed_deposits", "dig_models", "made_models", "kyptos_models", "marker_scenes", "item_models", "fossil_pictures", "riding_item", "randomizer_text", "item_counts", "team_slots", "team_bar", "slot_picture", "memo_sparkle", "sparkle_hint", "testing", "script_ops", "logic_table", "owner_boxes", "built_checks", "seed_plan", "warp_layout", "item_doors", "ap_game", "check_tracker", "check_count", "tracker_tab", "keys_tab", "hd_tab", "hd_textures", "ap_traps", "ap_boxes"}
+LIBRARIES = {"gamedata", "exe_check", "asm", "need_message", "spawns", "area_enemies", "fixes", "mineral_stack", "missables", "placed_deposits", "dig_models", "made_models", "kyptos_models", "marker_scenes", "item_models", "fossil_pictures", "riding_item", "randomizer_text", "item_counts", "team_slots", "team_bar", "slot_picture", "memo_sparkle", "sparkle_hint", "testing", "script_ops", "logic_table", "owner_boxes", "built_checks", "seed_plan", "warp_layout", "item_doors", "ap_game", "check_tracker", "check_count", "tracker_tab", "keys_tab", "hd_tab", "hd_textures", "ap_traps", "ap_boxes"}
 
 EVERYDAY = """\
 Everyday:

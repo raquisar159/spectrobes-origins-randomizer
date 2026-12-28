@@ -46,6 +46,7 @@ Details (the features; not printed by --help):
                    pool and mix options. Not in FEATURES: run after them, for the final names.
   game fixes     - always on, no randomness: the bah_kazan_b Dark Crystal jam, and High Meadow's
                    Light Bridge that couldn't be seen (tools/randomizer/fixes.py).
+  mineral stack  - always on, no randomness: a Spectrobe eats several minerals at once (mineral_stack.py).
   missable checks- always on: Neal's two Purple Mineral gifts stay offered after their chapter
                    (tools/randomizer/missables.py). --neal-once: the Doldogo one once in chapter 5 too.
                    The two Rice Ball gifts become checks (tutorial item + its box; tavern first talk,
@@ -106,6 +107,7 @@ from randomizer.digflags import dig_flag_keys
 from randomizer.doneflags import add_done_flags
 from randomizer import fossil_pictures
 from randomizer.fixes import game_fixes
+from randomizer.mineral_stack import stack_minerals
 from randomizer.livekeys import live_cosmokey
 from randomizer.missables import missable_checks
 from randomizer.placed_items import fill_options, place_items
@@ -264,6 +266,7 @@ def build(seed, with_area_enemies=False, neal_once=False, opts=None, ap=None, ro
                     "each way back leads to the door you came through)"] + log + [""]
     log = []
     game_fixes(log)   # always on, no randomness
+    stack_minerals(log)     # the same
     spoiler += [f"== game fixes ({len(log)})"] + log + [""]
     log = []
     skip_boot_screens(log)   # always on, no randomness

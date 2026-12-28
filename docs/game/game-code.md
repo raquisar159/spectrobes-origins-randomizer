@@ -65,6 +65,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x8007D56C` | Weapon_BuildWorldShapes | turns hit shapes into 0xC0-byte world shapes (type table `0x80634B18`) | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x8007E270` | PuppetWeapon_Alloc | allocates the 0xBA0-byte weapon objects (`PuppetWeapon.cpp`) | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x8007E3FC` | WeaponContainer_SetSlot | weapon container vtable +0x14: switches a slot on (breakpoint here caught the bad slot) | Ghidra + breakpoint | [enemy-data.md](enemy-data.md) |
+| `0x8007EB04` | Vec_FlatDistanceSquared | f1 = (dx squared + dz squared) of positions r3 and r4, without the height | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x80095EDC` | SceneBoot_Update | scene 0's update: hands over to scene 1 (strap) | | [menus.md](menus.md) |
 | `0x80095F88` | SceneServer_Ctor | makes the strap scene and keeps it at +0xC; +8 the current scene, +0x10 its number | | [menus.md](menus.md) |
 | `0x800961B8` | SceneServer_Create | `(server, scene number)`: makes a game scene by number, jump table 0x806354BC: 1 strap, 2 Disney logo, 4 Nunchuk, 7 Genki, 8 Bink, 12 memory check, 14 title | | [menus.md](menus.md) |
@@ -128,6 +129,13 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x8011DC90` | Training_End | Incubator Room training, last step: cancelled (+0x9BC = 1) keeps the gear in the room, trained calls Room_UseUpGear | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x8011E230` | Training_Result | Incubator Room training, result step: on a success adds the XP between this level and the next (one level; none at 100) | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x8011E9DC` | Training_Roll | Incubator Room training: random 0-1 below 0.5 (gear without property), 0.7 (same property as the Spectrobe) or 0.3 (different); limits at r2-0x67D4, -0x67D0, -0x67CC | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x8011F368` | Room_EatMineral | one bite: r3 = the room's mineral list, r5:r6 = mineral id, r7:r8 = Spectrobe id; gives XP and bonuses, shows the numbers, takes the mineral away; returns 1 if eaten | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x8011FAAC` | Room_DropMineral | puts a mineral on the floor; with 30 there the oldest goes back in the bag first (`cmplwi 30` at `0x8011FB00`) | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x8011FF64` | Room_PickUpMineral | Rallen takes a mineral back into the bag | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x80120600` | Room_MineralAt | mineral object number r4 of the list, or 0 | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x801206B0` | Room_FindMineral | mineral object with id r5:r6, or 0 | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x801207C4` | Room_MayEat | may Spectrobe r7:r8 eat mineral r5:r6 (asks `0x80120840`) | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x80120840` | Room_MayEatCheck | level 100, bonus caps and the Evolve Mineral's conditions | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x80128080` | Pad_DirRepeat | (obj, how, dir): a direction pressed with key repeat (controller +0x18); obj +4 = controller; how 0 D-pad, 1 stick, 2 either; dir 0 up 1 down 2 right 3 left (Wii Remote bits 8/4/2/1) | | [menus.md](menus.md) |
 | `0x8012A304` | CosmoScene_OpenTopMenu | builds screen 0x42 and stores it at scene +0x34, then opens it at option 0 | Ghidra | [menus.md](menus.md) |
 | `0x8012A4A8` | CosmoScene_TopMenuResult | scene state (LayoutSceneCosmo): reads the pause menu result (+0x3C): 1-6 open option 0-5 (Line Up ... System Settings), 7 closes | Ghidra | [menus.md](menus.md) |
@@ -135,6 +143,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x8012CE10` | SceneTitle_Update | the title scene's update | | [menus.md](menus.md) |
 | `0x8012E880` | Db_ActorRow | ActorTable row getter: &row -> pointer to the 56-byte entry (CreatureTable row word 0 is passed to it) | disassembly (ppc_dis.py) | [enemy-data.md](enemy-data.md) |
 | `0x8012EA74` | Db_CreatureRow | CreatureTable row getter: &row -> pointer to the 56-byte row (DbTableDirectory +0xB4 pointer, +0xB8 count); used by addEnemyAroundPlayer for its creature arg | disassembly (ppc_dis.py) | [enemy-data.md](enemy-data.md) |
+| `0x8012EB34` | Skill_Row | skill number -> its 8-byte row: text u32, amount u16, kind u16 (skill 10 = 30) | Ghidra + live | [enemy-data.md](enemy-data.md) |
 | `0x8012EBF4` | GearTable_Row | row of GearTable (20 bytes: property at +0xC, 0 for Clear) | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x8012ECD4` | ItemTable_GetRow | returns an ItemTable row by its number | | [fossils.md](../randomizer/fossils.md) |
 | `0x8012ED44` | Db_KeyTableRow | (&n): row n of DB KeyTable (260 rows, u32 string id each: the developers' key names, key k = row k-1), or null past the end | main.dol disassembly | [archipelago.md](../archipelago/archipelago.md) |
@@ -212,6 +221,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x80138F48` | Entity_BattleSpectrobe | the battle Spectrobe's entity slot (+0xC) (script condition 0x4E) | | [scripts.md](scripts.md) |
 | `0x80138F80` | Entity_Child | entity slot +0x14: the following child Spectrobe | Ghidra | [scripts.md](scripts.md) |
 | `0x801397E0` | Entity_Find | looks an entity up in EntityList by (id, kind) (kind 3 = enemy actor) | | [scripts.md](scripts.md) |
+| `0x8013BC18` | PadSetup_PointerRadius | start-up: loads the play radius 0.07 and sets it for every remote (pad manager's method +0x20) | disassembly | [button-controls.md](../randomizer/button-controls.md) |
 | `0x8013C0C8` | Script_debugAlert | script command 0x15 `debugAlert`: DebugAlert(event, 180), empty in this build | Ghidra | [scripts.md](scripts.md) |
 | `0x8013DC40` | Script_addEnemyAroundPlayer | script command 0x1F `addEnemyAroundPlayer` | Ghidra | [scripts.md](scripts.md) |
 | `0x8013DD44` | Script_addEnemyAroundEnemy | script command 0x20 `addEnemyAroundEnemy` | Ghidra | [scripts.md](scripts.md) |
@@ -543,17 +553,27 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x801FE86C` | EnemyKind_FromCreature | builds the enemy-kind object for a script spawn: CreatureTable row -> its ActorTable entry (+0) and MotionTable row (actor +38) via FUN_801FE4CC; FUN_801FE600 gives the name for the debug print | disassembly (ppc_dis.py) | [enemy-data.md](enemy-data.md) |
 | `0x801FE8EC` | Creature_GetFamily | CreatureTable byte 4 (the line byte); used for default names | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x801FE910` | Creature_GetMoveKind | CreatureTable byte 7: 0 a walker, 1 a flyer | disassembly | [evolution.md](../randomizer/evolution.md) |
+| `0x801FE9FC` | Creature_HitTypePercent | creature, hit type 1-4: defence percent from CreatureTable bytes 0x17-0x1A | Ghidra + live | [enemy-data.md](enemy-data.md) |
 | `0x801FEFB8` | Status_MaxHp | status record: full health (computed) | Ghidra (not seen live) | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
 | `0x801FF178` | Status_Attack | status record: attack = 3 x CreatureTable byte 21 x level / 100 + record +0x8C + 14 (Spectrobe; others 10) + learned bonuses in percent, at most 999 except bosses | disassembly | [controls-and-lab.md](controls-and-lab.md) |
-| `0x801FF384` | Status_Defence | status record: the same sum for defence, with CreatureTable byte 22 and record +0x90, + 10 ? | disassembly | [controls-and-lab.md](controls-and-lab.md) |
+| `0x801FF384` | Status_Defence | status record: the same sum for defence, with CreatureTable byte 22 and record +0x90, + 10 | disassembly | [controls-and-lab.md](controls-and-lab.md) |
 | `0x801FF57C` | Status_GetSick | status record: returns the effect (+0x98): 0 none, 1 Burn, 2 Freeze, 3 Poison, 4 Stun, 5 Slow, 6 Sleep | Ghidra (not seen live) | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
+| `0x801FF584` | Status_EffectResistance | percent by which a status effect's chance is lowered | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x801FF848` | Status_PropertyPercent | status record, property: defence percent 75 (weak), 125 (strong or same) or 100 | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x801FF904` | Status_SkillDefencePercent | 100 + skills that raise defence against one flagged kind of attack | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x801FFE0C` | Spectrobe_XPForLevel | XP a level needs: level cubed x the creature's growth rate / 100 | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x80200050` | Status_HasSkill | status record, skill number: 1 if it has it (word table at record +0xA0, or the Spectrobe's CreatureTable byte 0x21) | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x802000EC` | Status_SkillPercentOf | skill's percent of a value | Ghidra + live | [enemy-data.md](enemy-data.md) |
+| `0x80200150` | Status_SkillValue | skill's plain number | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x80200200` | Status_SubHp | status record: takes health away (+0x80), not below 0 | Ghidra (not seen live) | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
 | `0x802002A4` | Status_SetSick | status record: sets the effect (+0x98) and its timer (+0x9C); a running effect is only replaced by a higher number | Ghidra (not seen live) | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
 | `0x8020034C` | Status_GetSickTimer | status record: returns the effect timer (+0x9C) | Ghidra (not seen live) | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
 | `0x80200354` | Status_ClearSick | status record: effect and timer to 0 | Ghidra (not seen live) | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
 | `0x802003CC` | Spectrobe_AddXP | adds XP to a Spectrobe record and counts its level again, up to 100; can rise several levels at once | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x80200810` | Status_TickSick | status record: effect timer minus 1; at 0 it clears the effect | Ghidra, seen live | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
+| `0x80200A78` | Hit_DamageFromAttack | fills r6 of Hit_Damage from an AttackTable row and calls it | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x80200AE0` | Hit_DamageFromShot | the same from the other kind of attack row (power +0x27) | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x80200B48` | Hit_Damage | r3 result, r4 attacker's status record, r5 target's, r6 {property, hit type, power, status effect, chance}: writes the damage at result +0 | Ghidra + live | [enemy-data.md](enemy-data.md) |
 | `0x802041B0` | Lab_PageButtons | right after the Lab has read - and + (box turn at +0x10BC: -1 = +, 1 = -) | disassembly + play | [team-slots.md](../randomizer/team-slots.md) |
 | `0x802061E8` | Lab_TeamHasChild | leaving the Lab: is a child in places 0-2? (0x80205F44 looks at the same places) | Ghidra | [team-slots.md](../randomizer/team-slots.md) |
 | `0x80207358` | Lab_MayRelease | may this child be released: counts places 0-5 less Pegatinum | Ghidra | [team-slots.md](../randomizer/team-slots.md) |
@@ -827,6 +847,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x80420C64` | IsWidescreen | returns 1 when the Wii is set to 16:9; the hit test then scales panes with flag 4 by 0.825 (`0x807859E8`) | main.dol + live | [menus.md](menus.md) |
 | `0x80426E70` | WPAD_ReceiveHandler | Wii Remote data arrives (our name); turns a remote off when its data hasn't changed for the idle limit (5 minutes) | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x80426F1C` | WPAD_idleCheck | the branch past the idle switch-off, taken when the limit is 0; test builds always take it | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
+| `0x8044EDE0` | MineralStack_Code | cave: a bite takes up to five minerals of a kind (mineral_stack.py) | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x804DCCEC` | TeamSlots_Cave | team_bar.py: which frame of the six-frame search bar shows the active child (128 bytes) | ours | [team-slots.md](../randomizer/team-slots.md) |
 | `0x805931F0` | ResMdl_CalcFromMtxTable | goes through a model's matrix-to-bone table (MDL0 +0x4C, offset at +0x70); a wrong offset crashed it at +0x68 (our ring, name is ours)? | crash in play | [formats.md](formats.md) |
 | `0x80599348` | Layout_ScreenRect | (out, layout): four floats of the layout's screen rect (from layout +0x18/+0x1C); the pause menu copies them into its hit-box list +0x9A0 +4..+0x10 | | [menus.md](menus.md) |
@@ -839,6 +860,8 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x803EE354` | Cave_803EE354 | free, 260 bytes | same scan | `gamedata.CODE_CAVES` |
 | `0x8044EFF8` | Cave_NameFamily | 436 bytes; the first 64 hold our default-name function (`evolution.NAME_FAMILY`), the rest dig_models' texts | same scan | [evolution.md](../randomizer/evolution.md) |
 | `0x8044F038` | DigModels_Names | 372 bytes of Cave_NameFamily: the ends of the weapons' file names and the paths of made models (dig_models.NAMES) | | [fossils.md](../randomizer/fossils.md) |
+| `0x80467D6C` | KPADSetPosParam | (remote, f1 play radius, f2 sensitivity): how the pointer follows; written to the remote's record +0xB0, +0xB4 (0x8071A0D8 + 0x570 each) | disassembly + live | [button-controls.md](../randomizer/button-controls.md) |
+| `0x80469594` | KPAD_FollowPointer | inside the pointer's update: within the play radius it moves only (distance / radius)^4 of the way | disassembly | [button-controls.md](../randomizer/button-controls.md) |
 | `0x804DCC18` | Cave_804DCC18 | 340 bytes, used by `randomizer/spot_checks.py` (first digs at random dig spots) | same scan | `gamedata.CODE_CAVES` |
 | `0x81761500` | ItemBoxes_Code | item boxes that wait their turn (itemboxes.py, heap block 0x81761500-0x81761700); in a build with other players' items: 12 32-bit numbers, then code whose first instruction is the word 0x80ADED60 | | [code-patches.md](code-patches.md) |
 
@@ -851,6 +874,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x805DBD21` | str_Script_Parser_cpp | source-name string near the script built-ins' debug prints | strings | [formats.md](formats.md) |
 | `0x805DBF80` | str_Script_Source_cpp | same | strings | [formats.md](formats.md) |
 | `0x805DE090` | str_Script_System_cpp | same | strings | [formats.md](formats.md) |
+| `0x805E312C` | SkillsAgainstProperty_tbl | from +4: per property (0-6) three skill numbers that lower its damage by 10, 15 and 20 percent; row 0 is skill 0 three times | Ghidra + live | [enemy-data.md](enemy-data.md) |
 | `0x805E3D60` | Lab_HelpPictureNumbers | table of floats for 0x80207FC4: Back 44, search 41-43, buttons 44, battle 35-40? | Ghidra | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
 | `0x805EA6C0` | LabTeam_Tables | the constants of the Lab's team screen: file number, loop flag and start per animation, lists of what lights up; team_bar.py puts its longer tables in the freed parts: also 0x805EADA0, 0x805EADE8, 0x805EAE30, 0x805EAF50, 0x805EAFC4, 0x805EB09C | disassembly | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
 | `0x805EAD78` | LabTeam_Places | table of 9 u32: places 6-11, 0, 1, 2 in screen order | Ghidra | [team-slots.md](../randomizer/team-slots.md) |
@@ -873,6 +897,8 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x80635690` | PuppetSharedManager_vtable | party/entity list vtable; +0xC0 = Party_ChildAtSpot | | [scripts.md](scripts.md) |
 | `0x8063AEE0` | ItemModel_Names | 21 name pointers, the pickup models in DATA/ITEM: 0-12 MINERAL_*, 13-16 ONIGIRI_1-4, 17 TANSA_CUBE, 18 CUBE, 19 HIKARUGY (no file), 20 HIKA_TEX | Ghidra | [fossils.md](../randomizer/fossils.md) |
 | `0x8063B8E0` | TREASURE_EFFECT_NAMES | 22 effect-name pointers: 15-20 tansa_kira_00-05 (ground sparkles by property), 21 tansa_kira_06 (Dark Crystal) | Ghidra | [fossils.md](../randomizer/fossils.md) |
+| `0x8063BAAC` | Room_MineralListVtable | methods of the mineral list from +8: eat (ours: mineral_stack.py), drop, pick up, count, at, find, -, may eat x2; the list object has its ids at +4 and their count at +8 | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x8063BAB4` | Room_MineralListEat_Slot | the entry of Room_MineralListVtable (+8) with the method that eats a mineral; the stacking patch points it at its cave (mineral_stack.py) | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x8063BF58` | CosmoScene_OptionStates | scene states for pause menu options 0-5 (12 bytes each; then 0x8063BFA0 = close) | Ghidra | [menus.md](menus.md) |
 | `0x8063BFAC` | CosmoScene_TopMenuJumps | jump table of CosmoScene_TopMenuResult: one code address per menu result 0-7 (0 nothing, 1-6 options 0-5, 7 close); patching an entry changes what that option does. Cases: 1 0x8012A570, 2 0x8012A5B4, 3 0x8012A5F8 (Mission), 4 0x8012A640, 5 0x8012A688, 6 0x8012A6D0, 7 0x8012A718 (close) | | [menus.md](menus.md) |
 | `0x8063C2F8` | SceneTitle_VTable | virtual functions of the title scene | | [menus.md](menus.md) |
@@ -923,6 +949,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x8077CF28` | PauseMenu_HelpIds | r13-0x70D8: seven u32 message ids for the pause menu help line (0x1E-0x23, 0x4B "Go back") | Ghidra | [menus.md](menus.md) |
 | `0x8077CF98` | g_controlType | control type, 2 in the game's data; 3 makes Go! and Come back! test buttons; nothing found writes it (r13-0x7068) | Ghidra (not seen live) | [button-controls.md](../randomizer/button-controls.md) |
 | `0x8077F5AC` | NewGame_Spectrobes | r13-0x4A54: the new game's Spectrobes, u32 creature row + u32 level each: 180/5, 162/5 (the two fighters; second row word at `0x8077F5B8`), 128/1 Komainu, 215 Pegatinum; --starters evolved patches the two rows | main.dol disassembly | [evolution.md](../randomizer/evolution.md), `evolution.STARTER_ROW_ADDRS` |
+| `0x80785ED0` | PointerPlayRadius | float 0.07, read only by 0x8013BC18 | disassembly | [button-controls.md](../randomizer/button-controls.md) |
 
 ## Sites (crashes, hooks, patched instructions)
 <!-- ghidra: comment -->

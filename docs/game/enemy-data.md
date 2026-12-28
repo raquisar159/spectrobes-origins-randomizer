@@ -195,6 +195,26 @@ file would not load: the Riivolution folder patch uses `create="false"`.
   could still load more.
 - It edits the script as the build has it so far, so another feature's change to the same script stays.
 
+## How much damage a hit does
+From `Hit_Damage` (`0x80200B48`), and it fits hits in the game. Not verified in the game: guarding, burns, weak or resistant hits, and every
+skill except 0 and 10.
+
+**damage = attack² / defence x power / 30, plus a random 0 to 20% of that** (whole numbers, rounded down at each step).
+1. **Attack:** level x CreatureTable byte `0x15` x 3 / 100, + 14 for a Spectrobe or 10 for anyone else, + what minerals added (record `+0x8C`),
+   + skills; then the weapon's strength (ArmTable `+0x61`). A burnt attacker keeps 80%.
+2. **Defence:** level x byte `0x16` x 3 / 100, + 10, + record `+0x90`, + skills; then the armour's ArmTable `+0x64`. It is multiplied by:
+   - the target's own percent for this kind of hit: CreatureTable `0x17`, `0x18`, `0x19`, `0x1A` for hit types 2, 3, 4 and 1 (x 1.1 in some cases);
+   - its property: 75% if weak to the hit, 125% if strong against it or of the same one, else 100% (ElementTable). A hit without a property takes the weapon's;
+   - guarding: 200%. Burnt: 80%. Skills after that.
+3. **Power** is AttackTable byte `+0x26`; the row also has the property (`+0x20`), hit type (`+0x21`), status effect (`+0x33`) and its chance (`+0x34`).
+4. **Skills** (record `+0xA0`: one word per skill number; how much each does: the table at `Skill_Row`) add to or take from the result last.
+   Skill 10 is +30% attack and defence.
+
+- **A hit without a property does 45% less to some enemies.** The game looks up three "less damage from this property" skills
+  (-10, -15 and -20%) in `0x805E312C`; the row for "no property" says skill 0 three times, and the enemy tested has skill 0. So Rallen's plain sword
+  does about 100 where the sum gives 174 to 208. It looks like a slip in the game.
+- Attack counts twice (squared), defence once: double the attack is four times the damage.
+
 ## Enemies behind a wall
 Some big enemies can end up behind an area's wall, where there is no ground, and the fight then doesn't end until
 they are hit from inside. Seen with a Grapatar (`E023_2`) behind the east wall of `WII_HUZITYAKU` (area 11).

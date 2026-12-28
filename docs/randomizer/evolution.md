@@ -192,6 +192,16 @@ and `game_code find Gear`.
 - Its 3D model: `CHARA/MDL/G001A`-`G001F`; dug up, it shows a lighter copy ([fossils.md](fossils.md), *What a dug-up item looks like*).
 - XP a level needs = level cubed x the creature's growth rate (80%, 100% or 120%).
 
+## Minerals on the Incubator Room's floor
+- **The room holds exactly 30 minerals**, the game's own rule (`cmplwi 30` at `0x8011FB00`). The 31st first puts the oldest one
+  back in the bag, so none are lost.
+- **A bite takes a pile** (always on, `tools/randomizer/mineral_stack.py`): a Spectrobe that eats a mineral also eats up to 4 more of the
+  same kind within 40 of it, as long as the game lets it eat. At level 100 it stops and the rest stays. Minerals dropped at a run
+  land about 35 apart. Evolve Minerals never stack.
+- One bite with its animation takes 6 to 7 seconds, however many minerals it takes.
+- Each mineral gives its own XP. The "16 EXP" numbers rise on top of each other, so three minerals still read 16, not 48.
+- Not verified in the game: five at once, and the stop at level 100.
+
 ## Not known
 - How the game finds the next form (row + 1 or line byte).
 - What CreatureTable bytes 8–11 mean.

@@ -60,6 +60,14 @@ and the controller buttons with a real controller.
 movement into a list of yes/no flags, 13 "movement slots", next to the button slots. A patch that sets a flag when a button
 combination is pressed gives the game the same signal as the real movement, and real swings keep working.
 
+## The pointer is held back on purpose
+Slow, precise pointing, as when cleaning a fossil, feels sticky. That is the game's own smoothing, not a slow computer. The times are worked
+out from its formula at 200 readings a second.
+- **At start-up** the game sets a "play radius" of 0.07 for every remote (`0x8013BC18`; the number is at `0x80785ED0`): 3.5% of the picture's width.
+- **Within that distance** each reading moves the pointer only (distance / 0.07)^4 of the way (`0x80469594`). Further away it jumps there at once.
+- **What that does:** a nudge of 2% of the width practically never arrives. Moving 5% of the width a second, the pointer trails by
+  about 0.26 s; at 25% a second by 0.07 s.
+
 ## Every movement control
 | What the player does | Movement | Checked at |
 |---|---|---|
