@@ -102,6 +102,18 @@ What the build does so that an early visit can't break anything:
   The "free" spots are the ones reachable from the door you come in by, not from `ENT_SAVE` (entrance 0 in Aurora Pass and
   Green Ruins B1): the save point in Green Ruins B1 is behind the walls. The Tracker tab gives an older build the same rules
   (`free_checks`); an Archipelago seed without them still builds ("free checks" in `logic_table.LATER_RULES`).
+- **The partner says so at walls the story removes later** (`WALLS`, `ICE_CAVE`): "We can't go this way yet. Let's carry on
+  with our mission first.", once per approach, not in a fight. It is added only if the seed lets the player in before that
+  step, which can happen without early entry too (Glacier Valley from 3.3.0). The event is `warpWall`; at the ice cave it is
+  `warpNotYet1`.
+
+  | Place | Said until | Where |
+  |---|---|---|
+  | Thunder Crag, the gap | 2.4.1: from then on the story's own talk plays there | the game's zone 0 |
+  | Glacier Valley 1, the ice cave | 3.3.3, when it opens | a new zone before the unseen wall; the name sign's box is moved with it |
+  | Aurora Pass, the rock | 3.6.3: then the story's own scene plays there | the game's zone 0 |
+
+  The walls themselves look as before: no boulder is drawn at the ice cave. Three resting puzzles have no line.
 - The ways back out are open at every step (scripts read), so an early visit can't trap the player.
 - All events that could move the main story in an area entered early start only at their own story step, apart from the
   Stone Markers at 3.5.0, where the game means any marker.

@@ -12,8 +12,8 @@ What it does:
     - doors that the story opens one after another (EARLY) are open from the start, so other
       areas fit behind them; the other story doors stay as in the game;
     - an area's own story step travels with it (ENTER): the door that leads there stays shut until
-      the step at which the game first lets you in, and your partner says so (need_message.py).
-      So no area is ever entered earlier than in the unchanged game;
+      the step at which the game first lets you in, and your partner says so (need_message.py), as at
+      three walls (WALLS, ICE_CAVE). So no area is ever entered earlier than in the unchanged game;
     - unless early_entry_one_chapter or early_entry_no_limit is on: then only a door's own step counts
       (and two areas', KEEP_STEP), so many more doors change. What would break the story on an early visit is
       held back (INNER, GUARDS), and logic counts some checks later (READY). Not verified in the game.
@@ -53,6 +53,7 @@ MESSAGE_NAME = "warpNotYet"     # our events' names in the scripts
 ROOTS_NAME = "warpRoots"
 SHUT_NAME = "warpShut"
 LIVE_NAME = "warpOpen"
+WALL_NAME = "warpWall"
 
 # Doors the story opens in the game, open from the start here: what opening them takes besides
 # openExit(n), as (gimmick, state) (the same states their area's script sets).
@@ -85,6 +86,16 @@ SHUT_AGAIN = {
     ("BAH_TYAKURIKU", 1): ((0, 17, 18, 19), "6.1.0",
                            ("06Barmudo/STG6_01_TYAKURIKU6.HIT", "AREA_02_NAME", (1925, 207, -308), 0, 40, 45)),
 }
+# Walls inside an area that the story takes away later, where nothing tells a player who comes sooner: the partner says
+# the same line there. area: (said until this step, the game's own event zone in front of the wall). It stops where the
+# story's own scenes at that spot begin, which is before the way opens: they tell the player what to do.
+WALLS = {
+    "DOL_NUMA": ("2.4.1", 0),       # Thunder Crag: the gap, until a stone falls into it (2.4.5); talk 679 in zone 0 at 2.4.2
+    "KOG_SIREN_B": ("3.6.3", 0),    # Aurora Pass: the rock, until it is dug away (3.6.5); scene 139 in zone 0 at 3.6.3
+}
+# Glacier Valley: the ice cave, the one door in FIXED (never shuffled, so patch_door never sees it), shut by the game itself
+# until this step. An unseen wall stops the player before the exit's sign box, so that is reshaped as in story_exits.py.
+ICE_CAVE = ("KOG_KUREBASU", 1), "3.3.3", ("03Kogoeria/STG3_05_KUREBASU.HIT", "AREA_02_NAME", (569, 160, -138), 247, 28, 40)
 # Tree of Life: two story talks start only in a box by exit 2's roots, on the way to the next area in the
 # unchanged game. With the shuffle that area's door can be elsewhere, so they start anywhere in the area:
 # {event: story step} of this script.
@@ -296,6 +307,29 @@ def patch_door(s, stg, door, since):
     return stg
 
 
+def wall_lines(warps, early=None):
+    """{area: the step (text) until which the partner says that the way is shut}: WALLS and ICE_CAVE, where the
+    player can come sooner than that."""
+    entry = first_steps(warps, early=early)
+    until = {area: s for area, (s, _) in WALLS.items()} | {ICE_CAVE[0][0]: ICE_CAVE[1]}
+    return {area: s for area, s in until.items() if entry[area] < step(s)}
+
+
+def add_wall_line(s, stg, area, until):
+    """The line of wall_lines() in the area's parsed script s; returns the stage list (the ice cave's has two more zones)."""
+    if area in WALLS:
+        zone, around, name = WALLS[area][1], None, WALL_NAME
+    else:
+        (_, n), _, sign = ICE_CAVE
+        need_message.put_box(*sign, behind=75)          # the sign box keeps its far end, so the name sign still shows
+        front, own = need_message.exit_boxes(stg, n)
+        stg, zone = need_message.add_zone(stg, front)
+        stg, around = need_message.add_zone(stg, own)
+        name = f"{MESSAGE_NAME}{n}"
+    need_message.add_line(s, name, zone, around, s.add_cond("story<", 0, *step(until)), need_message.STORY_TALK)
+    return stg
+
+
 def talk_anywhere(s, name, at_step):
     """The story talk `name` of the parsed script s starts as soon as the player is in the area at that
     step, on foot and not in a fight, where he stands (the original first moves him to the roots)."""
@@ -336,13 +370,19 @@ def warp_shuffle(db, seed, mode, log, doors=None, early=None):
         script = f"SCRIPT/{door[0].lower()}"
         scripts[script] = load(script)
         OUT_FILES[rel] = patch_door(scripts[script], raw, door, since)
+    walls = wall_lines(warps, early)
+    for area, until in walls.items():
+        rel, raw = need_message.stage_file(area)
+        script = f"SCRIPT/{area.lower()}"
+        scripts[script] = load(script)
+        OUT_FILES[rel] = add_wall_line(scripts[script], raw, area, until)
     rel, talks = TALKS_ANYWHERE
     scripts[rel] = load(rel)
     for name, at_step in talks.items():
         talk_anywhere(scripts[rel], name, at_step)
     for rel, s in scripts.items():
         OUT_FILES[rel] = s.to_bytes()
-    if any(patches.values()):
+    if any(patches.values()) or walls:
         need_message.set_line(db, need_message.STORY_TALK, need_message.STORY_TEXT)
     log += spoiler(warps, early)
 
