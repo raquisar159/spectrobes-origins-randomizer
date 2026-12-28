@@ -52,7 +52,8 @@ def count(opts):
     total = sum(n for name, n in fixed.items() if opts[name])
     if opts["gifts"] and not opts["coordinate_items"]:
         total -= coordinates
-    total += sum(min(opts["dig_spots_per_area"], fossils * bool(opts["fossil_spots"]) + minerals * bool(opts["mineral_spots"]))
+    most = opts["dig_spots_per_area"] if opts["dig_spots_per_area"] < logic_table.ALL_SPOTS else 10**6     # the Great Desert has 160
+    total += sum(min(most, fossils * bool(opts["fossil_spots"]) + minerals * bool(opts["mineral_spots"]))
                  for fossils, minerals in areas)
     return total + min(opts["logbook_checks"], species)
 

@@ -197,7 +197,7 @@ def describe(loc, where):
         if who == DIG:
             return f"{item} dig spot"
         return (who if who == STORY else f"gift from {who}" if who else "gift") + f" (was {item})"
-    group, number = re.search(r"(KASEKI|MIN_K|MIN)_(\d+)$", name).groups()
+    group, number = re.search(r"(KASEKI|MIN_K|MIN)_?(\d+)$", name).groups()
     return f"{SPOTS[group]} {int(number)}{at}"
 
 
@@ -206,7 +206,7 @@ def read_locations(db, known, areas):
     from randomizer import area_maps, logic
     from randomizer.check_tracker import places
     from randomizer.ids import ALL_ON
-    logic_table = logic.build(db, ALL_ON, closed_cave=True)      # older seeds have those checks
+    logic_table = logic.build(db, ALL_ON, spot_rules=logic.EVER_CHECKS)      # older seeds have more checks
     spots, files, shapes, out = places(db, logic_table), area_maps.map_files(), {}, {}
     locs = {l["name"]: l for l in logic_table["locations"]}
     for name in [*known, *(n for n in locs if n not in known)]:

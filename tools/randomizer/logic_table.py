@@ -31,7 +31,7 @@ OPTIONS = {"monuments": True, "deposits": True, "memo_spots": True, "gifts": Tru
 OPTIONS["card_code_items"] = True
 # Not a kind of check: with fossil_spots / mineral_spots on, at most this many random dig spots of
 # each area are checks (both kinds together, picked by the seed). ALL_SPOTS or more = every spot.
-ALL_SPOTS = 100                 # above the fullest area
+ALL_SPOTS = 100                 # above every area but the Great Desert (168), so test for it, don't just take the smaller number
 OPTIONS["dig_spots_per_area"] = ALL_SPOTS
 # A kind of check whose option is a number: awakening this many kinds of child Spectrobe for the first
 # time gives a shuffled item, picked by the seed (placed_logbook.py). 0 = off; 27 = every kind, the default.
@@ -73,7 +73,7 @@ OPTIONS.update(early_entry_one_chapter=False, early_entry_no_limit=False)      #
 MAKE_ROOM = ("Orange Mineral", "Pink Mineral")   # filler that makes room, taken from the larger count
 # What an empty slot of the pool gives where it needs an item: every one in an Archipelago seed, and those that end up
 # away from the random dig spots in our own fill (a dig spot there keeps its normal find). The game's own mix over its
-# 1,543 random mineral spots, finds of nothing left out (item: how many in 1,000).
+# 1,543 random mineral spots outside the Great Desert, finds of nothing left out (item: how many in 1,000).
 FILLER_MIX = {"Blue Mineral": 222, "Green Mineral": 145, "Yellow Mineral": 128, "Orange Mineral": 102, "Pink Mineral": 39,
               "Red Mineral": 16, "Purple Mineral": 3, "Evolve Mineral": 52, "Life Mineral": 4, "Attack Mineral": 4,
               "Guard Mineral": 4, "Rice Ball": 127, "Mega Rice Ball": 71, "Giga Rice Ball": 38, "Neo Rice Ball": 5,
@@ -163,7 +163,7 @@ STORY_NEEDS = {MARKER_STEP: ("Cosmokey",), "7.2.0": (CUBE,), "7.3.17": (*item_do
 COPIES_NEEDED = {CUBE: 1, PROGRESSIVE["progressive_cubes"][0]: 1, BATTLE_SLOT: BATTLE_NEEDED}
 # Rules added after Archipelago seeds were made, oldest first. build_table(rules=n) = the table with only the first n of
 # them, to know an older seed (placed_items.py); add_later_rules puts them on an older build's table.
-LATER_RULES = ("bridge", "marker step", "rock", "flyer", "free checks", "out of reach", "stone")
+LATER_RULES = ("bridge", "marker step", "rock", "flyer", "free checks", "out of reach", "stone", "new spots")
 # Two story digs are high up and take only a child that flies: DOL_NUMA's at 2.4.5 and KOG_SIREN_B's at 3.6.5. The first is
 # enough for the rule, as every later step needs it too. A flyer is a child with CreatureTable byte 7 = 1, not one of
 # property Sky; child rows are never shuffled (logic.md, *A flying child*).
@@ -171,10 +171,15 @@ FLYER, FLYER_STEP = "Child: flying", "2.4.5"
 FLYERS = ("S002", "S008", "S011", "S012", "S019", "S026", "S028")   # Hiko, Ukabi, Shakin, Tamazoa, Hananomi, Totemo, Aoi
 # Dig spots out of reach for a child that walks (docs/randomizer/fossils.md, *Spots out of reach*). Icicle Cavern's ten
 # deposits lie across a gap: only a flying child of their property gets there. Fire Ruins B3's three spots lie in a cave with
-# no way in, so they are no checks; only an Archipelago seed made before the rule keeps them (build_table's closed_cave).
+# no way in, so they are no checks; only an Archipelago seed made before the rule keeps them (build_table's spot_rules).
 FAR_DEPOSITS, FAR_PROPERTY = "KOG_SIREN_A", "Water"
 WATER_FLYER = f"Child: flying {FAR_PROPERTY}"
 CLOSED_CAVE = ("BAH_KAZAN_D", {"KASEKI_02", "MIN_17", "MIN_18"})
+# "new spots" (docs/randomizer/fossils.md, *Every kind of dig spot*): 167 sparkles that are easy to miss. The Great Desert's 160 mineral
+# spots are named MIN001-MIN160, without the "_" of all others, and seven fossil spots hold only mineral fossil blocks, so their
+# row is no fossil pool. A seed made before the rule is built without them. STORY_ROW: the one fossil spot that is no check,
+# Hakkutu's Rock Block. EVER_CHECKS: the spot_rules with which every spot that was ever a check is one.
+STORY_ROW, EVER_CHECKS = 7, ("new spots",)
 GOAL_STEP, GOAL_REGION = "7.8.3", "KB_BOSS"
 
 # ---- gates on load zones: (stage, exit n) -> (where it leads, rule) ----
@@ -316,15 +321,17 @@ def chapter_of(region):
 
 # ---- building the table ----
 
-def build_table(facts, options=None, seed=None, doors=None, rules=None, closed_cave=False):
+def build_table(facts, options=None, seed=None, doors=None, rules=None, spot_rules=None):
     """The logic table: {"origin", "goal", "options", "regions", "entrances", "locations", "events"}.
     facts: what logic.read_facts() read from the game (or seed_plan.seed_facts() made of it).
     seed: picks which spots are checks with dig_spots_per_area, the species with logbook_checks, and
     the doors with warp_shuffle.
     doors: {door: the area behind it} to use with warp_shuffle instead of drawing them from the seed.
     rules: how many of LATER_RULES it has (None = all), to know an Archipelago seed made before the others.
-    closed_cave: True = the spots of CLOSED_CAVE are checks all the same, for a seed that already has items there."""
+    spot_rules: those of LATER_RULES that say which dig spots are checks ("out of reach", "new spots"; None = the same as rules),
+    for a seed that already has its items: all other rules may be newer than it, but not its list of checks."""
     has = LATER_RULES[:rules]
+    spot_rules = has if spot_rules is None else spot_rules
     opts = dict(OPTIONS, **(options or {}))
     unknown = set(opts) - set(OPTIONS)
     if unknown:
@@ -416,7 +423,7 @@ def build_table(facts, options=None, seed=None, doors=None, rules=None, closed_c
     # fixed dig spots and (optionally) the first dig at random spots
     pools = facts["pools"]
     pool_regions = {}
-    no_way_in = {(CLOSED_CAVE[0], n) for n in CLOSED_CAVE[1]} if "out of reach" in has and not closed_cave else ()
+    no_way_in = {(CLOSED_CAVE[0], n) for n in CLOSED_CAVE[1]} if "out of reach" in spot_rules else ()
     early = {(region_of(stage), name) for stage, rows in facts["spots"].items() if stage not in LATE_VERSIONS
              for name, _, _, active, _ in rows if active}
     for stage, rows in facts["spots"].items():
@@ -437,12 +444,12 @@ def build_table(facts, options=None, seed=None, doors=None, rules=None, closed_c
                 kind = "memo spot" if name.startswith("KASEKI_M_") else "deposit"
                 label = "memo spot" if kind == "memo spot" else f"deposit {name}"
                 add_location(f"{region} {label}", region, kind, item, rule, source)
-            elif name.startswith("KASEKI_") and str(row) in pools:
-                if (region, row, need) not in pool_regions or not late:    # a spot that is on earlier wins
+            elif name.startswith("KASEKI_") and (str(row) in pools or row != STORY_ROW and "new spots" in spot_rules):
+                if str(row) in pools and ((region, row, need) not in pool_regions or not late):    # a spot that is on earlier wins
                     pool_regions[(region, row, need)] = (stage, rule)
                 if opts["fossil_spots"]:
                     add_location(f"{region} {name}", region, "fossil spot", None, rule, source)
-            elif name.startswith("MIN_") and opts["mineral_spots"]:
+            elif re.match(r"MIN_?\d" if "new spots" in spot_rules else r"MIN_\d", name) and opts["mineral_spots"]:
                 add_location(f"{region} {name}", region, "mineral spot", None, rule, source)
     if opts["dig_spots_per_area"] < ALL_SPOTS:
         keep_some_spots(locations, opts["dig_spots_per_area"], seed)
@@ -578,9 +585,9 @@ def build_table(facts, options=None, seed=None, doors=None, rules=None, closed_c
 
 
 def add_later_rules(table):
-    """Put LATER_RULES on a finished table made without them (an older build's fill.json), in place. All but "flyer" and
-    "out of reach": such a table doesn't say which species its fossil pools hold (check_tracker.py has a note for the second),
-    and the closed cave's spots stay in it, as they may hold items."""
+    """Put LATER_RULES on a finished table made without them (an older build's fill.json), in place. All but "flyer",
+    "out of reach" and "new spots": such a table doesn't say which species its fossil pools hold (check_tracker.py has a note for
+    the second), the closed cave's spots stay in it, as they may hold items, and the new ones hold none in that build."""
     if any(table["options"].get(name) for name in ("early_entry_one_chapter", "early_entry_no_limit")):
         from . import warp_layout
         warp_layout.free_checks(table)      # before add_rock, which gives the spots behind the rock their own rule back

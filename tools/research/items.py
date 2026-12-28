@@ -56,14 +56,13 @@ from randomizer.fossils import item_labels
 from randomizer.spawns import script_area, script_stages
 from randomizer import cardcodes
 from research.script_ops import COMMANDS, cond_text, game_script, script_names
-from live.sparkles import PROPERTY, describe, friendly, randomized_db, spots, stages
+from live.sparkles import PROPERTY, describe, friendly, kind_of, randomized_db, spots, stages
 
 ROOT = Path(__file__).resolve().parents[2]
 ITEMS_MD = ROOT / "docs" / "game" / "items.md"
 KEEP_FROM = "## What play still shows"
 GIVE = {"addItem", "addCleanStone"}        # commands that put an item in the inventory
 MONUMENT_POINTS = ("SEKIHI", "EV_MON_01")   # where an area's monument (sekihi = stone tablet) stands
-RANDOM_KINDS = ("KASEKI_", "MIN_", "DIGG_", "TY_")
 
 
 def area_numbers():
@@ -101,8 +100,7 @@ def dig_rows(db, only=None):
                              "item": describe(c), "need": need, "where": fmt(pos), "point": name,
                              "once": "no" if memo else "yes", "source": f"TreasureTable {row}"})
             else:
-                kind = next(k for k in RANDOM_KINDS if name.startswith(k)).rstrip("_")
-                pools[(kind, row, need)].append(name)
+                pools[(kind_of(name), row, need)].append(name)
         for (kind, row, need), names in sorted(pools.items()):
             label = {"KASEKI": "fossil spots", "MIN": "mineral spots", "DIGG": "dig spots",
                      "TY": "Dark Crystals"}[kind]

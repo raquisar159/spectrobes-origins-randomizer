@@ -264,9 +264,8 @@ def place_items(db, opts, seed, log, kept=None, ap=None):
     if ap and ap["table"] != logic.fingerprint(table):
         for n in range(len(logic.LATER_RULES)):     # made before the newest rules? Then with the same checks it can be built
             if ap["table"] == logic.fingerprint(logic.build(db, logic_opts, seed, ap["doors"], rules=n)):
-                if n <= logic.LATER_RULES.index("out of reach"):
-                    ap["closed_cave"] = True        # built_checks.py builds the table again
-                    table = logic.build(db, logic_opts, seed, ap["doors"], closed_cave=True)
+                ap["spot_rules"] = logic.LATER_RULES[:n]        # its own checks; built_checks.py builds the table again
+                table = logic.build(db, logic_opts, seed, ap["doors"], spot_rules=ap["spot_rules"])
                 ap["table"] = logic.fingerprint(table)
                 break
     try:

@@ -251,7 +251,7 @@ class Build:
     def problems(self):
         """Every check or door that is not what the seed's file says, as text lines (none = all right)."""
         logic_opts, _ = placed_items.fill_options(self.ap["options"])
-        table = logic.build(None, logic_opts, self.ap["seed"], self.ap["doors"], closed_cave=self.ap.get("closed_cave", False))
+        table = logic.build(None, logic_opts, self.ap["seed"], self.ap["doors"], spot_rules=self.ap.get("spot_rules"))
         out, seen = [], set()
         texts = self.final.get(ap_item.STRINGS[0])
         for places, items, boxes in self.checks(table):

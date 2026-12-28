@@ -20,6 +20,7 @@ Notes:
 """
 import hashlib
 import json
+import re
 import struct
 import time
 from pathlib import Path
@@ -63,10 +64,9 @@ def build_mark(multiworld, slot, slot_data):
 # ---- flags ----
 
 def is_spot(name):
-    """True for a random dig spot's location name ("WII_HASI KASEKI_01", "WII_HASI MIN_01");
-    not for Lost Memo spots (KASEKI_M_01) and deposits (MIN_K_01)."""
-    spot = name.partition(" ")[2]
-    return spot.startswith(("KASEKI_", "MIN_")) and not spot.startswith(("KASEKI_M_", "MIN_K_"))
+    """True for a random dig spot's location name ("WII_HASI KASEKI_01", "WII_HASI MIN_01", and in the
+    Great Desert "MEN_SABAKU MIN001"); not for Lost Memo spots (KASEKI_M_01) and deposits (MIN_K_01)."""
+    return re.match(r"(KASEKI|MIN)_?\d", name.partition(" ")[2]) is not None
 
 
 def spot_flags(locations):

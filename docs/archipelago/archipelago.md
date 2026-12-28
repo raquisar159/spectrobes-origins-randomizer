@@ -253,7 +253,7 @@ Taken: 1-20 (memo spots), 56-88 (monuments), 21 (the tavern Rice Ball, *Rice Bal
 
 ### Storage for dig-spot flags
 The random dig spots as "first dig" checks ([logic.md](../randomizer/logic.md), *Kinds of checks*) need one flag per spot:
-122 fossil + 1,543 mineral spots = 1,665 bits = **209 bytes**. The free keys hold about 90 and set 8
+129 fossil + 1,703 mineral spots = 1,832 bits = **229 bytes**. The free keys hold about 90 and set 8
 holds 96, so neither is enough. The flags are in the **Wi-Fi ranking block**, which is saved with the game.
 
 **What the save file holds** (`gmdt00.bin`, 0xAF40 bytes, built by `Save_BuildFile`, read back by
@@ -288,7 +288,7 @@ no Wi-Fi server nothing does.
 
 **The flags: record 28's entry area.** RAM `0x806B63F0` (= `0x806B3E50 + 28 x 0x158`), file
 `gmdt00.bin` +0xADE8, 0x140 bytes = 2,560 bits; dig-spot flag *n* = byte `n // 8`, bit `n % 8`
-(LSB first, like the other sets). 209 bytes fit with 111 to spare. It is fixed RAM (main.dol's data, not the
+(LSB first, like the other sets). 229 bytes fit with 91 to spare. It is fixed RAM (main.dol's data, not the
 heap), so a client reads the same address every boot. Which ranking record 28 is was not looked up;
 a player who uses Wi-Fi rankings through a replacement server (if one supports this game) would have that
 record overwritten by a download.
@@ -302,7 +302,7 @@ normal find as well.
 ### Keys 288 and up
 `tools/randomizer/digflags.py` adds this in every build.
 
-**Who has which:** dig spots 288-1952; log book checks 2720-2748 (2720 + species number,
+**Who has which:** dig spots 288-2119; log book checks 2720-2748 (2720 + species number,
 [logbook.md](../game/logbook.md)); 2752-2847 hold the Archipelago item counter and seed mark: never use those.
 
 Dig-spot flag *n* is script key **288 + *n*** (`digflags.dig_key(n)`; keys 288-2847):

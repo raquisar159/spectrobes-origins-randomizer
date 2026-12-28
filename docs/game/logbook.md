@@ -78,7 +78,7 @@ item.
 
 **Done flag.** The bit says "awakened", a key of the randomizer's says "item given". Without the key every ship
 visit would give the item again. If the game stops in between, the event is still waiting next time.
-- Keys **2720 + species number**. Dig spots use keys 288-1952 (1,665 spots, growing upwards). **Never 2752-2847**:
+- Keys **2720 + species number**. Dig spots use keys 288-2119 (1,832 spots, growing upwards). **Never 2752-2847**:
   those bits are the Archipelago item counter and seed mark (`AP_SAVE`). `spot_checks.flag_numbers` stops with an error
   before 2720.
 - For the Archipelago client and the tracker that is flag `["dig", 2432 + number]`; `["key", n]` reads only keys

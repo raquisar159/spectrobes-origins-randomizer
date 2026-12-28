@@ -158,11 +158,11 @@ def read_facts(db=None):
         "starter_evolved": sorted(starter_evolved(db))}
 
 
-def build(db=None, options=None, seed=None, doors=None, rules=None, closed_cave=False):
+def build(db=None, options=None, seed=None, doors=None, rules=None, spot_rules=None):
     """The logic table (build_table) of these DB tables: a seed's, after its shuffles; None = the
     unchanged game. seed: picks which spots are checks with dig_spots_per_area, and the doors with
-    warp_shuffle, unless doors gives them (an Archipelago seed's). rules, closed_cave: see build_table."""
-    return build_table(read_facts(db), options, seed, doors, rules, closed_cave)
+    warp_shuffle, unless doors gives them (an Archipelago seed's). rules, spot_rules: see build_table."""
+    return build_table(read_facts(db), options, seed, doors, rules, spot_rules)
 
 
 # ---- command line ----

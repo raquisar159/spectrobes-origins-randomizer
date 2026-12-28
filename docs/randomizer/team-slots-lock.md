@@ -53,8 +53,8 @@ Pink Minerals), with card-code items off:
 
 | Kind of check, alone | Checks | Free places |
 |---|---|---|
-| random mineral spots | 1,543 | 1,543 |
-| random fossil spots | 122 (45 at 1 per area) | 122 (45) |
+| random mineral spots | 1,701 | 1,701 |
+| random fossil spots | 128 (46 at 1 per area) | 128 (46) |
 | mineral deposits | 100 | 90 |
 | log book checks | N | N |
 | story gifts | 69 | 2 |

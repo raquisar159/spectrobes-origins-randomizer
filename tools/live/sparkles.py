@@ -24,7 +24,8 @@ Notes:
   docs/randomizer/fossils.md), so there is no "already dug" to show.
 
 Details (where the data comes from; not printed by --help):
-  A stage's .STG section 2 names its objects (KASEKI_01, KASEKI_M_01, MIN_01, DIGG_01, TY_01)
+  A stage's .STG section 2 names its objects (KASEKI_01, KASEKI_M_01, MIN_01, DIGG_01, TY_01;
+  the Great Desert's mineral spots MIN001, without "_")
   with the property needed to dig (4th number), section 3 gives each a TreasureTable row, the
   TreasureTable row points at a weighted list in TreasureContentsTable, and the stage's .HIT file
   holds each point's position. See docs/randomizer/fossils.md. With --seed the randomizer's features run first
@@ -47,12 +48,22 @@ from randomizer.fossils import item_labels
 from live import game_ram
 from live.game_ram import relative
 
-KINDS = ("KASEKI_", "MIN_", "DIGG_", "TY_")
+KINDS = ("KASEKI", "MIN", "DIGG", "TY")         # KASEKI_M_01 and MIN_K_01 count as KASEKI and MIN
+# The other names in the areas' dig lists (docs/randomizer/fossils.md, *Every kind of dig spot*). None is a sparkle that is missing here.
+OTHER_KINDS = {"DOOR_ELEMENT": "a property barrier before a Stone Marker", "SW_POS": "a switch in a ruin or cave",
+               "DIGW": "a story dig for a flying child", "KOIKOI": "a story dig in the Great Desert",
+               "SOUND": "switched off by its empty row: no sparkle and no dig", "VR_CUBE": "an Expansion Cube, a check of its own (logic_table.CUBES)"}
 PROPERTY = {0: "", 1: "Fire", 2: "Water", 3: "Plant", 4: "Sky", 5: "Earth"}   # ElementTable order
 
 
-def stage_objects(stg_rel):
-    """[(name, property, TreasureTable row, active)] from a STAGE_*.STG's sections 2 and 3."""
+def kind_of(name):
+    """A dig spot's kind, or None for a name nobody has sorted. The Great Desert's mineral spots have no "_" (MIN001)."""
+    found = re.fullmatch(r"(KASEKI|MIN|DIGG|TY)(_M|_K)?_?\d+", name) or re.fullmatch(rf"({'|'.join(OTHER_KINDS)})_\d+[AB]?", name)
+    return found and found[1]
+
+
+def stage_objects(stg_rel, kinds=KINDS):
+    """[(name, property, TreasureTable row, active)] from a STAGE_*.STG's sections 2 and 3. kinds: None = every name."""
     d = game_file(stg_rel)
     (c2, o2), (c3, o3) = (struct.unpack(">II", d[i:i + 8]) for i in (16, 24))
     if not c2 or not c3:
@@ -70,7 +81,7 @@ def stage_objects(stg_rel):
         # +0x14 = active, the only one of the last two words the game reads (0x801635B8)
         _, oid, row, _, _, active, _ = struct.unpack(">7I", d[o3 + e * 28:o3 + (e + 1) * 28])
         name, prop = objs.get(oid, ("?", 0))
-        if name.startswith(KINDS):
+        if kinds is None or kind_of(name) in kinds:
             out.append((name, prop, row, active != 0))
     return out
 
@@ -222,12 +233,12 @@ def main():
     ap.add_argument("--minerals", action="store_true", help="with --seed: the build had mineral_shuffle on")
     ap.add_argument("--all", action="store_true", help="every area")
     ap.add_argument("--near", action="store_true", help="read the loaded area and Rallen's position from Dolphin")
-    ap.add_argument("--kind", choices=[k.rstrip("_") for k in KINDS], help="only this kind of spot")
+    ap.add_argument("--kind", choices=KINDS, help="only this kind of spot")
     ap.add_argument("--slot", type=int, choices=[1, 2, 3],
                     help="mark property deposits dug in this save slot (else, with --near, the running game)")
     ap.add_argument("--count", type=int, default=8, help="with --near: how many spots to show (default 8)")
     a = ap.parse_args()
-    kind = a.kind + "_" if a.kind else None
+    kind = a.kind
     known = stages()
     db = randomized_db(a.seed, a.minerals)
     if a.seed is not None:

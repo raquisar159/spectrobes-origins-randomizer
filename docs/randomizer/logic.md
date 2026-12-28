@@ -39,8 +39,8 @@ Each kind is its own option.
 | Mineral deposit (`MIN_K`) | `deposits` | on | 100 | child of its property; Icicle Cavern's ten a *flying* Water child |
 | Memo fossil spot (`KASEKI_M`) | `memo_spots` | on | 20 | child of its property, if any |
 | Story and talk gift | `gifts` | on | 69 (+1 never) | its story step |
-| Random fossil spot, first dig | `fossil_spots` | off | 121 | child of its property, if any |
-| Random mineral spot, first dig | `mineral_spots` | off | 1541 | same |
+| Random fossil spot, first dig | `fossil_spots` | off | 128 | child of its property, if any |
+| Random mineral spot, first dig | `mineral_spots` | off | 1701 | same |
 | First awakening of a kind of child Spectrobe | `logbook_checks` (a number, 0-27) | 27 (0 = off) | 27 | story 1.4.13 and that species' fossil |
 
 - A kind that is off keeps its vanilla items (AP: locked items), so the logic doesn't change. The
@@ -49,7 +49,8 @@ Each kind is its own option.
 - **Random spots as checks:** the first dig at each spot gives the check, then the spot goes back to its pool
   ([fossils.md](fossils.md), *First digs as checks*). Option **`dig_spots_per_area`** (1-100, a slider in the window;
   default 100 = every spot): at most that many random spots per area are checks, both kinds together, picked by the seed
-  (`logic.keep_some_spots`). It never moves an ID or a flag.
+  (`logic.keep_some_spots`). It never moves an ID or a flag. 100 leaves the Great Desert its 160 mineral spots too; 99 is
+  the most it can be cut to.
 - **The Cosmobile** (the menu tool) is handed out twice. The first time (1.1.6, `logic.COSMOBILE`) is a check that still
   hands it over, with the placed item on top, since the Cosmo menu doesn't open without it
   ([key-items.md](../game/key-items.md), *The Cosmobile*). So "Cosmobile" is no pool item and has no ID; an Orange Mineral
@@ -79,10 +80,10 @@ empty; such a spot gives its normal find. Elsewhere: *Empty slots*).
   (`randomize.py --no-code-evolutions`, [evolution.md](evolution.md)). The fill (*Item fill*) places the pool.
 
 ### Empty slots
-With the random dig spots as checks most of the pool is empty slots (1,648 of 1,884). An empty slot that needs an item gets
+With the random dig spots as checks most of the pool is empty slots (1,840 of 2,079). An empty slot that needs an item gets
 one from `logic_table.random_filler`: in an Archipelago seed every one, in our own fill those that end up at another kind of
 check.
-- **Mix** (`FILLER_MIX`): what the unchanged game's 1,543 random mineral spots give, "nothing" left out: Blue 22%, Green 14%,
+- **Mix** (`FILLER_MIX`): what the unchanged game's 1,543 random mineral spots outside the Great Desert give, "nothing" left out: Blue 22%, Green 14%,
   Yellow 13%, Orange 10%, Pink 4%, Red 2%, Purple 0.3%, Evolve 5%, Life, Attack and Guard 1%, Rice Balls 24%, Kyptos 4%.
   The same everywhere, not per planet: a fill can put any item anywhere.
 - **Stacks** (`STACKS`): Blue, Green and Yellow Minerals and Rice Balls come as 1, 2, 3 or 5 (40, 25, 20 and 15 in 100), Mega Rice
@@ -168,7 +169,7 @@ an older build (`add_later_rules`).
   - *Fire Ruins B3's* `KASEKI_02`, `MIN_17` and `MIN_18` (`CLOSED_CAVE`) are no checks, so they never hold a shuffled item.
     Their IDs and names stay.
   - *Older seeds:* an Archipelago seed without the rule builds with the closed cave's spots as checks
-    (`build_table(closed_cave=True)`), as items may lie there. In an older build the Tracker tab says "needs a flying Water
+    (`build_table`, `spot_rules`), as items may lie there. In an older build the Tracker tab says "needs a flying Water
     child" at the ten deposits, but counts them as reachable with any Water child, and shows the three spots as checks.
 - **The Cosmokey before section 3.5 is over** (`MARKER_STEP`): at 3.5.0 the story waits until a Stone Marker is opened.
   Only the marker scripts move that step on (`turtrial_show`), so `Story 3.5.2`, the first step after it in the table, needs
@@ -260,7 +261,7 @@ the 33 Stone Markers and everything after step 3.5.0, and taking away Riding los
 Archipelago's server and client speak only in numbers (`item_name_to_id`, `location_name_to_id`),
 so a number must mean the same thing in every later version. `tools/randomizer/ids.py` keeps them
 in the committed `tools/randomizer/ids.json`, one name per line.
-- **Who gets one:** every location of every kind with every option on (1,918 location IDs, the 1,665 random
+- **Who gets one:** every location of every kind with every option on (2,085 location IDs, the 1,832 random
   spots and 27 log book checks too, so an option never shifts anything), plus the `PATCH_FIRST` gifts; every item those
   give, every item of the `pool` (the 14 card-code items, *Item pool*), and every plain fossil a
   seed's fossil shuffle can put at a dig spot (`ids.seed_fossils`: 8 the unchanged game never digs up). Not events, not the
@@ -323,7 +324,7 @@ part (each patched check: old item -> new, the commands) and the fill's spheres,
 |---|---|
 | Stone Marker (33) | `GetItemInfo` (runs when the marker opens): its `addItem(weapon)`, `startItemDialog(weapon)` become the placed item's commands and box. `changedMonument` (runs once per area load) becomes `if keyEnabled(56-88): setGimmickState(g, 181)` (used: talk only) `else` its old commands, so a marker can't be opened again for a second copy |
 | Mineral deposit (100) | `placed_deposits.py`. A mineral, fossil, Rice Ball or Kyptos is buried there: the spot (`STAGE_*.STG` section 3) points at the TreasureTable row that always holds it, so it digs up as usual, no item box. Anything else: the spot holds a Rock Block (row 7), and the area script's `get_mm01`-`10` (`when treasureDug(n)`) takes it back, gives the item and shows its box. The event's own `enableKey(158-257)` stays. Once only by the game's own `initialize` (`if keyEnabled(key): disableTreasure(n)`) |
-| Random fossil / mineral spot, first dig (1,665) | `spot_checks.py`: until the spot's flag is set, it holds the placed item (minerals, fossils, food: no box) or a Rock Block that isn't added; an event in the area's script sets the flag and gives any other item with its box ([fossils.md](fossils.md), *First digs as checks*) |
+| Random fossil / mineral spot, first dig (1,832) | `spot_checks.py`: until the spot's flag is set, it holds the placed item (minerals, fossils, food: no box) or a Rock Block that isn't added; an event in the area's script sets the flag and gives any other item with its box ([fossils.md](fossils.md), *First digs as checks*) |
 | Log book check (0-27) | `placed_logbook.py`: one event per kind in `sys_ship`, once its log book bit is set ([logbook.md](../game/logbook.md)) |
 | Script gift (67) and Cube dig (2) | `placed_gifts.py`, *Script gifts* below |
 | Lost Memo spot (20) | as at a deposit: a mineral, fossil or food item is buried there; anything else is a Rock Block that an event on `treasureDug` swaps for the item and its box; its own sparkle until the first dig; later digs by option `memo_spots_after` ([fossils.md](fossils.md), *Lost Memo spots as checks*) |

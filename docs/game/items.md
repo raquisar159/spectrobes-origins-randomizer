@@ -7,7 +7,7 @@ area and pool. *Needs*: the Child property a sparkle needs, or a script's condit
 *Once*: yes = once per save; no = comes back after leaving the area; story = given by a
 story event (normally once). See the tool's `--help` and [fossils.md](../randomizer/fossils.md), [scripts.md](scripts.md).
 
-Totals: 35 card code, 100 deposit, 21 memo fossil, 33 monument, 144 random spot pools, 37 story, 27 talk.
+Totals: 35 card code, 100 deposit, 21 memo fossil, 33 monument, 145 random spot pools, 37 story, 27 talk.
 
 ## 1 WII_TYAKURIKU
 
@@ -469,6 +469,7 @@ Totals: 35 card code, 100 deposit, 21 memo fossil, 33 monument, 144 random spot 
 | 7 dig spots | always nothing |  | `DIGG_01..` | no | TreasureTable 1 |
 | 3 fossil spots | S020 Dongopod 23%, S022 Mayapod 18%, S024 Gorpod 8%, S017 Pepepod 18%, S008 Ukapod 23%, mineral fossil block 5%, big mineral fossil block 5% |  | `KASEKI_01..` | no | TreasureTable 67 |
 | 5 fossil spots | S020 Dongopod 18%, S022 Mayapod 23%, S024 Gorpod 7%, S017 Pepepod 23%, S008 Ukapod 18%, mineral fossil block 5%, big mineral fossil block 6% |  | `KASEKI_04..` | no | TreasureTable 68 |
+| 160 mineral spots | Blue Mineral 2%, Green Mineral 6%, Yellow Mineral 10%, Orange Mineral 8%, Pink Mineral 2%, Red Mineral 1%, Evolve Mineral 4%, Life Mineral <1%, Attack Mineral <1%, Guard Mineral <1%, Rice Ball 5%, Mega Rice Ball 6%, Giga Rice Ball 2%, Neo Rice Ball <1%, Fire Kyptos <1%, Water Kyptos <1%, Plant Kyptos <1%, Sky Kyptos <1%, Earth Kyptos <1%, Clear Kyptos <1%, nothing 50% |  | `MIN001..` | no | TreasureTable 79 |
 | 12 Dark Crystals | always Dark Crystal (starts a Krawl fight) |  | `TY_01..` | no | TreasureTable 84 |
 
 ## 50 MEN_ISEKI_A

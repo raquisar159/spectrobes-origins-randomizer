@@ -29,12 +29,43 @@ Tools: randomizer/fossils.py, randomizer/minerals.py, randomizer/dig_models.py, 
 | 61–72 | `KASEKI_xx` spots, by stage prefix: 61/62 `WII_*`, 63/64 `DOL_*`, 65/66 `KOG_*`, 67/68 `MEN_*`, 69/70 `SLA_TOWER_*`, 71 `BAH_KAZAN_*`, 72 `WII_SANDO`/`WII_TIHOUMURA` | 4–6 fossils + mineral pods, weighted |
 | 12–38 | `KASEKI_M_01` (one per area) | one fixed fossil each (row n → `STONE_S{n-10}`) |
 | 7 | `KASEKI_00` in Wiitera Hakkutu (story) | `TOOL_FIRST_BLOCK` |
-| 73–83 | `MIN_xx`, `DIGG_xx` | minerals, food, gear |
+| 73–83 | `MIN_xx`, the desert's `MIN001`-`160` (79) | minerals, food, gear |
 | 84 | `TY_xx` | `TOO_TEKIYOSERU` ("attract enemies"): the **Dark Crystals** (dark sparkles) that start a Krawl fight when picked up |
-| 87–91 | a few `KASEKI_01/02/03` spots | mineral pods only |
+| 87–91 | seven `KASEKI_01/02/03` spots | mineral pods only |
 
 `EXCAVATE/S0xxA_NORMAL0/1.FOS` or `_HARD0/1.FOS` (dig layouts) and `S0xxA_STONE.brres` (model)
 exist for S000–S028 except **S015**. S015 and S029–S033 appear in no dig pool.
+
+## Every kind of dig spot
+Counted over all 116 stage files (the empty or unused `E3_` demo stages left out): every section 3 entry, whatever its name.
+
+| Name | Spots | Sparkle? | What it is | In our tools |
+|---|---|---|---|---|
+| `KASEKI_nn` | 138 | yes | fossil spot; 8 switched off (below) | check (128): all but Hakkutu's Rock Block and the closed cave's one |
+| `KASEKI_M_01` | 22 | yes | Lost Memo spot; 1 off | check (20; Inception Hill and the Excavation Site have two stage versions of one place) |
+| `MIN_nn` | 1,674 | yes, if its roll isn't "nothing" | mineral spot; 5 off | check (1,541; the closed cave's two are none, the rest are the same place in two stage versions) |
+| `MINnnn` | 160 | the same | the Great Desert's mineral spots (`MEN_SABAKU`), all on row 79, half empty | check (160) |
+| `MIN_K_nn` | 100 | yes | property deposit | check (100) |
+| `TY_nn` | 157 | dark | Dark Crystal: a fight | listed, no check |
+| `DIGG_nn` | 72 | no (rows 1, 2, 3, 5) | story dig: holes, doors, buried people | listed, no check |
+| `DOOR_ELEMENT_01` | 21 | no (row 8) | property barrier before a Stone Marker | left out |
+| `SW_POS_nn` | 16 | no (row 0) | switch for a walking child: desert ruins, `KOG_ISEKI_B` | left out |
+| `DIGW_01` | 3 | no (row 9) | story dig for a flying child: `WII_HASI`, `DOL_NUMA`, `KOG_SIREN_B` | left out |
+| `KOIKOI_01`, `02` | 2 | no (row 4) | `MEN_SABAKU`: `men_sabaku` turns them on at 4.2.4 and 4.8.10 only | left out |
+| `VR_CUBE_01` | 2 | - (rows 85, 86) | Expansion Cubes 3 and 4 (`WII_SANDO`, `BAH_KAZAN_B`) | check, as gifts (`logic_table.CUBES`) |
+| `SOUND_01` | 1 | no (row 6) | `SLA_TOWER_203`; row 6 holds nothing and isn't a gimmick row, so no dig either, and no script asks for it | left out |
+
+- **Two kinds are easy to miss.** The desert's 160 have no `_` in the name. Seven fossil spots hold only mineral fossil blocks, so
+  their row is no fossil pool: `KASEKI_01` in `WII_TIHOUMURA`, `DOL_TAIZYU`, `MEN_TYAKURIKU`, `SLA_TYAKURIKU` and
+  `BAH_TYAKURIKU`, `KASEKI_02` in `DOL_DOUKUTU`, `KASEKI_03` in `WII_TYAKURIKU`. All are first-dig checks (rule "new spots" in
+  `logic_table.LATER_RULES`; an Archipelago seed made without the rule is still built without them).
+- **Nothing else makes sparkles.** `TreasureMark_CreateAll` (`0x8035BB18`) makes one per section 3 entry, and scripts can only switch
+  entries on and off: `TY`, `MIN_K`, `KASEKI_00`, `KOIKOI`, `DIGW_01`, `VR_CUBE_01` and `sla_f503`'s `DIGG_01`. No area file is
+  missing from the stage list.
+- **Section 2 or 3?** Section 3 is the list of spots (its order is the *n* of `treasureDug(n)`), section 2 holds their names.
+- `sparkles.py` keeps both lists (`KINDS`, `OTHER_KINDS`).
+- **The way to the desert's spots:** by the area's collision file all 160 have ground within a few steps. The heights in the `.HIT`
+  file are rough, there as in other areas (up to 60 off). Not all of them were dug in the game.
 
 ## Fossil shuffle
 Code: `tools/randomizer/fossils.py`. One random swap of fossil species, applied to every random pool (rows 61–72) and every fixed
@@ -117,8 +148,8 @@ left empty keeps its normal find. `dig_spots_per_area` sets how many per area ([
 - **`KOG_SIREN_B` names:** a section 3 entry names its object at +4; +0 is the same
   id everywhere except there, where it is one behind. The area also has a `KASEKI_02` (in `ids.json`),
   and its three story-3.7 Dark Crystal spots are `TY_01`-`03`, never checks.
-- Dark Crystal (`TY`) and `DIGG` spots are never checks.
-- **Switched-off spots:** 13 random-spot records have
+- Dark Crystal (`TY`) and `DIGG` spots are never checks. The other names: *Every kind of dig spot*.
+- **Switched-off spots:** 13 random-spot records (and one Lost Memo spot) have
   active (+0x14) = 0. `logic.py` makes a spot a check only if some version of its area has it on
   (`sparkles.py`), so none of these is a check through its switched-off record:
 
@@ -127,7 +158,7 @@ left empty keeps its normal find. `dig_spots_per_area` sets how many per area ([
   | `MEN_MURA` (the only one) | `MIN_01`-`05` | no, and no script enables them: **never diggable** | no |
   | `WII_HAKKUTU2` | `KASEKI_00` | yes, `WII_HAKKUTU`: the one real Rock Block (row 7) | no |
   | `WII_HAKKUTU` | `KASEKI_01`-`03` | yes, `WII_HAKKUTU2`: from story 1.4.13 on, for good | yes |
-  | `WII_TYAKURIKU2` | `KASEKI_01`-`04` | yes, `WII_TYAKURIKU`: from story 1.4.9 on, for good | yes, but not `03` (row 87 there, no fossil pool) |
+  | `WII_TYAKURIKU2` | `KASEKI_01`-`04` | yes, `WII_TYAKURIKU`: from story 1.4.9 on, for good | yes; `03` (row 87, only mineral fossil blocks) |
 
   The scripts that call `enableTreasure` (`men_sabaku*`, `sla_f503`, `wii_sougen`) only turn on spots
   that are on in the file too; `disableTreasure` never hits a random `KASEKI`/`MIN` check.
@@ -161,7 +192,7 @@ left empty keeps its normal find. `dig_spots_per_area` sets how many per area ([
 - **Who may go to a spot:** the words at +0x10 and +0x14 of its STG section 2 entry are "walkers may" and "flyers
   may" (read by 0x800BAC78 and 0x800BAC6C). `DIGW_nn` = 0, 1; `DIGG_nn` and `SW_POS_nn` = 1, 0; minerals, fossils and doors = 1, 1.
   The other kind of child only takes a few steps towards it.
-- **Spots out of reach** (13 of the 2,163 spots; the words above don't tell, as all 13 say 1, 1):
+- **Spots out of reach** (13 spots; the words above don't tell, as all 13 say 1, 1):
   - *Icicle Cavern* (`KOG_SIREN_A`) `MIN_K_01`-`10`, across a gap: a walking child finds the items but can't fetch them; a flying Water
     child (Ukabi) fetches all ten in one go. So these ten need a **flying** Water child: Ukabi, Shakin or Tamazoa.
     The logic and the Tracker tab ask for one; the three cave spots below are no checks ([logic.md](logic.md), *Spots out of reach for a walking child*).
