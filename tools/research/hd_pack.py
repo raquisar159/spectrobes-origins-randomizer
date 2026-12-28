@@ -25,6 +25,7 @@ Details
   compared with the original; one that differs too much gets the difference back (give_back), as areas, stone and digits always do;
   one that is still wrong, or was noise, is replaced by a plain enlargement and listed in plain.txt.
   smooth_steps(): the glass of the name keyboard has 16 shades, and the upscaler would draw a line at each step between two.
+  cloth(): the cloths over Haven Village's streets get a new, finer weave and smooth tears.
   built_label(): the randomizer's own "Key Items" label isn't in the game's files, so it is drawn here as the build draws it.
   Models: each picture gets both names, with and without _m (docs/randomizer/hd-textures.md, Names), as two names for one file on disk.
 """
@@ -41,7 +42,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 from randomizer.gamedata import GAME, STAGE_LIST, own_dlls, read_stage_list
 from randomizer.menu_option import ARC as MENU
-from research.textures import WORKERS, dolphin_name, kind, listed, repeats, rgba, textures
+from research.textures import WORKERS, dolphin_name, drawn_solid, kind, listed, repeats, rgba, textures
 
 OUT = Path(__file__).resolve().parents[2] / "output" / "hd-pack"
 SKIP = ("areas", "effects")                                # areas only with --areas
@@ -60,8 +61,14 @@ STONE = re.compile(r"^(EXCAVATE/(\w+_STONE|kaseki_\d+_F)\.|KASEKI/(GANSEKI|KOMAI
 CARD = re.compile(r"/item_pic/STONE_", re.I)
 # Digits: the upscaler makes most of them too bright. All of a set get give_back(), or a 1 would be whiter than the 0 beside it.
 DIGIT = re.compile(r"^LAYOUT/.*num_?([a-z]+_?)?\d+[a-z]?(\.tpl)?$", re.I)
+# The speech bubble: the upscaler thinned the cream line at the corner picture's edge, which the game stretches along the whole box,
+# so the tail's own cream line looked pasted on.
+BUBBLE = re.compile(r"^LAYOUT/common/talk_window\.arc/.*win\d+\.tpl", re.I)
 # The glass buttons of the name keyboard: their see-through colours have 16 shades, and the upscaler draws a line at each step.
 GLASS = re.compile(r"^LAYOUT/common/_?name\.arc/.*name_(button|cell)", re.I)
+# The cloths over Haven Village's streets: four to a 256x256 picture, a coarse weave, holes that are either there or not.
+# Enlarged they stay grain with stairs for edges, so their weave is taken off and a finer one drawn (cloth()).
+CLOTH = re.compile(r"^STAGE/.*MuraCloth", re.I)
 SHADE = 17                      # one such shade, of 255
 BORDER = 16                     # pixels put round each picture: one 8 pixels thin crashes the graphics driver
 BATCH, PAUSE = 60, 1.0          # pictures at a time, seconds between
@@ -154,12 +161,35 @@ def bordered(im, wrap=(False, False), mirror=False):
     return out
 
 
+def without_weave(im):
+    """The cloth's pattern without its threads, for the upscaler: it takes them for grain and enlarges each."""
+    from PIL import Image, ImageFilter
+    return Image.blend(im, im.filter(ImageFilter.GaussianBlur(1.3)), .8)
+
+
+def cloth(im, alpha):
+    """The enlarged pattern im with threads of 4 pixels, and holes with smooth edges from the original's see-through part."""
+    import random
+    from PIL import Image, ImageChops, ImageFilter
+    luck, (w, h) = random.Random(1), im.size                # always the same threads
+    down, across = ([luck.randint(-14, 14) for _ in range(n // 4 + 1)] for n in (w, h))
+    round_ = (-26, 8, 16, 2)                                # light and shade over one thread
+    grey = Image.new("L", im.size)
+    grey.putdata([128 + luck.randint(-7, 7) + (round_[y % 4] + across[y // 4] if (x // 4 + y // 4) % 2 else round_[x % 4] + down[x // 4])
+                  for y in range(h) for x in range(w)])
+    im = ImageChops.overlay(im, Image.merge("RGB", (grey,) * 3))
+    im.putalpha(alpha.resize(im.size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(5)).point(lambda v: max(0, min(255, v * 4 - 384))))
+    return im
+
+
 def recipe(row):
-    """(model, does it always get give_back()) for one row of the list."""
+    """(model, does it always get give_back(), or "cloth") for one row of the list."""
     path, what = "/".join(filter(None, row[:3])), kind(row[0])
+    if CLOTH.search(path):
+        return MODEL["menus and text"], "cloth"
     stone = bool(STONE.search(path))
     model = MODEL["areas"] if stone or CARD.search(path) else MODEL.get(what, OTHER_MODEL)
-    return model, stone or what == "areas" or bool(DIGIT.search(path))
+    return model, stone or what == "areas" or bool(DIGIT.search(path) or BUBBLE.search(path))
 
 
 def built_label(file, data):
@@ -191,12 +221,13 @@ def smooth_steps(im):
 
 
 def take(job):
-    """Writes one game file's pictures to work/in; returns [(name, kind, format, levels, recipe())]."""
+    """Writes one game file's pictures to work/in; returns [(name, kind, format, levels, (*recipe(), drawn_solid()))]."""
     from PIL import Image
     file, rows = job
     data = (GAME / file).read_bytes()
     found, done = textures(data, file) + built_label(file, data), []
     again = repeats(data) if kind(file) == "areas" else {}
+    solid = drawn_solid(data)
     for r in rows:
         t = next(t for inside, t in found if inside == r[1] and t[0] == r[2])
         im = Image.frombytes("RGBA", t[1:3], rgba(t))
@@ -206,20 +237,25 @@ def take(job):
         im.save(OUT / "work/original" / f"{name}.png")
         if GLASS.search("/".join(r[:3])):
             im = smooth_steps(im)
-        spread = im.convert("RGB") if t[3] in (0, 1) else spread_colour(im)
+        whole = t[0] in solid                                # its colours show everywhere, so none may be replaced
+        spread = im.convert("RGB") if t[3] in (0, 1) or whole else spread_colour(im)
+        if recipe(r)[1] == "cloth":
+            spread = without_weave(spread)
         wrap = tuple(a and b for a, b in zip(again.get(t[0], (False, False)), tiles(spread)))
         mirror = bool(STONE.search("/".join(r[:3]))) or kind(file) == "areas" and min(im.size) >= MIRROR_FROM
         bordered(spread, wrap, mirror).save(OUT / "work/in" / f"{name}.png")
         low, high = im.getextrema()[3]
         if t[3] not in (0, 1) and low < high:
             bordered(im.getchannel("A").convert("RGB"), wrap, mirror).save(OUT / "work/in" / f"{name}.a.png")
-        done.append((name, kind(file), t[3], int(r[6]), recipe(r)))
+        done.append((name, kind(file), t[3], int(r[6]), (*recipe(r), whole)))
     return done
 
 
-def difference(new, old):
-    """How far the new picture, made small again, is from the original: the average over what can be seen."""
+def difference(new, old, whole=False):
+    """How far the new picture, made small again, is from the original: the average over what can be seen (whole: of all its colours)."""
     from PIL import Image, ImageChops, ImageStat
+    if whole:
+        new, old = (Image.merge("RGBA", (*i.split()[:3], Image.new("L", i.size, 255))) for i in (new, old))
     flat = [Image.alpha_composite(Image.new("RGBA", old.size, (128, 128, 128, 255)), i).convert("RGB")
             for i in (new.resize(old.size, Image.BOX), old)]
     return max(ImageStat.Stat(ImageChops.difference(*flat)).mean)
@@ -237,9 +273,9 @@ def give_back(new, old):
 def finish(job):
     """Puts one picture together, checks it and writes it into the pack; returns its name if the AI version was dropped."""
     from PIL import Image
-    name, what, fmt, levels, (_, fix) = job
+    name, what, fmt, levels, (_, fix, whole) = job
     old = Image.open(OUT / "work/original" / f"{name}.png").convert("RGBA")
-    scale = SCALE.get(what, 4)
+    scale = 4 if fix == "cloth" else SCALE.get(what, 4)
     size = (old.width * scale, old.height * scale)
     up, up_alpha = (OUT / "work/up" / f"{name}{end}.png" for end in ("", ".a"))
     inner = (BORDER * 4, BORDER * 4, (BORDER + old.width) * 4, (BORDER + old.height) * 4)
@@ -259,6 +295,8 @@ def finish(job):
         return whole.crop([n * scale // 4 for n in inner])
 
     def put_together(fix):
+        if fix == "cloth":
+            return cloth(cut(up, "RGB", False), old.getchannel("A"))
         new = cut(up, "RGB", fix)
         if fmt in (0, 1, 2, 3):                    # grey pictures stay grey
             new = new.convert("L").convert("RGB")
@@ -271,10 +309,18 @@ def finish(job):
         new.putalpha(alpha)
         return new
 
-    def good():
-        return new.size == size and not noise and difference(new, old) <= TOO_DIFFERENT
+    like = old
+    if fix == "cloth":                                      # its threads are new, so it's the pattern that has to fit
+        like = without_weave(spread_colour(old))
+        like.putalpha(old.getchannel("A"))
 
-    plain = old.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
+    def good():
+        return new.size == size and not noise and difference(new, like, whole) <= TOO_DIFFERENT
+
+    if whole:                                               # colours and see-through part each on their own
+        plain = Image.merge("RGBA", [band.resize(size, Image.LANCZOS) for band in old.split()])
+    else:
+        plain = old.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
     new, dropped, noise = plain, None, False
     if up.exists():
         new = put_together(fix)
@@ -294,8 +340,10 @@ def finish(job):
             w, h = size[0] >> n, size[1] >> n
             if not (w and h) or what == "areas" and min(w, h) < 4:
                 break
-            small(new.resize((w, h), Image.BOX)).save(folder / f"{names[-1]}_mip{n}.png")
-    small(new).save(first)
+            little = (Image.merge("RGBA", [band.resize((w, h), Image.BOX) for band in new.split()]) if whole
+                      else new.resize((w, h), Image.BOX))
+            small(little, whole=whole).save(folder / f"{names[-1]}_mip{n}.png")
+    small(new, whole=whole).save(first)
     for other in names[:-1]:
         (folder / f"{other}.png").unlink(missing_ok=True)
         link(first, folder / f"{other}.png")
@@ -332,10 +380,10 @@ def cleared(im):
     return out
 
 
-def small(im, step=STEP):
-    """The picture as the pack stores it, a little over half the size: without what never shows, colours gently rounded."""
+def small(im, step=STEP, whole=False):
+    """The picture as the pack stores it, a little over half the size: colours gently rounded, and without what never shows (whole: all does)."""
     solid = im.mode == "RGB" or im.getextrema()[3][0] == 255
-    return gentle(im.convert("RGB") if solid else cleared(im), step)
+    return gentle(im.convert("RGB") if solid else im if whole else cleared(im), step)
 
 
 def link(old, new):

@@ -110,6 +110,9 @@ Some pictures need more than the upscaler alone:
 | Level numbers and counts | the upscaler makes most digits crisp but too bright | all digits get `give_back()`, so a set of ten is made one way: crisp, and as bright as the game's |
 | The glass buttons of the name keyboard | their see-through colours have only 16 shades, and the upscaler draws a line at every step | `smooth_steps()` blurs the steps first, by no more than half a shade |
 | Fossils, rocks, and their icons in the Lab and in Excavated Items | the models for drawings wipe the grain away | the photo model, and `give_back()` |
+| The speech bubble | the upscaler thins the cream line of the box's corner, which the game stretches along the whole box, so the tail looks pasted on | `give_back()` |
+| The cloths over Haven Village (`S15_cloth_01`) | four share 256x256 pixels: a coarse weave, and holes that are there or not | `cloth()` takes the old weave off, enlarges 4x, and draws finer threads and smooth tears |
+| See-through colours on something drawn solid, such as the shine of the player's ship | the colours there do show, so replacing them makes stripes | `drawn_solid()` in `textures.py` finds such materials, and their colours are kept |
 | The item cards of fossils | the same | the photo model alone: `give_back()` would bring back the dots in the blue background |
 
 - **The Rock Block stays soft:** all blocks share one 512x512 sheet (`EXCAVATE/kaseki_512_F.tpl`), stretched wide over the cube.
@@ -140,6 +143,15 @@ Pictures are stored as **gently rounded PNG** (`small()` in `hd_pack.py`): a lit
   from anything seen.
 - Compression level 6: 9 is 8% smaller but takes 8 times as long to write.
 - **DDS** (BC1, BC3) would be smaller still and use about half the graphics memory (193 MB against 408-412 MB after three areas), but leaves blotches on dark cloth.
+
+## What the pack can't mend
+- **Faint squares round sparkles and fireflies** come from the raised resolution: the game blurs a small copy of the picture for its glow, made for
+  the Wii's size. Dolphin's graphics mods "All Games Blurred Bloom" (round and small) and "All Games Native Resolution Bloom" (the wide, soft
+  glow of the Wii) take them away. Tick one of them and "Spectrobes Origins" in the game's properties, *Graphics Mods*, with "Enable Graphics
+  Mods" on. Turning "Scaled EFB Copy" off instead makes the whole picture coarse.
+- **The game's own, also without the pack:** the straight lower edge of a dig's glow, Rallen's boxy shadow, and the blurry Stone Marker cave, where
+  one dark, soft 256x512 picture covers everything.
+- **Known limit:** for a picture that several files share, only the materials of the one file it is taken from are looked at.
 
 ## Making your own pictures
 1. `python tools/sr.py textures export WORD output/hd-sample/original` writes the originals under their Dolphin names.

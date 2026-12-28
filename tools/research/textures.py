@@ -72,9 +72,8 @@ def brres(d):
         yield (name, w, h, fmt, levels, d[at + data:at + data + level_size(w, h, fmt)], *palettes.get(name, (0, b"")))
 
 
-def repeats(d):
-    """{texture name: (repeats sideways, repeats up and down)} from the materials of a .brres file's models."""
-    out = {}
+def layers(d):
+    """(the material's place, the layer's place, the texture's name) for each layer of the materials of a .brres file's models."""
     folders = dict(group(d, struct.unpack_from(">H", d, 0xC)[0] + 8)) if d[:4] == b"bres" else {}
     for _, model in group(d, folders["3DModels(NW4R)"]) if "3DModels(NW4R)" in folders else ():
         materials = struct.unpack_from(">I", d, model + 0x30)[0]
@@ -82,9 +81,27 @@ def repeats(d):
             count, first = struct.unpack_from(">II", d, m + 0x2C)
             for at in range(m + first, m + first + 0x34 * count, 0x34):           # one block for each layer
                 name = at + struct.unpack_from(">I", d, at)[0]
-                name = d[name:d.index(b"\0", name)].decode("latin1")
-                now = [w == 1 for w in struct.unpack_from(">II", d, at + 0x18)]      # 0 stop at the edge, 1 repeat, 2 mirror
-                out[name] = tuple(a or b for a, b in zip(now, out.get(name, (False, False))))
+                yield m, at, d[name:d.index(b"\0", name)].decode("latin1")
+
+
+def repeats(d):
+    """{texture name: (repeats sideways, repeats up and down)} from the materials of a .brres file's models."""
+    out = {}
+    for _, at, name in layers(d):
+        now = [w == 1 for w in struct.unpack_from(">II", d, at + 0x18)]      # 0 stop at the edge, 1 repeat, 2 mirror
+        out[name] = tuple(a or b for a, b in zip(now, out.get(name, (False, False))))
+    return out
+
+
+def drawn_solid(d):
+    """Names of the textures that a .brres file's models use in a solid material: one that draws every pixel and doesn't blend.
+    Their colours show also where they are fully see-through; the shine of the player's ship is one."""
+    out = set()
+    for m, _, name in layers(d):
+        setup = m + struct.unpack_from(">I", d, m + 0x3C)[0]                  # commands for the graphics chip
+        test, blend = (d.find(command, setup, setup + 0x20) for command in (b"\x61\xF3", b"\x61\x41"))
+        if min(test, blend) >= 0 and d[test + 2] & 0x3F == 0x3F and not d[blend + 4] & 1:
+            out.add(name)
     return out
 
 
