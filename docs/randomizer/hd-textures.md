@@ -135,8 +135,8 @@ Some pictures need more than the upscaler alone:
   side of the picture.
 - **Edges:** with a border of repeated pixels, the outermost 2 to 4 pixels come out as short streaks on grass, earth and rock, and a band of
   about 100 pixels along the edge gets too grainy. So area pictures of 128 pixels and up (`MIRROR_FROM`) go on as in a mirror on the sides that
-  don't repeat. In some smaller ones that costs grain in the middle, so those keep the plain border. Enemies and bosses do too: measured,
-  they hardly have the streaks. The difference is small: in the one area compared in the game, none could be seen.
+  don't repeat. In some smaller ones that costs grain in the middle, so those keep the plain border. Enemies and bosses do too, as they
+  hardly have the streaks. The difference is small and hard to see in the game.
 - **Loading** is no slower. Dolphin loads the pictures in the background, so some ground can come in just after arriving.
 
 ### File size

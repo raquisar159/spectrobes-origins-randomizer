@@ -98,7 +98,7 @@ Code: `tools/randomizer/marker_lines.py`. The game's own lines call whatever a m
 All 33 markers share the same talks (read from their scripts), so one set of lines has to be right for any item: the player's
 own, another player's, a trap or a real weapon. The new lines name no item; the item box does that. No script and no talk table changes, only the texts.
 
-| Talk | When | Line | Now |
+| Talk | When | Line | Text |
 |---|---|---|---|
 | 1312-1315 | not open yet | all | unchanged, they name no weapon |
 | 1316 | the first marker ever (story line 15 at 1.0.1) | 0, Jeena | "So this is what was sealed inside! The Cosmokey really works!" |
@@ -116,9 +116,9 @@ own, another player's, a trap or a real weapon. The new lines name no item; the 
 
 - **Unchanged:** what people say markers hold ("Legendary Weapons are scattered about the planets"), Kamtoga's
   other lines about Legendary Weapons, and the goal hint before the first marker ("collect new weapons").
-- **The talk can't name the item:** the shared talks would need one of their own per marker, and the box has just named it.
+- **The talk doesn't name the item,** as all markers share it; the box has just named it.
 - With `monuments` off the game's own lines stay.
-- The line said while playing as Jeena (1319) hasn't been seen in the game.
+- Not verified in the game: the line said while playing as Jeena (1319).
 
 ## Limits and risks
 - The fade-in and the white flash with another item's model are not verified in the game.

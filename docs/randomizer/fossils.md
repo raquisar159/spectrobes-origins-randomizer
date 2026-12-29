@@ -65,7 +65,7 @@ Counted over all 116 stage files (the empty or unused `E3_` demo stages left out
 - **Section 2 or 3?** Section 3 is the list of spots (its order is the *n* of `treasureDug(n)`), section 2 holds their names.
 - `sparkles.py` keeps both lists (`KINDS`, `OTHER_KINDS`).
 - **The way to the desert's spots:** by the area's collision file all 160 have ground within a few steps. The heights in the `.HIT`
-  file are rough, there as in other areas (up to 60 off). Not all of them were dug in the game.
+  file are rough, there as in other areas (up to 60 off). That every one can be dug is not verified in the game.
 
 ## Fossil shuffle
 Code: `tools/randomizer/fossils.py`. One random swap of fossil species, applied to every random pool (rows 61–72) and every fixed

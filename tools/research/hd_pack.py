@@ -62,8 +62,8 @@ STONE = re.compile(r"^(EXCAVATE/(\w+_STONE|kaseki_\d+_F)\.|KASEKI/(GANSEKI|KOMAI
 CARD = re.compile(r"/item_pic/STONE_", re.I)
 # Digits: the upscaler makes most of them too bright. All of a set get give_back(), or a 1 would be whiter than the 0 beside it.
 DIGIT = re.compile(r"^LAYOUT/.*num_?([a-z]+_?)?\d+[a-z]?(\.tpl)?$", re.I)
-# The speech bubble: the upscaler thinned the cream line at the corner picture's edge, which the game stretches along the whole box,
-# so the tail's own cream line looked pasted on.
+# The speech bubble: the upscaler thins the cream line at the corner picture's edge, which the game stretches along the whole box,
+# so without give_back() the tail's own cream line looks pasted on.
 BUBBLE = re.compile(r"^LAYOUT/common/talk_window\.arc/.*win\d+\.tpl", re.I)
 # The glass buttons of the name keyboard: their see-through colours have 16 shades, and the upscaler draws a line at each step.
 GLASS = re.compile(r"^LAYOUT/common/_?name\.arc/.*name_(button|cell)", re.I)

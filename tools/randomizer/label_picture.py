@@ -25,7 +25,7 @@ Details (how it works; not printed by --help):
   of the letters); a cut can be moved for some rows (the y's tail runs under the S). All labels' letters stand on
   the same line, but the change from light to dark is at row 13, 14 or 15: a piece from a label with a lower one is
   recoloured (_recolour), not moved.
-  Shadows are left out and one is made for the whole word (_shadow): cut ones showed
+  Shadows are left out and one is made for the whole word (_shadow): cut ones show
   as stripes. Its place and softness are the best fit to the game's own. Where two pieces' pixels meet, the more opaque one wins.
   draw() works out each pixel from SUB x SUB points: inside the shape = fill (lighter above row SPLIT),
   up to 1 px outside it = outline (white at the top, grey at the bottom), else empty. The numbers are
