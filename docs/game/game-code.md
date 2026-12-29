@@ -26,6 +26,8 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 |---|---|---|---|---|
 | `0x80004338` | memcpy | (to, from, size): the game's memory copy | | [archipelago.md](../archipelago/archipelago.md), `randomizer/digflags.py` |
 | `0x8000443C` | memset | (address, byte, size): the C library's memset | | [archipelago-world.md](../archipelago/archipelago-world.md) |
+| `0x80006A80` | MemPool_CreateAll | creates the game's 28 memory pools from the table at 0x8062F2C0 | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x80006F54` | MemPool_Get | (r3 n) -> memory pool n (0x80695A8C + n x 0xB0); its vtable +0x14 reserves (size, alignment, negative = from the top), +0x18 gives back | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x8000E1F0` | Input_Update | per-frame update of the input manager | disassembly | [controls-and-lab.md](controls-and-lab.md) |
 | `0x8000E920` | Input_Get | returns the input manager; its vtable +8(0, 2, 0) gives the controller, whose vtable +0x14(mask) = button pressed this frame (A 0x80, B 0x100) | | [menus.md](menus.md) |
 | `0x80030CB4` | Pad_Update | controller update: +4 held, +8 previous, +0xC released, +0x10 pressed, +0x24/+0x28 stick x/y | disassembly | [controls-and-lab.md](controls-and-lab.md) |
@@ -674,7 +676,17 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x80275C64` | TreasurePoint_LastRequest | last of the 19 model requests; r31 = the list (dig_models hook) | disassembly | [fossils.md](../randomizer/fossils.md) |
 | `0x8027652C` | DugItems_Update | per frame, over the list of dug-up finds: one near a player is picked up through 0x800BB688 | Ghidra; list read live | [fossils.md](../randomizer/fossils.md) |
 | `0x80276824` | DugItems_PutBackAll | puts every find that lies there back into the ground when no child is out (likely) | Ghidra | [fossils.md](../randomizer/fossils.md) |
-| `0x80285EBC` | PuppetRes_Load | gives a character model its memory by kind (request +0x170); kind 4 has none, which crashes at 0x802861B8 | Ghidra + a crash | [team-slots.md](../randomizer/team-slots.md) |
+| `0x80285EBC` | PuppetRes_Load | gives a character model its memory by kind (request +0x170): finds or makes the record of its three files (model, _KEY, _EFF); kind 4 has none, which crashes at 0x802861B8; ordinary enemies: [enemy-data.md](enemy-data.md) | Ghidra + a crash | [team-slots.md](../randomizer/team-slots.md) |
+| `0x80286080` | CharaPack_EnemySize | in PuppetRes_Load: an ordinary enemy (kinds 10-11) reserves 1 MB; patched to its files' true size (enemy_memory.py) | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x80286440` | CharaPack_FindFree | first of the 64 records that is free: address 0 in the game, size 0 with our patch at 0x80286458 | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x80286458` | CharaPack_FreeTest | the word in CharaPack_FindFree that reads the address; patched to read the size (enemy_memory.py) | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x8028647C` | CharaPack_Reserve | (record, size, from the top, pool: 0 MOTION, 1 STAGE, 2 MOTION or else LAY_MARIONE): reserves the block; the result isn't checked for 0 | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x80286A8C` | CharaFile_Ready | 0 when a character's file is loaded (state 4) | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x80286CB8` | CharaPack_Init | start-up: the five lasting records (Rallen, Jeena, ship, child, adult) | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x80286E88` | CharaFile_Update | every frame: opens, binds and lets go of character files; a record nobody uses gives its block back | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x8028707C` | CharaFile_Open | in CharaFile_Update: opens a file at its record's address; hooked (enemy_memory.py) | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x80287120` | CharaFile_AfterOpen | in CharaFile_Update: past the opening, where a file that must wait goes on | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x80287730` | CharaFile_Size | (name) -> file size rounded up to 32 | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x8028A580` | TalkMap_Find | looks partner h up in the TalkServer's map, returns its talk record or 0 | Ghidra | [scripts.md](scripts.md) |
 | `0x8028B67C` | Talk_Bind | binds talk n to partner h: record +0x50 = n, +0x54 = 1, +0x55 = 0, +0x58 = mode | Ghidra | [scripts.md](scripts.md) |
 | `0x8028B720` | Talk_Unbind | clears partner h's bound talk (record +0x50 part, mode 0) | Ghidra | [scripts.md](scripts.md) |
@@ -857,6 +869,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x80426E70` | WPAD_ReceiveHandler | Wii Remote data arrives (our name); turns a remote off when its data hasn't changed for the idle limit (5 minutes) | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x80426F1C` | WPAD_idleCheck | the branch past the idle switch-off, taken when the limit is 0; test builds always take it | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x8044EDE0` | MineralStack_Code | cave: a bite takes all minerals of a kind in the room (mineral_stack.py) | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x8044EF80` | EnemyMemory_Code | cave, 96 bytes (64 used): an enemy without a block asks again before its file is opened (enemy_memory.py) | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x8044EFE0` | MineralReturn_Code | cave, 24 bytes: Room_ReturnMinerals asks Room_KindToBag first (fixes.py) | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x804DCCEC` | TeamSlots_Cave | team_bar.py: which frame of the six-frame search bar shows the active child (128 bytes) | ours | [team-slots.md](../randomizer/team-slots.md) |
 | `0x805931F0` | ResMdl_CalcFromMtxTable | goes through a model's matrix-to-bone table (MDL0 +0x4C, offset at +0x70); a wrong offset crashed it at +0x68 (our ring, name is ours)? | crash in play | [formats.md](formats.md) |
@@ -898,6 +911,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x805FC330` | PauseTeam_Places | table of 10: places 6-11, 0, 1, 2, -1 in screen order | Ghidra | [team-slots.md](../randomizer/team-slots.md) |
 | `0x805FCD50` | PauseTeam_ChildPanes | pause menu's Spectrobe screen: pane numbers, 4 child places per row (the 4th is Pegatinum's) | Ghidra | [team-slots.md](../randomizer/team-slots.md) |
 | `0x805FCF6B` | RidingPicture_FileName | the text S034C.tpl: the riding Spectrobe's picture in both screens' archives | disassembly + play | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
+| `0x8062F2C0` | MemPool_Table | 0x34 bytes per pool: name, size, main memory 0 or 1; 3 = MOTION (characters, 0xD10000 bytes), 9 = LAY_MARIONE, 10 = STAGE | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x80632DE8` | SpePointerMgr_vtable | Wii Remote pointer manager vtable; +0x14(n) player n's pointer | main.dol | [scripts.md](scripts.md) |
 | `0x80634128` | Character_vtable | actor vtable of characters: +0x188 returns actor +0x4A60, +0x198 the health object at actor +0x4F80 | | [archipelago-death-link.md](../archipelago/archipelago-death-link.md) |
 | `0x80634A58` | Health_vtable | health object of Rallen, Jeena and Spectrobes (actor +0x4F80): +4 current, +8 maximum, +0xC minimum (floats), +0x29 lock byte | | [archipelago-death-link.md](../archipelago/archipelago-death-link.md) |
@@ -1020,6 +1034,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 <!-- ghidra: label -->
 | Address | Name | What it does | Found by | Details |
 |---|---|---|---|---|
+| `0x80695A8C` | MemPools | the 28 pool objects, 0xB0 bytes each | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x80696168` | Lab_ScreenNumber | which Lab screen shows: 4 Lab Menu (and Excavate/Awaken), 5 Spectrobes menu, 8 the team screens; read live, meaning of the number itself unknown | | [controls-and-lab.md](controls-and-lab.md) |
 | `0x8069A270` | CameraRowCopies | copies of the camera rows sit around here | RAM search | [map-positions.md](map-positions.md) |
 | `0x806A7538` | DbTableDirectory | the game's DB table directory (pointer, count per 16 bytes) | RAM | [enemy-data.md](enemy-data.md) |
@@ -1029,6 +1044,9 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x806A78CC` | StringTable_Texts | pointer to the text file's strings (then 0x806A78D0 size, 0x806A78DC index, 0x806A78E0 count) | disassembly | ? |
 | `0x806A7A70` | Unknown_806A7A70 | a base object some condition constructors store first (not their vtable)? | Ghidra | [scripts.md](scripts.md) |
 | `0x806A7B1C` | StageMgr | stage manager: state, current and pending (`+0x10` = `0x806A7B2C`) area/entrance | Ghidra + RAM recording | [area-warp.md](area-warp.md), `game_ram.STAGE_MGR` |
+| `0x806AC9A0` | CharaPack_Lasting | the five lasting records, 0x3C bytes each | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x806ACACC` | CharaPack_Records | 64 records, 0x3C bytes: +4 address, +8 size, +0xC the three files' address and size, +0x24 used, +0x28 users, +0x2C actor, +0x34 kind, +0x38 from the top, +0x39 not from MOTION, +0x3A from STAGE | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x806ADADC` | CharaFile_List | list of the character file objects: +0x10 which file, +0x64 name, +0xE8 state (0 to load, 1 loading, 4 ready, 5-6 leaving), +0xEC users, +0x2F4 record | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x806B3DF8` | WifiState | 0x48-byte Wi-Fi state block (FUN_803711f0 returns it), saved at gmdt00.bin +0x87FC | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
 | `0x806B3E50` | SakeRankings | Wi-Fi ranking block ("SakeStorage"), 29 records of 0x158 bytes, 0x26F8 in all (saved at gmdt00.bin +0x8848); was called the story flags block at `0x806B3E4C`. Record 28's entries (`0x806B63F0`, 0x140 bytes) = storage for dig-spot flags | RAM diff;Ghidra | [archipelago.md](../archipelago/archipelago.md), `game_ram.FLAGS`, `game_ram.DIG_FLAGS` |
 | `0x806B63F0` | DigSpotFlags | SakeRankings record 28's entry area (0x140 bytes, saved at gmdt00.bin +0xADE8): our storage for dig-spot done flags, bit n = byte n/8 bit n%8 | Ghidra + saves | [archipelago.md](../archipelago/archipelago.md), `game_ram.DIG_FLAGS` |

@@ -127,8 +127,8 @@ don't).
 
 ### What the game does with the new rows
 - The level of an unlevelled spawn is the new row's bytes 16-17. Levelled spawns show the script's level.
-- No unmodified field fight spawns more than 2 families at once. 4 families in one fight work; 5 or more were
-  not tried.
+- No unmodified field fight spawns more than 2 families at once. With the mix a fight can have many
+  more kinds; memory is then the limit (*Memory for enemies in a fight*, below).
 - The script's "chapter" is the planet (save `+0x174`). So a save at Doldogo section 1.7 runs every area's
   chapter-2 branch.
 
@@ -194,6 +194,20 @@ file would not load: the Riivolution folder patch uses `create="false"`.
   because these waves are bigger: up to 100 spawns (`wii_siren_ev_Kurag100`). Waves of two blocks that overlap
   could still load more.
 - It edits the script as the build has it so far, so another feature's change to the same script stays.
+
+## Memory for enemies in a fight
+With `--area-enemy-mix` a fight can ask for more kinds of enemies than fit in memory. The original game then loads the next one's files over
+its own program: a crash, or an enemy that never appears, so the fight can't end. Every build prevents this (`tools/randomizer/enemy_memory.py`).
+
+- **Why:** a character's files (model, `_KEY`, `_EFF`) share one block in the memory pool `MOTION` (13.7 MB). For an ordinary enemy the game
+  always reserves 1 MB, though its files need 0.15 to 0.95 MB, and it never checks whether it got the block. Each *kind* (name and variant, not
+  family) needs its own block. In the Great Desert, after Rallen, Jeena, the Spectrobes and the story characters, there is room for 3 or 4.
+- **The unmodified game doesn't run into it:** the Great Desert fights where it showed have 1 kind there, and 4 and 7 with the mix.
+- **The fix:** an enemy reserves the size of its own files, so more kinds fit. If there is still no room, it waits and asks again every frame, also
+  in the pool `LAY_MARIONE`, as the game does for some characters, until a beaten kind has given its block back.
+- Which enemies a seed has stays the same.
+- **Not known:** whether a script that waits for all its enemies at once can ask for more than fits. The biggest is the 100 Kurag challenge
+  (`wii_siren_ev_Kurag100`), not verified in the game with the mix.
 
 ## How much damage a hit does
 From `Hit_Damage` (`0x80200B48`), and it fits hits in the game. Not verified in the game: guarding, burns, weak or resistant hits, and every

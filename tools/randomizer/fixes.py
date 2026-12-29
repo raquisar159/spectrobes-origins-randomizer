@@ -12,6 +12,7 @@ What it does:
     water it couldn't be seen. Two words in its list file draw it after the water.
   - Minerals left on the Incubator room's floor: on leaving, Life came back as Attack, Attack as
     Guard and Guard as Life. Now each goes back into the bag as what it was.
+  - too many kinds of enemies in one fight: enemy_memory.py (the game wrote over its own code).
 
 How to use:
   a library: randomize.py's build() calls game_fixes(log) for every build; not run on its own.
@@ -27,6 +28,7 @@ Notes:
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # tools/: so "from randomizer.gamedata import ..." works
+from randomizer import enemy_memory
 from randomizer.asm import Asm, mr
 from randomizer.gamedata import CODE_CAVES, GAME, MEMORY_PATCHES, OUT_FILES, dol_read
 
@@ -91,3 +93,4 @@ def game_fixes(log):
     fix_kazan_fork(log)
     fix_meadow_bridge(log)
     fix_mineral_return(log)
+    enemy_memory.install(log)

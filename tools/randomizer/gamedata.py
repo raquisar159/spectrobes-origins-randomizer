@@ -112,7 +112,8 @@ MEMORY_PATCHES = {}
 # functions in main.dol that nothing calls or points to: {address: bytes, user or None}. Claim one
 # here when a feature takes it, so two features never share a cave.
 CODE_CAVES = {
-    0x8044EDE0: (512, "mineral_stack (a Spectrobe eats all minerals of a kind)"),
+    0x8044EDE0: (416, "mineral_stack (a Spectrobe eats all minerals of a kind)"),
+    0x8044EF80: (96, "enemy_memory (an enemy waits for room; the rest of the same SDK function)"),
     0x8044EFE0: (24, "fixes.RETURN_CAVE (minerals left on the floor go back as what they were; the end of the same SDK function)"),
     0x8044EFF8: (64, "evolution.NAME_FAMILY (default names)"),
     0x8044F038: (372, "dig_models (weapon file names; the rest of the same SDK function)"),
