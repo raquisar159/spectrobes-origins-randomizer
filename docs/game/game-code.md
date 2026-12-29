@@ -136,6 +136,10 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x801206B0` | Room_FindMineral | mineral object with id r5:r6, or 0 | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x801207C4` | Room_MayEat | may Spectrobe r7:r8 eat mineral r5:r6 (asks `0x80120840`) | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x80120840` | Room_MayEatCheck | level 100, bonus caps and the Evolve Mineral's conditions | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x80120CEC` | Room_ReturnMinerals | leaving the Incubator room: puts every mineral on the floor back in the bag, with the kind as bag number (the game's mistake: kinds 8, 9, 10 are bag numbers 10, 8, 9) | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x80120D44` | Room_ReturnMinerals_Kind | in it: `mr r31,r3`, r3 = the kind, r31 = what goes in the bag; fixes.py calls its cave here | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x80120F14` | Room_KindToBag | a mineral's kind in the room (r4) -> its number in the bag (r3); 8, 9, 10 -> 10, 8, 9, the rest stays | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x8012126C` | Room_TakeInHand | the mineral chosen for dropping: r4 = bag number; from 0x80121324 it is turned into the room's kind (8, 9, 10 -> 9, 10, 8), the opposite of Room_KindToBag | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x80128080` | Pad_DirRepeat | (obj, how, dir): a direction pressed with key repeat (controller +0x18); obj +4 = controller; how 0 D-pad, 1 stick, 2 either; dir 0 up 1 down 2 right 3 left (Wii Remote bits 8/4/2/1) | | [menus.md](menus.md) |
 | `0x8012A304` | CosmoScene_OpenTopMenu | builds screen 0x42 and stores it at scene +0x34, then opens it at option 0 | Ghidra | [menus.md](menus.md) |
 | `0x8012A4A8` | CosmoScene_TopMenuResult | scene state (LayoutSceneCosmo): reads the pause menu result (+0x3C): 1-6 open option 0-5 (Line Up ... System Settings), 7 closes | Ghidra | [menus.md](menus.md) |
@@ -853,6 +857,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x80426E70` | WPAD_ReceiveHandler | Wii Remote data arrives (our name); turns a remote off when its data hasn't changed for the idle limit (5 minutes) | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x80426F1C` | WPAD_idleCheck | the branch past the idle switch-off, taken when the limit is 0; test builds always take it | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x8044EDE0` | MineralStack_Code | cave: a bite takes all minerals of a kind in the room (mineral_stack.py) | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x8044EFE0` | MineralReturn_Code | cave, 24 bytes: Room_ReturnMinerals asks Room_KindToBag first (fixes.py) | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x804DCCEC` | TeamSlots_Cave | team_bar.py: which frame of the six-frame search bar shows the active child (128 bytes) | ours | [team-slots.md](../randomizer/team-slots.md) |
 | `0x805931F0` | ResMdl_CalcFromMtxTable | goes through a model's matrix-to-bone table (MDL0 +0x4C, offset at +0x70); a wrong offset crashed it at +0x68 (our ring, name is ours)? | crash in play | [formats.md](formats.md) |
 | `0x80599348` | Layout_ScreenRect | (out, layout): four floats of the layout's screen rect (from layout +0x18/+0x1C); the pause menu copies them into its hit-box list +0x9A0 +4..+0x10 | | [menus.md](menus.md) |

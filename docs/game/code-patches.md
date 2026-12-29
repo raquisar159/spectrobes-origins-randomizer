@@ -14,7 +14,7 @@ The rules, in order:
 2. **Small code: an unused function in main.dol** (`CODE_CAVES` in `tools/randomizer/gamedata.py`). These are five SDK
    functions that no branch, pointer or lis/addi pair anywhere in main.dol reaches. Claim one in `CODE_CAVES` when a
    feature takes it. None is free: put new small code in the heap block. In use: `0x8044EDE0`
-   (`mineral_stack`), `0x8044EFF8`
+   (`mineral_stack`), `0x8044EFE0` (`fixes`, minerals left on the floor), `0x8044EFF8`
    (`evolution.NAME_FAMILY`, default names), `0x8044F038` (`dig_models`), `0x804DCC18` (`spot_checks`), `0x804DCCEC`
    (`team_slots`), `0x803EE354` (`menu_option`), `0x803DBDA0` (`digflags`). Caves are only for code and constant data:
    nothing here starts out zero, so a variable needs its initial value written by the patch.

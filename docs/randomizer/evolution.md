@@ -209,8 +209,23 @@ and `game_code find Gear`.
 - **Two Spectrobes in the room can leave minerals lying for a minute or more**, also without the stacking. Each mineral carries a number (`+8`, method
   `+0x14`) that matched one of the two, and a Spectrobe only chooses minerals with its own number (`0x801D7634`). When that one stands still,
   the other walks past them. Leaving the room and entering again helps. Why the first one stands still isn't known.
-- **Minerals left on the floor** should come back when you leave the room. Life Minerals don't, and Attack Minerals sometimes don't, also without
-  the stacking.
+
+### Minerals left on the floor
+In the original game three minerals change into one another when you leave the room with them on the floor. Every build fixes this
+(`fix_mineral_return` in `tools/randomizer/fixes.py`).
+
+| Left on the floor | Its bag number | Its kind in the room | What the original game gives back |
+|---|---|---|---|
+| Attack Mineral (gold) | 8 | 9 | Guard Mineral |
+| Guard Mineral (silver) | 9 | 10 | Life Mineral |
+| Life Mineral (pearl) | 10 | 8 | Attack Mineral |
+
+- All other minerals have the same number in both places and come back right.
+- **Why:** dropping, picking up, eating and the 31st mineral all translate between the room's numbers and the bag's (`0x80120F14`, `0x8012126C`).
+  The clean-up on leaving (`0x80120CEC`) puts the room's number straight in the bag.
+- **The fix:** the clean-up asks the game's own translation first: one instruction changed, 24 bytes of code at `0x8044EFE0`.
+- Minerals that have already changed stay changed: the save doesn't say what they were.
+- Not known: what the bag does with a mineral it already has 99 of.
 
 ## Not known
 - How the game finds the next form (row + 1 or line byte).
