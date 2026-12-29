@@ -114,6 +114,7 @@ SCREENS = {                              # what the last active mode means for t
     22: "child",                         # Search Mode: the stick steers the child
     16: "talk", 34: "box", 28: "pause", 19: "gameover",     # box = "Obtained: ..."; pause = the Cosmolink menu;
     33: "help",                          # a page such as "New Weapon (Glove)", A closes it; can also come between a box and a talk
+    10: "fight",                         # a challenge with a timer and a count (the 100 Krawl one in WII_SIREN)
     36: "credits",                       # the names roll, about 95 s; the stage state is 3 then: see screen()
     6: "loading", 37: "loading", 32: "scene", 13: "scene"}  # gameover = Retry / Continue; scene = before a fight (32),
                                          # between two talks (13)

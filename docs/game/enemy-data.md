@@ -206,8 +206,24 @@ its own program: a crash, or an enemy that never appears, so the fight can't end
 - **The fix:** an enemy reserves the size of its own files, so more kinds fit. If there is still no room, it waits and asks again every frame, also
   in the pool `LAY_MARIONE`, as the game does for some characters, until a beaten kind has given its block back.
 - Which enemies a seed has stays the same.
-- **Not known:** whether a script that waits for all its enemies at once can ask for more than fits. The biggest is the 100 Kurag challenge
-  (`wii_siren_ev_Kurag100`), not verified in the game with the mix.
+- **The fight with the most kinds, the 100 Krawl Challenge (below), reaches its end** with the mix, also when enemies have to wait.
+- **Not known:** the other fight scripts with more kinds than fit. They should end too: a waiting enemy only holds back later waves, and a wait
+  ends when a beaten kind leaves. Only a fight whose last enemies all wait with nobody left to beat could stand still.
+
+## The 100 Krawl Challenge
+In the scripts it is `Kurag100`. It lies behind the door in Sanctum Ruins.
+
+- **What opens it:** Kotetsu's talk in Ancient Village after the last boss (8.9.6; `wii_mura_group_talk`, talk 302) turns on keys 35, 258 and 259.
+  With key 35 on, `wii_iseki` opens the door to `WII_SIREN` when Sanctum Ruins loads.
+- **What starts it:** `wii_siren` looks at key 35 when `WII_SIREN` loads (at 1.1.8 the tutorial comes first) and runs `wii_siren_ev_Kurag100`:
+  `startChallenge()`, the first 5 enemies, key 36 on. The game is then in mode 10, not in a fight mode (7, 8), so `in_fight` stays False.
+- **The end:** at 100/100 "SUCCESS!" with the time, then Retry / Quit. Quit brings Rallen to Sanctum Ruins and turns key 36 off. If he is
+  beaten, he starts again from 0. There is no reward but the best time.
+- **Which option changes its enemies:** `--story-enemies` (with `--area-enemy-mix`), not `--area-enemies` alone.
+- **Waves:** eight blocks (5, 10, 15, 25, 15, 10, 5, 15 enemies). Some of a block's waves come in while the one before is still being fought, the
+  last 15 all at once. With the mix at most 6 kinds are there at once.
+
+Not verified in the game: the challenge with the mix and normal health and attack.
 
 ## How much damage a hit does
 From `Hit_Damage` (`0x80200B48`), and it fits hits in the game. Not verified in the game: guarding, burns, weak or resistant hits, and every
