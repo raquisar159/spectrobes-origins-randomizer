@@ -29,7 +29,8 @@ from live import game_ram
 from randomizer import area_maps, theme
 from randomizer.check_tracker import AWAY, DONE, DOORS_FILE, FOLLOWING, LATER, NOW, STORY, DoorNotes, Held, NoSeed, Seed
 from randomizer.gamedata import USER_DIR
-from randomizer.logic_table import region_of
+from randomizer.logic_table import PLANETS, region_of
+from randomizer.story_areas import STONE_MARKER, next_area
 
 FOLDER = USER_DIR / "output" / "randomizer"
 LOOK_EVERY = 1.0            # seconds between looks at the game
@@ -45,7 +46,34 @@ MAP = {"paper": ("#f7f4ec", "#1a1b1e"), "floor": ("#ddd6c6", "#4a4c53"), "ground
        "door words": ("#6b4a2b", "#e0b080")}
 AWAY_LOOKS = 6              # an area load takes 2-3 s: only after this many looks does the text say so
 ME = "#d11a7a"
+LEVEL_GAP = 150             # between two levels of an area drawn side by side, in the game's own units
 MAX_FOUND = 100             # a search lists this many checks at most
+GOAL = "#8e4ad0"            # the flag at the area where the story goes on
+# The small pictures before an area's name in the list, one letter per pixel: # is coloured, anything else is see-through
+ARROW = """\
+..#.........
+..###.......
+..#####.....
+...######...
+....#######.
+.....#######
+....#######.
+...######...
+..#####.....
+..###.......
+..#........."""
+FLAG = """\
+.##.........
+.########...
+.##########.
+.##########.
+.########...
+.#####......
+.##.........
+.##.........
+.##.........
+.##.........
+.##........."""
 BADGE = "#f2c230"           # the "!" on a mark whose check needs a child Spectrobe the search team doesn't have
 SAME_MARK = 15              # checks closer than this many pixels share one mark. By design: the marks don't
                             # shrink with the window
@@ -113,6 +141,11 @@ def shade(name):
     return MAP[name][theme.dark]
 
 
+def planet_of(region):
+    """The name of a region's planet, or None."""
+    return next((p[0] for p in PLANETS if region and region.startswith(p[1] + "_")), None)
+
+
 class TrackerTab(ttk.Frame):
     """The tab itself. busy(): True while the window builds. folder, attach: other ones in tests."""
 
@@ -125,6 +158,8 @@ class TrackerTab(ttk.Frame):
         self.floor = None                           # what the ground on the canvas was drawn from
         self.away = None            # looks since the save was last followed; None: not followed yet
         self.me, self.at, self.exits, self.searching = None, None, [], None
+        self.here, self.goal = None, None       # the regions the player was last seen in and where the story goes on
+        self.signs = {}             # {row of the area list: the picture before its name}
         self.notes = DoorNotes(Path(folder).parent / DOORS_FILE)
         self.build_widgets()
         self.wanted, self.in_view = threading.Event(), threading.Event()
@@ -143,6 +178,16 @@ class TrackerTab(ttk.Frame):
     def build_widgets(self):
         self.status = ttk.Label(self, text="Reading the last build...")
         self.status.pack(anchor="w")
+        self.arrow, self.flag = self.picture((ARROW, ME)), self.picture((FLAG, GOAL))
+        self.arrow_flag = self.picture((ARROW, ME), (FLAG, GOAL))
+        where = ttk.Frame(self)
+        where.pack(fill="x", pady=(4, 0))
+        self.show_goal = tk.BooleanVar(value=self.notes.story)
+        ttk.Checkbutton(where, text="Show where the story goes next", variable=self.show_goal,
+                        command=self.goal_ticked).pack(side="left")
+        self.here_label, self.goal_label = ttk.Label(where, compound="left"), ttk.Label(where, compound="left")
+        self.here_label.pack(side="left", padx=10)
+        self.goal_label.pack(side="left")
         bar = ttk.Frame(self)
         bar.pack(fill="x", pady=(4, 6))
         self.follow, self.hide_done = tk.BooleanVar(value=True), tk.BooleanVar(value=False)
@@ -180,6 +225,8 @@ class TrackerTab(ttk.Frame):
         left = ttk.Frame(panes)
         self.tree = self.table(left, "tree headings", {"#0": ("Area", 220), "done": ("Done", 60), "now": ("Now", 45)})
         self.tree.bind("<<TreeviewSelect>>", self.area_chosen)
+        for event in ("<<TreeviewOpen>>", "<<TreeviewClose>>"):
+            self.tree.bind(event, lambda e: self.after_idle(self.mark_areas))       # they come before the row opens or shuts
         panes.add(left, weight=1)
         right = ttk.PanedWindow(panes, orient="vertical")
         panes.add(right, weight=3)
@@ -190,7 +237,7 @@ class TrackerTab(ttk.Frame):
         self.canvas.bind("<Button-1>", self.map_clicked)
         right.add(self.canvas, weight=3)
         below = ttk.Frame(right)
-        self.list = self.table(below, "tree headings", {"#0": ("Check", 250), "state": ("", 100), "more": ("Needs / held", 295)})
+        self.list = self.table(below, "tree headings", {"#0": ("Check", 330), "more": ("Needs / held", 315)})
         self.recolor()
         self.bind("<<ThemeChanged>>", self.recolor)
         self.list.bind("<<TreeviewSelect>>", self.check_chosen)
@@ -204,6 +251,18 @@ class TrackerTab(ttk.Frame):
         self.done_key.delete("all")
         self.draw_mark(self.done_key, 8, 8, DONE)
         self.draw_map()
+
+    @staticmethod
+    def picture(*signs):
+        """A small picture of (lines of text, colour) signs side by side: ARROW, FLAG."""
+        wide = len(ARROW.split("\n")[0]) + 4                        # a little room before the name
+        image = tk.PhotoImage(width=wide * len(signs), height=len(ARROW.split("\n")))
+        for i, (shape, color) in enumerate(signs):
+            for y, row in enumerate(shape.split("\n")):
+                for x, dot in enumerate(row):
+                    if dot == "#":
+                        image.put(color, (i * wide + x, y))
+        return image
 
     @staticmethod
     def table(parent, show, columns):
@@ -244,13 +303,15 @@ class TrackerTab(ttk.Frame):
 
     def no_seed(self, why):
         self.seed, self.area, self.states, self.todo, self.me = None, None, {}, {}, None
+        self.here = self.goal = None
         self.tree.delete(*self.tree.get_children())
+        self.mark_areas()
         self.status.config(text=why)
         self.show_area()
 
     def new_seed(self, seed):
         self.seed, self.held, self.area, self.away = seed, Held(doors=self.notes.used(seed.key)), None, None
-        self.me = None
+        self.me = self.here = self.goal = None
         if self.files is None:
             self.files = area_maps.map_files()
         self.tree.delete(*self.tree.get_children())
@@ -258,6 +319,7 @@ class TrackerTab(ttk.Frame):
             self.tree.insert("", "end", iid=planet, text=planet, open=True)
             for r in regions:
                 self.tree.insert(planet, "end", iid=r, text=seed.area_name(r))
+        self.mark_areas()
         self.recount()
         self.tree.selection_set(seed.planets()[0][1][0])
 
@@ -277,6 +339,9 @@ class TrackerTab(ttk.Frame):
                 self.show_area()
             if held.stage != before.stage:
                 self.go_there()
+            self.here = region_of(held.stage) or self.here      # a story scene's own stage is no place on the list
+            self.goal = None if held.finished else next_area(held.step)
+            self.mark_areas()
         done = sum(s == DONE for s in self.states.values())
         end = " Last boss beaten!" if self.held.finished else ""
         self.status.config(text=f"Seed {self.seed.seed}: {done} of {len(self.states)} checks done.{end} {text}")
@@ -294,6 +359,43 @@ class TrackerTab(ttk.Frame):
                 self.tree.item(r, values=(f"{counts[0]}/{counts[1]}", counts[2] or ""))
                 total = [a + b for a, b in zip(total, counts)]
             self.tree.item(planet, values=(f"{total[0]}/{total[1]}", total[2] or ""))
+
+    def row_of(self, region):
+        """The row of the area list that stands for this region: its own, or its planet's while that is folded up or
+        when the area has no checks (the ship, for example). None: neither is there."""
+        if region and self.tree.exists(region) and self.tree.item(self.tree.parent(region), "open"):
+            return region
+        planet = planet_of(region)
+        return planet if planet and self.tree.exists(planet) else None
+
+    def mark_areas(self):
+        """Put the arrow before the area the player is in and, if wanted, the flag before the one where the story goes on,
+        whichever area is chosen, and name both above the list. The flag never says which door leads there."""
+        goal = self.goal if self.show_goal.get() else None
+        here, there = self.row_of(self.here), self.row_of(goal)
+        signs = {row: sign for row, sign in ((here, self.arrow), (there, self.flag)) if row}
+        if here and here == there:
+            signs = {here: self.arrow_flag}
+        for old in self.signs.keys() - signs.keys():
+            if self.tree.exists(old):
+                self.tree.item(old, image="")
+        for new, sign in signs.items():
+            self.tree.item(new, image=sign)
+        self.signs = signs
+        self.here_label.config(image=self.arrow if self.here else "",
+                               text=f"You are in {self.seed.area_name(self.here)}." if self.here else "")
+        self.goal_label.config(image=self.flag if goal else "", text=f"Story: {self.goal_words(goal)}." if goal else "")
+
+    def goal_words(self, goal):
+        """Where the story goes on, with its planet: with shuffled doors that says which part of the list to look in."""
+        if goal == STONE_MARKER:
+            return "open any Stone Marker"
+        name, planet = self.seed.area_name(goal), planet_of(goal)
+        return f"next in {name}" + (f" ({planet})" if planet and planet not in name else "")
+
+    def goal_ticked(self):
+        self.notes.set_story(self.show_goal.get())
+        self.mark_areas()
 
     def go_there(self):
         """Show the area the player is in, if that is wanted and it has checks."""
@@ -377,9 +479,11 @@ class TrackerTab(ttk.Frame):
                     else self.seed.first(name, self.held) or f"needs {self.seed.needs(name, self.held)}" if state == LATER
                     else "next in the story" if state == NOW and name in self.seed.coming(self.held)
                     else self.todo.get(name, ""))
+            if state == STORY:
+                more = "; ".join(filter(None, ["after more story", more]))
             if name not in self.seed.places:
                 more = "; ".join(filter(None, [more, "not on the map"]))
-            self.list.insert("", "end", iid=name, values=(WORDS[state], more), tags=(state,),
+            self.list.insert("", "end", iid=name, values=(more,), tags=(state,),
                              text=self.seed.titles[name] if found is None else
                              f"{self.seed.area_name(c['region'])}: {self.seed.titles[name]}")
         self.list.selection_set([n for n in kept if self.list.exists(n)])
@@ -388,18 +492,30 @@ class TrackerTab(ttk.Frame):
         self.draw_map()
 
     def shape(self, region):
-        """(triangles, edges, ground) of the area's map, read once; what isn't unpacked yet is empty."""
+        """[(triangles, edges, ground, how far to the right it is drawn)] of the area's map, one for each of its levels;
+        read once. What isn't unpacked yet is empty. Levels stand side by side, each as high on the map as it lies."""
         if region not in self.maps:
-            try:
-                flat, edges = area_maps.outline(self.files[region])
-            except (KeyError, OSError, ValueError, struct.error, IndexError):
-                flat, edges = [], []
-            try:
-                ground = area_maps.beyond(area_maps.ground(region), flat)
-            except (OSError, ValueError, struct.error, IndexError):
-                ground = []
-            self.maps[region] = flat, edges, ground
+            pieces, end = [], None                      # end: where the level before ends on the right
+            for i in range(len(area_maps.levels(region))):
+                try:
+                    flat, edges = area_maps.outline(self.files[region], region, i)
+                except (KeyError, OSError, ValueError, struct.error, IndexError):
+                    flat, edges = [], []
+                try:
+                    ground = area_maps.beyond(area_maps.ground(region, i), flat)
+                except (OSError, ValueError, struct.error, IndexError):
+                    ground = []
+                xs = [p[0] for shapes in (flat, ground) for s in shapes for p in s] or [0]
+                right = 0 if end is None else end + LEVEL_GAP - min(xs)
+                end = max(xs) + right
+                pieces.append((*([tuple((x + right, z) for x, z in s) for s in shapes] if right else shapes
+                                 for shapes in (flat, edges, ground)), right))
+            self.maps[region] = pieces
         return self.maps[region]
+
+    def placed(self, p):
+        """(x, z) on the chosen area's map of a place (x, z, height): on the drawing of its own level."""
+        return p[0] + self.shape(self.area)[area_maps.level_of(self.area, p[2])][3], p[1]
 
     def look_for_maps(self, _=None):
         """The tab comes into view: if the area had no map, Setup may have unpacked it meanwhile."""
@@ -416,12 +532,12 @@ class TrackerTab(ttk.Frame):
             c.delete("all")
             self.floor = None
             return
-        flat, edges, ground = self.shape(self.area)
+        pieces = self.shape(self.area)
+        flat, edges, ground = ([s for piece in pieces for s in piece[k]] for k in range(3))
         spots = [(self.seed.places[k["name"]], k["name"]) for k in self.seed.areas[self.area] if k["name"] in self.seed.places]
         # the size counts every check, so the map doesn't move when done ones are hidden
         doors = self.seed.doors.get(self.area, [])
-        points = [p for t in flat or ground for p in t] + [d.place for d in doors] + [self.seed.places[k["name"]] for k in self.seed.areas[self.area]
-                                                 if k["name"] in self.seed.places]
+        points = [p for t in flat or ground for p in t] + [self.placed(p) for p in [d.place for d in doors] + [p for p, _ in spots]]
         wide, high = c.winfo_width(), c.winfo_height()
         # the ground is thousands of shapes: as long as it would come out the same, only what lies on it is drawn again
         floor = self.seed, self.area, self.shape(self.area), wide, high, theme.dark
@@ -442,7 +558,8 @@ class TrackerTab(ttk.Frame):
         scale = min((wide - 2 * margin) / (max(xs) - min(xs) or 1), (high - 2 * margin) / (max(zs) - min(zs) or 1))
         left = (wide - scale * (max(xs) + min(xs))) / 2
         top = (high - scale * (max(zs) + min(zs))) / 2
-        self.at = at = lambda p: (left + scale * p[0], top + scale * p[1])
+        at = lambda p: (left + scale * p[0], top + scale * p[1])
+        self.at = lambda p: at(self.placed(p))      # of a place (x, z, height)
         for g in ground if fresh else ():
             color = shade("ground" if flat else "floor")
             c.create_polygon(*(v for p in g for v in at(p)), fill=color, outline=color, tags="ground")
@@ -450,10 +567,16 @@ class TrackerTab(ttk.Frame):
             c.create_polygon(*(v for p in t for v in at(p)), fill=shade("floor"), outline=shade("floor"), tags="ground")
         for a, b in edges if fresh else ():
             c.create_line(*at(a), *at(b), fill=shade("edge"), tags="ground")
+        if len(pieces) > 1:
+            for (name, *_), piece in zip(area_maps.levels(self.area), pieces):
+                own = [p for t in piece[0] or piece[2] for p in t]
+                if own:
+                    x, y = at(((min(p[0] for p in own) + max(p[0] for p in own)) / 2, max(p[1] for p in own)))
+                    c.create_text(x, min(y + 4, high - 18), anchor="n", text=name, font=("", 10, "bold"), fill=shade("words"), tags="mark")
         for d in doors:
-            self.draw_door(d, *at(d.place), wide)
+            self.draw_door(d, *self.at(d.place), wide)
         for p, name in spots:
-            x, y = at(p)
+            x, y = self.at(p)
             near = next((m for m in self.marks if abs(m[0] - x) < SAME_MARK and abs(m[1] - y) < SAME_MARK), None)
             if near:
                 near[2].append(name)
@@ -498,8 +621,8 @@ class TrackerTab(ttk.Frame):
         c.delete("me")
         if not (self.me and self.at and self.me[0] == self.area):
             return
-        _, x, z, facing = self.me
-        px, py = self.at((x, z))
+        _, x, z, height, facing = self.me
+        px, py = self.at((x, z, height))
         turn = math.radians(facing)
         ahead, side = (math.sin(turn), math.cos(turn)), (math.cos(turn), -math.sin(turn))
         points = [(px + a * ahead[0] + s * side[0], py + a * ahead[1] + s * side[1]) for a, s in ((12, 0), (-8, 7), (-4, 0), (-8, -7))]

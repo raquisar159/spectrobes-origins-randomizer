@@ -77,7 +77,7 @@ class Held:
 
 
 def places(db, table):
-    """{check: (x, z)} on the area's map. Checks without one fixed place (story gifts) are left out."""
+    """{check: (x, z, height)} on the area's map. Checks without one fixed place (story gifts) are left out."""
     rows = {r["source"].split(";")[0]: r["where"] for r in items.script_rows(db)}
     spots, out = {}, {}
     for loc in table["locations"]:
@@ -91,7 +91,7 @@ def places(db, table):
             found = set(re.findall(r"\((-?\d+), (-?\d+), (-?\d+)\)", rows.get(loc["source"], "")))
             at = [float(v) for v in found.pop()] if len(found) == 1 else None
         if at:
-            out[loc["name"]] = (at[0], at[2])
+            out[loc["name"]] = (at[0], at[2], at[1])
     return out
 
 
@@ -128,17 +128,18 @@ def children(mem, bag, fossil_rows, child_rows):
 
 
 class DoorNotes:
-    """Which shuffled doors the player has been through, per seed, and whether the tab shows where they lead (`show`).
+    """Which shuffled doors the player has been through, per seed, and two tick boxes of the tab: whether it shows where
+    they lead (`show`) and where the story goes next (`story`, off until the player wants it).
     Kept in a file, so they are still there after a restart. The window and its thread both use it."""
 
     def __init__(self, path):
         self.path, self.lock = Path(path), threading.Lock()
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
-            self.show = bool(data["show"])
+            self.show, self.story = bool(data["show"]), bool(data.get("story", False))
             self._used = {str(k): [str(d) for d in v] for k, v in data["used"].items()}
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            self.show, self._used = True, {}
+            self.show, self.story, self._used = True, False, {}
 
     def used(self, seed):
         with self.lock:
@@ -155,18 +156,23 @@ class DoorNotes:
             self.show = bool(show)
             self._write()
 
+    def set_story(self, story):
+        with self.lock:
+            self.story = bool(story)
+            self._write()
+
     def _write(self):
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             new = self.path.with_name(self.path.name + ".new")      # so a crash never leaves half a file
-            new.write_text(json.dumps({"show": self.show, "used": self._used}, indent=1), encoding="utf-8")
+            new.write_text(json.dumps({"show": self.show, "story": self.story, "used": self._used}, indent=1), encoding="utf-8")
             new.replace(self.path)
         except OSError:
             pass            # they are still known until the window closes
 
 
 class Door:
-    """One way out of an area. place: (x, z); to: the region it leads to; id: None if it leads where it always
+    """One way out of an area. place: (x, z, height); to: the region it leads to; id: None if it leads where it always
     does, else the shuffled door's name (a door and the way back to it share one: whoever knows one knows both)."""
 
     def __init__(self, place, to, id):
@@ -246,7 +252,7 @@ class Seed:
                 self.areas.setdefault(area, [])         # shown for its doors, also without a check
             box = stages[area].box(trigger)
             if box:
-                place = box[2][0], box[2][2]
+                place = box[2][0], box[2][2], box[2][1]
                 known = out.setdefault(area, [])
                 if not any(d.to == to and abs(d.place[0] - place[0]) + abs(d.place[1] - place[1]) < 1 for d in known):
                     known.append(Door(place, to, name))     # the same door can be listed once per version of an area
@@ -297,15 +303,15 @@ class Seed:
             self.last = region
 
     def where(self, mem):
-        """(region, x, z, the way he faces in degrees: 0 = +z, 90 = +x) of the played character, or None."""
+        """(region, x, z, height, the way he faces in degrees: 0 = +z, 90 = +x) of the played character, or None."""
         state, (area, _), _ = ram.stage_state(mem)
         if state != ap_game.IN_AREA:
             return None
         try:
-            x, _, z = struct.unpack(">3f", mem.read(ram.find_position(mem), 12))
+            x, y, z = struct.unpack(">3f", mem.read(ram.find_position(mem), 12))
         except ram.PositionNotFound:
             return None
-        return logic.region_of(self.stages.get(area)), x, z, ram.facing(mem)
+        return logic.region_of(self.stages.get(area)), x, z, y, ram.facing(mem)
 
     @staticmethod
     def playing(mem):

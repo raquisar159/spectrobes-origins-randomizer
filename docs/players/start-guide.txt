@@ -115,6 +115,7 @@ reason, don't switch to a newer version of the program halfway.
 GOOD TO KNOW
 
   - The Tracker tab shows which places you can reach now, with maps.
+    Lost? Tick "Show where the story goes next" there.
   - Stuck? "Open output folder" has spoiler.txt, a list of where everything is.
   - Dig spots that sparkle red hold something you need, or a Lost Memo.
     Turquoise ones hold something useful.

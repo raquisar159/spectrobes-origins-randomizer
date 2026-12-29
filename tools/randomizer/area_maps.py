@@ -6,6 +6,7 @@ What it does:
   draws the checks on it. ground(STAGE) gives everything the player can stand on, from the area's
   collision file: the game leaves side rooms and hidden corners off its own minimap, and many checks
   are there. On its own this lists every area's map, or one area's size.
+  An area whose floors lie on top of each other (LEVELS) can be read level by level: levels(STAGE).
 
 How to run (from the project folder):
   python tools/randomizer/area_maps.py              every area: triangles and size, or "no map"
@@ -26,6 +27,11 @@ from collections import Counter
 from randomizer.gamedata import GAME, stage_hit_path, stage_list
 
 NUMBERS = "BbHhf"                   # how a point's numbers are stored, by format number
+# Areas with floors on top of each other, highest first: (name, lowest height in the game, lowest height in the map file).
+# The two heights differ: the map file has its levels closer together. Desert Ruins 5 has its entrance at 0, most of
+# the upper level at -80 and the lower one at -157. It is the only area where checks lie over or under another floor.
+LEVELS = {"MEN_ISEKI_E": (("Upper level", -118, -50), ("Lower level", float("-inf"), float("-inf")))}
+ONE_LEVEL = (("", float("-inf"), float("-inf")),)
 STEEP = 0.2                         # ground leaning more than this (the height of its normal) is a cliff side
 QUADS, TRIANGLES, STRIP, FAN = 0x80, 0x90, 0x98, 0xA0
 FACE = struct.Struct(">16x16f64x")   # a ground or wall polygon: three corners and the normal, one per row, a fourth corner down the last column
@@ -140,9 +146,23 @@ def _shape(b, o, points):
     return out
 
 
-def outline(path):
-    """(triangles, edges) of a minimap file as (x, z) points: edges are the lines only one triangle has."""
-    flat = [tuple((round(p[0], 2), round(p[2], 2)) for p in t) for t in triangles(Path(path).read_bytes())]
+def levels(stage):
+    """The area's levels, highest first, as (name, lowest height in the game, lowest height in the map file)."""
+    return LEVELS.get(stage, ONE_LEVEL)
+
+
+def level_of(stage, y, column=1):
+    """The number of the level (0 = the highest) that height y belongs to. column 2: y is a height in the map file."""
+    return next(i for i, level in enumerate(levels(stage)) if y >= level[column])
+
+
+def outline(path, stage=None, level=0):
+    """(triangles, edges) of a minimap file as (x, z) points: edges are the lines only one triangle has.
+    stage, level: only that level of the area."""
+    solid = triangles(Path(path).read_bytes())
+    if len(levels(stage)) > 1:
+        solid = [t for t in solid if level_of(stage, sum(p[1] for p in t) / 3, 2) == level]
+    flat = [tuple((round(p[0], 2), round(p[2], 2)) for p in t) for t in solid]
     flat = [t for t in dict.fromkeys(flat) if len(set(t)) == 3]
     sides = Counter(tuple(sorted(s)) for a, c, d in flat for s in ((a, c), (c, d), (d, a)))
     return flat, [s for s, n in sides.items() if n == 1]
@@ -166,15 +186,17 @@ def ground_faces(hit):
 
 
 @functools.cache
-def ground(stage):
-    """The area's walkable ground as polygons of (x, z) points; nothing if it isn't unpacked. Shared: don't change it."""
+def ground(stage, level=None):
+    """The area's walkable ground as polygons of (x, z) points; nothing if it isn't unpacked. Shared: don't change it.
+    level: only that one of its levels."""
     for stg, txt in stage_list():
         if Path(stg).stem.removeprefix("STAGE_") == stage:
             path = GAME / "STAGE" / "Hit" / (stage_hit_path(txt) or "none")
             if not path.is_file():
                 return []
             return [tuple((x, z) for x, _, z in corners)
-                    for corners, normal in ground_faces(path.read_bytes()) if abs(normal[1]) >= STEEP]
+                    for corners, normal in ground_faces(path.read_bytes()) if abs(normal[1]) >= STEEP
+                    and (level is None or level_of(stage, sum(y for _, y, _ in corners) / len(corners)) == level)]
     return []
 
 

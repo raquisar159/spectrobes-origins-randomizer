@@ -2,7 +2,7 @@
 
 The second tab of `Randomizer.pyw`: a map and list of the checks, and which of them are done or reachable. It needs no Archipelago server.
 
-Tools: randomizer/tracker_tab.py, randomizer/check_tracker.py, randomizer/area_maps.py | See also: [settings-window.md](settings-window.md), [logic.md](logic.md), [archipelago-world.md](../archipelago/archipelago-world.md)
+Tools: randomizer/tracker_tab.py, randomizer/check_tracker.py, randomizer/area_maps.py, randomizer/story_areas.py | See also: [settings-window.md](settings-window.md), [logic.md](logic.md), [archipelago-world.md](../archipelago/archipelago-world.md)
 
 Not to be confused with the key-item tracker inside the game (`tracker.py`, [menus.md](../game/menus.md)).
 
@@ -13,10 +13,15 @@ Not to be confused with the key-item tracker inside the game (`tracker.py`, [men
   the checks of that colour: a green 5 becomes 4 when one is done. Clicking a mark selects its checks in the list.
   A small yellow "!" on a mark: at least one of its checks can be reached but needs a child Spectrobe the search team doesn't have; the list says which.
   Paler floor is walkable ground the game leaves off its own map: side rooms and hidden corners, often a Stone Marker's.
-- **List:** each check by its readable name ([names.md](names.md)), as *Reachable now*, *After more story*, *Not yet* (with what it needs, e.g. "first get a child: Water") or *Done* (with the
-  item it held). An item is never shown before its check is done, and nothing says where to find one.
+- **List:** each check by its readable name ([names.md](names.md)), in the colour of its state: *Reachable now*, *After more story* (it says so), *Not yet* (with what it
+  needs, e.g. "first get a child: Water") or *Done* (with the item it held). The key above explains the colours. An item is never shown before its check is done, and nothing says where to find one.
 - *Show the area I'm in* follows the player from area to area; *Hide done checks* and *Only what I can reach now* shorten list and map.
-- **You:** a pink arrow, pointing the way the player faces, updated five times a second.
+- **You:** a pink arrow, pointing the way the player faces, updated five times a second. The same arrow stands before your own area in the
+  list, also while you look at another one, with "You are in ..." above it. An area without checks (the ship), or in a planet that is folded
+  up, gives it to the planet. During a story scene it stays where you were.
+- **Where the story goes next:** *Show where the story goes next*, off until ticked and remembered, puts a purple flag before the area that
+  moves the story on, and a line such as "Story: next in Thunder Crag (Doldogo)." above the list. It names the area only, never a door that leads there.
+- **Two levels:** Desert Ruins 5 is drawn as *Upper level* and *Lower level* side by side, each with its own marks (*Maps*, below).
 - **Doors:** a brown doorway per way out, with the area behind it. A shuffled door shows "?" until the player has been through it, from
   either side. Clicking a door with a name shows that area. *Show where used doors lead* turns the names of
   shuffled doors off, for players who map them on their own; used doors are still remembered, so turning it on again shows them all.
@@ -49,6 +54,9 @@ Not to be confused with the key-item tracker inside the game (`tracker.py`, [men
   evolved, for example). At Icicle Cavern's ten deposits it says "a flying Water child". The team, the Lab slots, the bag and the Lab's fossils are read each second (`children`); the fossils may also hold a block with
   only minerals (number 35, skipped). Any child of the team counts, not only the one that is out: the player can call another one while walking.
   Kotetsu's shield gift names the species he still wants to see (story line 13). Log book checks get no note: they are the awakening itself.
+- **The next story area:** `story_areas.py`, a table read from the game's scripts: the area whose event moves each step on. Four kinds of step
+  are set by hand (`BY_HAND`): after the talk that sends you to another planet it names that planet's landing area; 3.2.0 names Frozen Cave,
+  whose far side has the event; 3.5.0 is "open any Stone Marker"; at 7.4.1 walking into the ship is enough.
 - **The player:** `game_ram.find_position` and `facing`; story versions of an area count as that area.
 - **A used door:** the area before, the area now and the entrance the game put the player at (stage manager) must all fit one shuffled
   door, so the ship, story moves, warps and loading a save don't count. The entrances come from `warp_shuffle.exit_changes`, as in the
@@ -60,6 +68,7 @@ Not to be confused with the key-item tracker inside the game (`tracker.py`, [men
   another seed without playing it shows the wrong items. An Archipelago build and its saves are recognised.
 - 44 of the 69 gifts have no one place (story scenes, people who move): they are in the list only.
 - A door used while the randomizer's window is closed isn't noticed: go through it once more.
+- The story flag stops at the last boss: what comes after it isn't followed. The Krawlosphere has no checks and so no row: only the line names it.
 - Two saves of the same seed share their used doors.
 - Items and weapons given by cheats look like found ones, so more checks can show as reachable.
 - It is as strict as the logic table: at the very start it calls the rice balls in The Stuffed Belly reachable, though the
@@ -73,3 +82,11 @@ The paler ground is the area's collision floor (`area_maps.ground`). It stands i
 
 The maps of Slayso and Desert Ruins 4 to 6 (22 areas) have files ending in `_mmap` or `_map`, not `minimap`. Each piece of a map has its own
 place, turn and size, which must be applied.
+
+**Floors on top of each other:** `area_maps.LEVELS` names the heights at which such an area is cut. Its levels are drawn side by side at one
+scale, and each check, door and the player goes to the level of its own height. Where the stairs join the levels isn't shown.
+- Only Desert Ruins 5 (`MEN_ISEKI_E`) needs it: no other area has checks where two floors lie more than 60 apart, except three spots in Glacier
+  Valley at a cliff's edge above the valley floor, where the map is clear as it is.
+- Desert Ruins 4 also has two heights (0 and -78), but no room of its map lies on another. The six Ancient Devices cross over themselves and hold no checks.
+
+**Not verified in the game:** the arrow and the flag in the list, and the two levels.
