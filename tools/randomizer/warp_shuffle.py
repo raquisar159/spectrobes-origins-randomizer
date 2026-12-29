@@ -16,7 +16,7 @@ What it does:
       three walls (WALLS, ICE_CAVE) and, with early entry, three puzzles (PUZZLES). So no area is ever entered earlier than in the unchanged game;
     - unless early_entry_one_chapter or early_entry_no_limit is on: then only a door's own step counts
       (and two areas', KEEP_STEP), so many more doors change. What would break the story on an early visit is
-      held back (INNER, GUARDS), and logic counts some checks later (READY). Not verified in the game.
+      held back (INNER, GUARDS), and logic counts some checks later (READY).
 
 How to run (from the project folder):
   python tools/randomizer/randomize.py --warp-shuffle within_planet     a build with it
@@ -126,6 +126,12 @@ GUARDS = {
 }
 # Ice Ruins B2: the same for its puzzle (story line 4), whose first step is an "if" inside an event
 GUARDED_IF = "gmk_kog_iseki_b", ("story==", 4, 0, 0, 0), ("story>=", 3, 10, 0)
+# Desert Ruins 4: the four stair blocks that the colour wheels move. At each load the game raises them (state 9) and the event lowers two,
+# but no longer once the room is solved (its story line 8 at 1.0.0). After an early visit all four would then be down when the story leads
+# here, and one turn of each wheel, the usual solution, only builds half the stairs. So both also happen in the solved room:
+# (script, line 8 when solved, {(block, raised)}, the event, line 8 from which it now runs).
+STAIRS = ("gmk_men_iseki_d", ("story>=", 8, 1, 0, 0), {(block, 9) for block in (13, 14, 15, 16)},
+          "move_4_int", ("story>=", 8, 0, 1, 0))
 # ---- load zones ----
 
 def exit_changes(warps):
@@ -219,8 +225,35 @@ def _cond(s, c):
     return CONDITIONS[s.conds[c][0]][0]
 
 
+def always_run(s, cond, wanted):
+    """The setGimmickState commands `wanted` {(gimmick, state)} under "if not cond" of the parsed script s's event initialize now run
+    without the "if", right after it; returns how many."""
+    solved = s.conds[s.add_cond(*cond)]
+    unless = lambda c: _cond(s, c) == "not" and s.conds[s.conds[c][1][0]] == solved
+    start = next(block for ev, _, block in s.events if s.names[ev] == "initialize")
+    for at, c in enumerate(s.blocks[start]):
+        op, args = s.cmds[c]
+        if op == _op("if") and unless(args[0]):
+            inside = s.blocks[args[1]]
+            moved = [i for i in inside if s.cmds[i][0] == _op("setGimmickState") and tuple(s.cmds[i][1]) in wanted]
+            s.blocks[args[1]] = [i for i in inside if i not in moved]
+            s.blocks[start][at + 1:at + 1] = moved
+            return len(moved)
+    return 0
+
+
+def restart_stairs(s):
+    """STAIRS: the blocks of the parsed script s start the same way in the solved room as before it."""
+    _, solved, blocks, name, since = STAIRS
+    raised, lowers = always_run(s, solved, blocks), [i for i, (ev, _, _) in enumerate(s.events) if s.names[ev] == name]
+    if raised != len(blocks) or len(lowers) != 1:
+        raise SystemExit(f"{STAIRS[0]}: the stair blocks aren't where expected")
+    ev, _, block = s.events[lowers[0]]
+    s.events[lowers[0]] = (ev, s.add_cond(*since), block)
+
+
 def hold_story(load):
-    """Early entry: GUARDS and GUARDED_IF in place; returns {file: parsed script}. load(file) gives a script."""
+    """Early entry: GUARDS, GUARDED_IF and STAIRS in place; returns {file: parsed script}. load(file) gives a script."""
     out = {}
     for script, events in GUARDS.items():
         s = out[f"SCRIPT/{script}"] = load(f"SCRIPT/{script}")
@@ -231,6 +264,8 @@ def hold_story(load):
     s = out[f"SCRIPT/{script}"] = load(f"SCRIPT/{script}")
     if guard_if(s, cond, needs) != 1:
         raise SystemExit(f"{script}: expected one 'if {cond}'")
+    s = out[f"SCRIPT/{STAIRS[0]}"] = load(f"SCRIPT/{STAIRS[0]}")
+    restart_stairs(s)
     return out
 
 

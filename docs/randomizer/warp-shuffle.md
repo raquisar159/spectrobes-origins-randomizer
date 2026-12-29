@@ -86,6 +86,11 @@ What the build does so that an early visit can't break anything:
   boss rooms behind Green Ruins B1, Ice Ruins B2 and Fire Ruins B3, and the shield room behind Ice Cavern.
 - **Events that would move the story also ask for their step** (`GUARDS`, `GUARDED_IF`): the Great Desert's Shard room and vortex, the
   rooftop switches, and the first step of the puzzles in Green Ruins B1 and Ice Ruins B2. These puzzles rest until then.
+- **Desert Ruins 4's stairs start as on a first visit** (`STAIRS`), also once the room is solved. In the original game, pressing both roof
+  switches sets the room's story line 8 to 1.0.0. From then on `initialize` no longer raises the four stair blocks (gimmicks 13-16), and
+  `move_4_int` no longer lowers two of them, so all four start down. Each wheel flips two blocks (red 13 and 15, blue 13 and 16, yellow 14
+  and 16), so the usual solution, each wheel once, would then build only half the stairs. In a build without this fix, one more turn of the blue
+  wheel finishes them.
 - **Doors the game leaves open so early** (`OPEN_BEFORE`: Dyrus' Camp 1, Great Desert 7, Fire Ruins B2 1) are shut until their step.
 - **Logic counts some checks later** (`READY`): in six areas a wall or a resting puzzle is in the way until a step. The checks that can be
   reached from the front way in with every wall standing don't wait (`FREE`):
@@ -137,9 +142,13 @@ Nothing can be entered early before 1.7.0: Dawn Bridge is the first shuffled doo
   unchanged game; the shuffle itself only changes where a door leads.
 - The Great Desert's plates need A too, from the middle.
 
-**Not verified in the game:** the Great Desert's walks from each entrance to each door and its Shard room at its right step;
-Desert Ruins 2, 4, 5 and 6 at their right step after an early visit; whether a normal team can beat or run past the enemies
-met early; the story after 1.7.10 with early entry.
+**Enemies met early:** at story 2.1.0, a team of about level 10 can beat the level 17 enemies in Green Ruins B1's hall with the save point, which
+lies behind the walls. The level 27 enemies in Ice Ruins B2 are too strong for it. That fight starts only in the pit in the middle, not on the
+walkway above it. A lost fight puts you back at the floor's entrance, with the story unchanged.
+
+**Not verified in the game:** the story after 2.4.2 with early entry, and the walk from Doldogo through Ice Ruins B1 at 2.1 to 2.2; the Great
+Desert's own story steps after an early visit and its vortex; Desert Ruins 3 at its right step after both roof switches were pressed early;
+whether you can run from the pit's fight in Ice Ruins B2; the enemies in the part of Green Ruins B1 an early visitor can walk.
 
 ## What the story check can't see
 The logic checks that every story step's area can be reached. It can't see barriers that depend on something other than the
