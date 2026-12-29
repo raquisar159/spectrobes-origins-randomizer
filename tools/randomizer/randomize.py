@@ -46,7 +46,7 @@ Details (the features; not printed by --help):
                    pool and mix options. Not in FEATURES: run after them, for the final names.
   game fixes     - always on, no randomness: the bah_kazan_b Dark Crystal jam, and High Meadow's
                    Light Bridge that couldn't be seen (tools/randomizer/fixes.py).
-  mineral stack  - always on, no randomness: a Spectrobe eats several minerals at once (mineral_stack.py).
+  mineral stack  - always on, no randomness: a Spectrobe eats all minerals of a kind at once (mineral_stack.py).
   missable checks- always on: Neal's two Purple Mineral gifts stay offered after their chapter
                    (tools/randomizer/missables.py). --neal-once: the Doldogo one once in chapter 5 too.
                    The two Rice Ball gifts become checks (tutorial item + its box; tavern first talk,

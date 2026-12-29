@@ -195,12 +195,22 @@ and `game_code find Gear`.
 ## Minerals on the Incubator Room's floor
 - **The room holds exactly 30 minerals**, the game's own rule (`cmplwi 30` at `0x8011FB00`). The 31st first puts the oldest one
   back in the bag, so none are lost.
-- **A bite takes a pile** (always on, `tools/randomizer/mineral_stack.py`): a Spectrobe that eats a mineral also eats up to 4 more of the
-  same kind within 40 of it, as long as the game lets it eat. At level 100 it stops and the rest stays. Minerals dropped at a run
-  land about 35 apart. Evolve Minerals never stack.
+- **A bite takes all minerals of that kind in the room** (always on, `tools/randomizer/mineral_stack.py`), wherever they lie, so at most 30, as
+  long as the game lets the Spectrobe eat: at level 100, or when a bonus is full, it stops and the rest stays. Evolve Minerals never stack.
+- The first Spectrobe to bite gets them all, also when several are in the room.
 - One bite with its animation takes 6 to 7 seconds, however many minerals it takes.
 - Each mineral gives its own XP. The "16 EXP" numbers rise on top of each other, so three minerals still read 16, not 48.
-- Not verified in the game: five at once, and the stop at level 100.
+- What the game does with so many at once:
+  - A Spectrobe on its way to a mineral that is gone gives up and chooses another (`0x801D3720`). One already biting looks once more
+    whether it is still there, and then eats nothing (`0x801D2C38`).
+  - A mineral with flag 2 is one that no Spectrobe goes for; the stacking leaves it alone too. What sets the flag isn't known.
+  - The rising numbers come from a pool of 128 (`0x803BB748`), at most 4 for each mineral; the level-up messages have 24 places
+    (`0x801EEBFC`). With none free, the game leaves the number or the message out.
+- **Two Spectrobes in the room can leave minerals lying for a minute or more**, also without the stacking. Each mineral carries a number (`+8`, method
+  `+0x14`) that matched one of the two, and a Spectrobe only chooses minerals with its own number (`0x801D7634`). When that one stands still,
+  the other walks past them. Leaving the room and entering again helps. Why the first one stands still isn't known.
+- **Minerals left on the floor** should come back when you leave the room. Life Minerals don't, and Attack Minerals sometimes don't, also without
+  the stacking.
 
 ## Not known
 - How the game finds the next form (row + 1 or line byte).

@@ -539,6 +539,9 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x801C5CC0` | ItemModelRequest_Add | (request list, ItemModel index): adds one model to the area's load list | Ghidra | [fossils.md](../randomizer/fossils.md) |
 | `0x801CDA9C` | Swing_CheckStart | a swing starts: >1.8 g for 12 samples (remote) | disassembly + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x801CE270` | Swing_Direction | direction from the change over 3 samples: 1/2 vertical, 3/4 horizontal, 6 other | disassembly + live | [controls-and-lab.md](controls-and-lab.md) |
+| `0x801D2C38` | SpectrobeRoom_Bite | the bite in the Incubator room: looks whether the mineral is still there and has no flag 2, then calls the list's eat method; 0 if nothing was eaten | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x801D3720` | SpectrobeRoom_ApproachCheck | on the way to a mineral: 3 = give up (gone, flag 2, out of reach, or may not eat it) | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x801D7634` | SpectrobeRoom_ChooseMineral | nearest mineral a Spectrobe may eat; skips those with flag 2 | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x801DAC68` | DebugAlert_Show | empty (blr) in this build; called by debugAlert with (event, 180) | | [scripts.md](scripts.md) |
 | `0x801DACD0` | DebugAlert_Get | returns the DebugAlert singleton (r13-0x1778; DebugAlert.cpp) | | [scripts.md](scripts.md) |
 | `0x801E1E78` | Save_BuildFile | builds gmdt00.bin (0xAF40 bytes) for a save: game data at +0x04 (Save_WriteBlock), Wi-Fi state 0x806B3DF8 at +0x87FC (0x48), SakeRankings at +0x8848 (0x26F8); on a new game clears them instead | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
@@ -547,6 +550,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x801E872C` | Inventory_AddItem | adds one of item row r3 (likely name) | | [fossils.md](../randomizer/fossils.md) |
 | `0x801E8774` | Treasure_PickupModelId | (kind, number) -> pickup-model id of a dug-up item; fossil and Rock Block 0x10, gear and other key items 0x1C, Dark Crystal 0x1D; the Rock Block's `li r3,16` is at 0x801E88AC | Ghidra | [fossils.md](../randomizer/fossils.md) |
 | `0x801EBAF0` | SceneMemoryCheck_Ctor | "Checking Wii system memory..." (SceneDQCosmo.cpp), vtable 0x80643EE0; opens factory screen 0xB | | [menus.md](menus.md) |
+| `0x801EEBFC` | LabMessages_Add | puts a line (e.g. a level-up) in the Lab's message list, 24 places; dropped when full | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x801FD668` | ItemRow_Kind | ItemTable row's kind: first set field of +0x2C (0, weapon), +0x30 (1), +0x38..+0x44 (3-6), none -1 | Ghidra | [scripts.md](scripts.md) |
 | `0x801FDDFC` | AttackSlot_IsOn | reads an AttackTable row's per-slot flag (bytes 76-83)? | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x801FE430` | ArmRow_Property | ArmTable row byte +0x60: the weapon's Spectrobe property (1-5), 0 for none | Ghidra + ArmTable | [scripts.md](scripts.md) |
@@ -803,6 +807,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x803B67A8` | Stage_RequestSpawnAtSlot | records an enemy spawn at a spawn slot: (stage+8, &slot, mode), mode 1 = around the point; used by script commands popEnemy, addEnemyToPoint, addEnemyAroundPoint | Ghidra | [spawn-points.md](spawn-points.md) |
 | `0x803B68A0` | Spawn_PlaceRequest | asks for the place of one enemy; addEnemyAroundPlayer (0x8013DC40) calls it with mode 3, and 0x803B694C (its worker) adds the offset to the player's position | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x803B6A44` | Enemy_AddToPoint | enemy-side spawn function, once taken for the script command (that is `Script_addEnemyToPoint_cmd`, 0x8013DEB4); hooking it never ran for field enemies; Ghidra puts it inside `FUN_803B694C` | Ghidra + Dolphin | [cheats.md](cheats.md) |
+| `0x803BB748` | RisingNumbers_GetFree | a free one of the 128 rising numbers, or 0 | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x803BD640` | SakeRank_Clear | (block): zeroes 0x26F8 bytes (the ranking block, in RAM or in the file) | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
 | `0x803BD648` | SakeRank_Clear_End | last word of SakeRank_Clear (b memset); Archipelago builds go to our code here, which clears and then writes the seed mark into a new save | | [archipelago-world.md](../archipelago/archipelago-world.md) |
 | `0x803BD64C` | SakeRank_Record | (block, &r): ranking record r = block + 0x158 r | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
@@ -847,7 +852,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x80420C64` | IsWidescreen | returns 1 when the Wii is set to 16:9; the hit test then scales panes with flag 4 by 0.825 (`0x807859E8`) | main.dol + live | [menus.md](menus.md) |
 | `0x80426E70` | WPAD_ReceiveHandler | Wii Remote data arrives (our name); turns a remote off when its data hasn't changed for the idle limit (5 minutes) | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x80426F1C` | WPAD_idleCheck | the branch past the idle switch-off, taken when the limit is 0; test builds always take it | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
-| `0x8044EDE0` | MineralStack_Code | cave: a bite takes up to five minerals of a kind (mineral_stack.py) | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x8044EDE0` | MineralStack_Code | cave: a bite takes all minerals of a kind in the room (mineral_stack.py) | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x804DCCEC` | TeamSlots_Cave | team_bar.py: which frame of the six-frame search bar shows the active child (128 bytes) | ours | [team-slots.md](../randomizer/team-slots.md) |
 | `0x805931F0` | ResMdl_CalcFromMtxTable | goes through a model's matrix-to-bone table (MDL0 +0x4C, offset at +0x70); a wrong offset crashed it at +0x68 (our ring, name is ours)? | crash in play | [formats.md](formats.md) |
 | `0x80599348` | Layout_ScreenRect | (out, layout): four floats of the layout's screen rect (from layout +0x18/+0x1C); the pause menu copies them into its hit-box list +0x9A0 +4..+0x10 | | [menus.md](menus.md) |
