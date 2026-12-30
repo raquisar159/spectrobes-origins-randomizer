@@ -84,7 +84,7 @@ the battle lock's two rewritten functions ([team-slots-lock.md](team-slots-lock.
 - **Limits:** five slots at most, and only the English (US) screens.
 - **Known limit:** the Lab's "at least one child" rule looks only at places 0-2, so with children only in slots 4 and 5 you can't leave the Lab.
 - Not verified in the game: two own fighters out at once (the fix leaves that case as it was, by reading the code), releasing a child from an
-  extra slot, a copy sent by another Archipelago player, and the whole story with five children.
+  extra slot, and the whole story with five children.
 
 ## The item
 - **Search Team Slot**, ItemTable row 58, two copies, both *useful*: nothing in the logic needs one. `item_counts.py` counts it under its own row, and place 9

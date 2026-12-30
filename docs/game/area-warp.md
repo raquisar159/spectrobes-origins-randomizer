@@ -197,7 +197,8 @@ Desert ruin roofs (56-61): their switch moves the story on with no step check. T
 at the wrong time (shut exits, a barrier at the lift); only a direct warp gets there.
 
 **The warp shuffle** keeps an area shut until the game's own first step for it and doesn't move arenas, event
-stages, landing areas, Slayso, Krawlosphere or roofs. Awakening Pool always lies behind Mt. Awakening.
+stages, landing areas, Slayso, Krawlosphere or roofs. Awakening Pool can lie behind another door than Mt. Awakening's, so its script then waits for
+7.2.6 ([warp-shuffle.md](../randomizer/warp-shuffle.md), *The Awakening Pool*).
 Only `warp_now.py` can do harm.
 
 ## A save with another planet's story

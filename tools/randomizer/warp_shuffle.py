@@ -35,6 +35,8 @@ Details:
   Desert ruin doors: opening one = its gimmick n to 181 and the lift cover 16+n to 6, as men_sabaku
   does. Never in the section of that door's own puzzle (OWN_PUZZLE): 181 there means "solved" and
   moves the story on (gmk_men_sabaku, IsekiAGimmickEnd).
+  The game's own talks that turn the player back at a door rest while it leads elsewhere (TURN_BACK), and an
+  early look at the Awakening Pool doesn't skip Mt. Awakening (POOL_IF).
   A step that the story takes when you walk through a door (TRIGGERS, atExit in the scripts) still
   comes from that door, wherever it leads; so nothing behind it may wait for a later step.
 """
@@ -100,6 +102,17 @@ ICE_CAVE = ("KOG_KUREBASU", 1), "3.3.3", ("03Kogoeria/STG3_05_KUREBASU.HIT", "AR
 # unchanged game. With the shuffle that area's door can be elsewhere, so they start anywhere in the area:
 # {event: story step} of this script.
 TALKS_ANYWHERE = "SCRIPT/dol_taizyu_group_talk", {"putTalk03": "2.3.0", "putTalk04": "2.4.0"}
+
+# Doors where the game's own "don't go in there" talk turns the player back while the story is elsewhere. With another area
+# behind the door the story can need just that way (Glacier Valley behind Kamtoga's house door at 3.3.0: stuck
+# for good), so the talk's event then never runs: door -> (script, event). The desert's keeps him from its camp gate in 4.16.
+TURN_BACK = {
+    ("KOG_TYAKURIKU", 2): ("kog_tyakuriku_group_talk", "DoNotEnterKamtogaHouse"),
+    ("MEN_SABAKU", 7): ("men_sabaku_group_talk", "DoNotEnterCamp"),
+}
+# Awakening Pool: each load in section 7.2 ends that section, so a player who came by another door skipped all of Mt. Awakening.
+# Mt. Awakening's last talk ends it too, so the pool's own "if" now waits for a step that talk has passed.
+POOL_IF = "wii_kyokugen", ("section==", 0, 7, 2), ("story>=", 7, 2, 6)
 
 # ---- early entry only ----
 # Puzzles that don't react before their step: the same line, in a zone like those of WALLS. It stops where the puzzle starts.
@@ -269,6 +282,26 @@ def hold_story(load):
     return out
 
 
+def let_through(load, warps):
+    """TURN_BACK (at the doors that lead elsewhere) and POOL_IF in place; returns {file: parsed script}."""
+    out = {}
+    for door, (script, name) in TURN_BACK.items():
+        if warps[door] == VANILLA[door]:
+            continue
+        s = out[f"SCRIPT/{script}"] = load(f"SCRIPT/{script}")
+        never = s.add_cond("story==", 0, 99, 99, 99)        # as the game's own scripts write it
+        found = [i for i, (ev, _, _) in enumerate(s.events) if s.names[ev] == name]
+        if len(found) != 1:
+            raise SystemExit(f"{script}: {len(found)} events named {name}, expected 1")
+        ev, _, block = s.events[found[0]]
+        s.events[found[0]] = (ev, never, block)
+    script, cond, needs = POOL_IF
+    s = out[f"SCRIPT/{script}"] = load(f"SCRIPT/{script}")
+    if guard_if(s, cond, needs) != 1:
+        raise SystemExit(f"{script}: expected one 'if {cond}'")
+    return out
+
+
 def area_scripts(stage):
     """The script files of an area (its own, its talks, its gimmicks): ["SCRIPT/<name>", ...]."""
     name = stage.lower()
@@ -401,6 +434,7 @@ def warp_shuffle(db, seed, mode, log, doors=None, early=None):
     patches = {**door_patches(warps, early), **inner_patches(warps, early)}
     if early:
         scripts.update(hold_story(load))
+    scripts.update(let_through(load, warps))
     for (stage, n), since in patches.items():   # first the game's own opening commands, then ours
         for rel in area_scripts(stage) if since else ():
             s = load(rel)

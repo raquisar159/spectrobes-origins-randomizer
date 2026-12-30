@@ -91,4 +91,4 @@ Pink Minerals), with card-code items off:
 - An older seed keeps its own build, so nothing changes there.
 - An older save in a new build: full slots stay open until they are emptied, then they shut.
 
-A copy that comes from another Archipelago player, and a whole game with the option on, are not verified in the game.
+A whole game with the option on is not verified in the game.

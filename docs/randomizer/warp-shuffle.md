@@ -81,7 +81,7 @@ once the shuffle is on.
 | `across_planets` | 16.4 (3.4) | 29.9 (17.1) | 32.5 (22.6) |
 
 What the build does so that an early visit can't break anything:
-- **Two areas keep their step** (`KEEP_STEP`): Master's Cave (1.8.0) and the Awakening Pool (7.2.6). Each door also keeps its own step.
+- **Two areas keep their step** (`KEEP_STEP`): Master's Cave (1.8.0) and the Awakening Pool (7.2.0; more in *The Awakening Pool*). Each door also keeps its own step.
 - **Ways into the story's places stay shut** until their step, with the partner's line (`INNER`): the six ruins' rooftops, the
   boss rooms behind Green Ruins B1, Ice Ruins B2 and Fire Ruins B3, and the shield room behind Ice Cavern.
 - **Events that would move the story also ask for their step** (`GUARDS`, `GUARDED_IF`): the Great Desert's Shard room and vortex, the
@@ -148,10 +148,29 @@ Nothing can be entered early before 1.7.0: Dawn Bridge is the first shuffled doo
 **Enemies met early:** at story 2.1.0, a team of about level 10 can beat the level 17 enemies in Green Ruins B1's hall with the save point, which
 lies behind the walls. No enemies were met in the part of Green Ruins B1 an early visitor can walk. The level 27 enemies in Ice Ruins B2 are too
 strong for such a team. That fight starts in the middle of the floor you arrive on, at about (92, 22), so you can walk straight into it; on the
-walkway above it no fight starts. A lost fight puts you back at the floor's entrance, with the story unchanged.
+walkway above it no fight starts. Its zone is a slanted band across the room from the north to the south wall: the shut north door can be reached
+without a fight, the ways west of the band can't, and you can't run from the fight. A lost fight puts you back at the floor's entrance, with the story
+unchanged, so it is no trap.
 
-**Not verified in the game:** the story after 3.3.0 with early entry; Desert Ruins 4, 5 and 6 being uncovered in the Great Desert after an early
-visit; whether a normal team can run from the fight in Ice Ruins B2, or walk round it.
+**Not verified in the game:** the story after 7.5.2 with early entry, and the insides of the desert ruins at their own steps after an early visit.
+
+## Talks that turn the player back
+Some of the game's own talks put Rallen back in front of a door while the story is elsewhere. With another area behind that door, the
+story can need just that way. Each of these two events never runs while its door leads elsewhere (`TURN_BACK`):
+
+| Door | Event | Turns back | Without the fix |
+|---|---|---|---|
+| Kamtoga's house, `KOG_TYAKURIKU` exit 2 | `DoNotEnterKamtogaHouse` ("I'm not going to ask for his help, and that's final!") | after 3.2.13 and before 3.3.7 | the player is stuck for good if Glacier Valley lies there, which the story needs at 3.3.0: 10 to 38 of 100 seeds, depending on the options, with or without early entry |
+| Great Desert's camp gate, `MEN_SABAKU` exit 7 | `DoNotEnterCamp` | all of section 4.16 | by the script, stuck too if the Shard Pedestal's room lies outside the desert: 0 to 4 of 100 seeds, only `across_planets` |
+
+- The fix changes no seed's doors or logic, but it is part of the built game: a game built without it still turns the player back.
+- The other events of this kind are harmless (scripts read): Haven Village and the landing areas have no shuffled doors, and in Master's Cave (1.8)
+  and Dyrus' Camp (4.1.8, 4.8.5) the story goes on in that same area.
+
+## The Awakening Pool
+Its script ends section 7.2 at every load. Reached by another door than Mt. Awakening's, it took the story from 7.2.0 to 7.3.2 and
+skipped all of Mt. Awakening. Mt. Awakening's last talk ends the section itself, so with the shuffle on the pool's own line waits for 7.2.6
+(`POOL_IF`): an early visit changes nothing, and the pool's story starts at 7.3.0.
 
 ## What the story check can't see
 The logic checks that every story step's area can be reached. It can't see barriers that depend on something other than the
