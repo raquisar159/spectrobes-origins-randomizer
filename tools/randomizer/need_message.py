@@ -24,6 +24,8 @@ Notes:
   Why the re-arm event waits for talkedTo (the partner's last talk is over): without it the line
   was armed again about a second into the talk, with the player still in the box, and was said again
   on closing the bubble (why playerIn reads false during a talk isn't known).
+  Why awake(): at 1.3.6 and 1.4.0 Haven Village puts Jeena to sleep (sleepActor(1)). A line of hers at the bridge
+  gate would then never come up, and Rallen could never move again. So nothing is said then.
   The line says "We need ...": it is right whether the player is Rallen or Jeena.
 """
 import math
@@ -134,6 +136,11 @@ def set_line(db, talk, text, lines_now=1):
     OUT_FILES[names[0]], OUT_FILES[names[1]] = set_string(*files, string_id, text)
 
 
+def awake(s):
+    """Condition of script s: the partner can talk. A talk bound to a sleeping one never starts and holds Rallen for good."""
+    return s.add_cond("not", s.add_cond("actorAsleep", PARTNER))
+
+
 def add_event(s, name, zone, around, condition, item, talk):
     """The line that names a missing item. condition: a condition index of s that holds when the way
     would be open with the item; the rest as in add_line."""
@@ -144,9 +151,9 @@ def add_event(s, name, zone, around, condition, item, talk):
 def add_line(s, name, zone, around, condition, talk):
     """Add a message event and its re-arm event to the parsed area script s. zone: where the line is
     said; around: a zone the player must also leave before it is said again (or None); condition: a
-    condition index of s that holds when the line is true. Never said in a fight."""
+    condition index of s that holds when the line is true. Never said in a fight or while the partner sleeps."""
     both = lambda a, b: s.add_cond("and", a, b)
-    calm = s.add_cond("not", s.add_cond("inBattle"))
+    calm = both(s.add_cond("not", s.add_cond("inBattle")), awake(s))
     s.add_event(name, both(s.add_cond("playerEntered", zone), both(condition, calm)),
                 [s.add_cmd("bindTalkAuto", PARTNER, talk)])       # an event switches off when it fires
     said = s.events[-1][0]

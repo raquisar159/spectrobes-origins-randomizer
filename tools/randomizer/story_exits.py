@@ -6,7 +6,7 @@ What it does:
   opens (docs/game/key-items.md, Story-step area gates) now needs the story step AND a Shard:
     - every command in the area's scripts that opens the door (openExit, the door's gimmick
       states) is wrapped in "if itemCount>(Shard, 0)", with the closed state in the else;
-    - initialize ends with "if you own the Shard: switch off the live event, else closeExit(n)";
+    - initialize ends with "if you own the Shard (and it opened the exit): switch off the live event, else closeExit(n)";
     - a new live event "when you own the Shard, the story step is reached and initialize has
       run" opens the exit and the door, so a Shard that arrives mid-visit works at once;
     - a second new event: walk up to the exit when only the Shard is missing, and your partner
@@ -32,7 +32,9 @@ Details:
   model is off in both states and the script always sets 36, so show_boulder() turns it on. Gimmick 0
   there is a fossil and gimmick 2 the crevasse cover, which follows the story only;
   BAH_KAZAN_A: the talk at 6.1.4 opens the exit as well, in its own script (Gate.also);
-  KOG_ISEKIMAE door = gimmick 0 (17 shut, 18 opening, 19 open), also opened mid-visit by battleEnd.
+  KOG_ISEKIMAE door = gimmick 0 (17 shut, 18 opening, 19 open), also opened mid-visit by battleEnd (3.7.1). The story goes on
+  from 3.7.2 to 3.8.0 only once the door has opened (battleEndTalk), and initialize keeps it shut before 3.8; so the live event
+  opens it from 3.7.2 on, also for a player who comes back with the Shard (Gate.loaded). Without this, beating the boss there without the Shard would be a dead end.
 """
 import struct
 import sys
@@ -67,6 +69,8 @@ class Gate:
     front: tuple = None # where the message is said if a door stops the player before the exit's sign box:
                         # (.HIT file, event zone number, its box, door's middle, facing, half width, depth);
                         # zone number None: the exit's own sign box, reshaped, with a new zone on it
+    loaded: tuple = None    # when initialize itself opens the exit, if that is later than `opened`
+    door: tuple = ()        # with `loaded`: the door's gimmick and its states "opening" and "open"; the live event leaves those alone
 
 
 GATES = [
@@ -86,10 +90,11 @@ GATES = [
          {("setGimmickState", (1, 36)): ("setGimmickState", (1, 35))},
          (("openExit", (1,)), ("setGimmickState", (1, 36))), by_story=True, early=True,
          front=("03Kogoeria/STG3_05_KUREBASU.HIT", None, "AREA_02_NAME", (569, 160, -138), 247, 28, 40)),  # GM_WALL_01
-    Gate(*SHARD_GATES[3], "kog_isekimae", ("not", "section<", (0, 3, 8)),
+    Gate(*SHARD_GATES[3], "kog_isekimae", ("not", "story<", (0, 3, 7, 2)),
          {("openExit", (1,)): None, ("setGimmickState", (0, 19)): ("setGimmickState", (0, 17)),
           ("setGimmickState", (0, 18)): None},
          (("setGimmickState", (0, 18)), ("openExit", (1,))),
+         loaded=("not", "section<", (0, 3, 8)), door=(0, 18, 19),
          front=("03Kogoeria/STG3_08_ISEKI.HIT", 0, "EV_01", (7, 168, 186), 90, 60, 35)),    # GM_WALL_01
     Gate(*SHARD_GATES[4], "bah_kazan_a", ("not", "story<", (0, 6, 1, 3)),
          {("openExit", (1,)): None},
@@ -171,8 +176,10 @@ def patch_gate(s, g):
     have, wrapped = wrap_opening(s, g, g.script)
     # the live event, then initialize's last lines (they name the event)
     init = _event_id(s, "initialize")
-    cond = s.add_cond("and", have, s.add_cond("and", _cond(s, g.opened),
-                                              s.add_cond("not", s.add_cond("eventEnabled", init))))
+    ready = _cond(s, g.opened)
+    for state in g.door[1:]:
+        ready = s.add_cond("and", ready, s.add_cond("not", s.add_cond("gimmickState==", g.door[0], state)))
+    cond = s.add_cond("and", have, s.add_cond("and", ready, s.add_cond("not", s.add_cond("eventEnabled", init))))
     s.add_event(f"{EVENT_NAME}{g.exit}", cond, [s.add_cmd(n, *a) for n, a in g.live])
     live_id = s.events[-1][0]
     s.blocks.append([s.add_cmd("disableEvent", live_id)])
@@ -180,7 +187,8 @@ def patch_gate(s, g):
     s.blocks.append([s.add_cmd("closeExit", g.exit)])
     missing_block = len(s.blocks) - 1
     init_block = next(bx for ev, _, bx in s.events if ev == init)
-    s.blocks[init_block].append(s.add_cmd("if", have, owned, missing_block))
+    done = s.add_cond("and", have, _cond(s, g.loaded)) if g.loaded else have
+    s.blocks[init_block].append(s.add_cmd("if", done, owned, missing_block))
     return wrapped
 
 

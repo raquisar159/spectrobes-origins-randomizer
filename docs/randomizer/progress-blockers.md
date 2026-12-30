@@ -129,13 +129,16 @@ area is hand-written differently, so each gate is its own small patch. The story
 | `DOL_TAIZYU` 2 → `DOL_TAKI` | section 2.3 | Doldogo Shard (162) | gimmicks 2, 6 → 36 |
 | `DOL_TAIZYU` 4 → `DOL_ISEKI` | after 2.5.3 | Kogoeria Shard (163) | gimmicks 0, 5, 4, 8 → 36 |
 | `KOG_KUREBASU` 1 → `KOG_DOUKUTU` | 3.3.3 | Menahat Shard (164) | gimmick 1, a boulder: 35 shut, 36 open (gimmick 0 is a fossil, gimmick 2 the crevasse cover) |
-| `KOG_ISEKIMAE` 1 → `KOG_HEKIGA` | section 3.8 | Slayso Shard (165) | gimmick 0: 17 shut, 18 opening, 19 open; also opened mid-visit by `battleEnd` (3.7.1) |
+| `KOG_ISEKIMAE` 1 → `KOG_HEKIGA` | section 3.8 when the area loads; the build's live event from 3.7.2 | Slayso Shard (165) | gimmick 0: 17 shut, 18 opening, 19 open; also opened mid-visit by `battleEnd` (3.7.1) |
 | `BAH_KAZAN_A` 1 → `BAH_KAZAN_B` | 6.1.3 | Bahmud Shard (166) | none (lift platform); also opened by `bah_kazan_a_group_talk` (6.1.4) |
 
 - Every door-opening command in the area script (in `initialize` and in `battleEnd`) is wrapped
   in `if itemCount>(Shard, 0)`, with the shut state in the `else`; `initialize` ends with "own it:
   `disableEvent(live)`, else `closeExit(n)`"; a new event `liveShardExitN` (`when itemCount>(Shard)
   and <the story condition> and not eventEnabled(initialize)`) opens exit and door mid-visit.
+- At `KOG_ISEKIMAE` the talk that ends 3.7.2 waits until the door is open (state 19), so the door must be able to open before 3.8. The live event
+  does that from 3.7.2 on, also for a player who comes back later with the Shard (`Gate.loaded`). It leaves a door alone that is
+  already opening or open (`Gate.door`).
 - Other scripts that open a gated exit get the same wrap (`Gate.also`): `bah_kazan_a_group_talk` runs `openExit(1)` when
   its 6.1.4 talk ends, which would let you into `BAH_KAZAN_B` without the Shard.
 - The Shards are all named "Shard" in the game: they are renamed (string ids 480-484, entries 479-483 in
@@ -167,6 +170,7 @@ words of five partner talks no script uses (869, 870, 1221, 1222, 1276). It does
   at the roots `GM_WALL_03` (44, -87); `EV_01` at the ruins door `GM_WALL_01` (7, 186).
 - To keep a line from repeating when the bubble is closed without walking off, it checks `talkedTo`
   (`need_message.py`, Notes).
+- Nor is it said while the partner sleeps (`awake`): a talk with a sleeping partner never starts and holds Rallen for good.
 - To reuse it elsewhere: `add_zone` or `put_box`, `set_line` with a spare talk, `add_event`.
 
 **"Not yet" message** (`need_message.STORY_TEXT`, talk 1323): at a gate whose story step isn't reached, with or without the

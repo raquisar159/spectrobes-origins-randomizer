@@ -177,6 +177,14 @@ an older build (`add_later_rules`).
   opened. With the Cosmokey found early all markers within reach may be open by then, so the build makes A at an opened one
   count too (`livekeys.py`). Warping in right beside an opened marker at 3.5.0 moves the step on without pressing A (talk
   1317 starts by itself).
+- **The full team for Kamtoga** (`TEAM_STEP`): at 3.4.0 he waits for a full search team, 3 children and 6 grown Spectrobes. Two starters are
+  grown; the others are raised in the Incubator room, which stays shut without an Expansion Cube. So `Story 3.4.2`, the first step
+  after it in the table, needs one Cube, and Pedestal Data as all evolving does (below).
+  - *Without the rule* no Cube was in reach by then in 149 of 730 seeds with the default options, and in 243 of 577 with `story_exit_items`,
+    `zone_blockers` and `area_locks`. Such a game can't be finished.
+  - *Not in the rule:* the fossils and Evolve Minerals this takes, as dig spots keep giving both.
+  - *Older seeds:* one from before the rule still builds ("full team" in `LATER_RULES`), but the rule can't mend its placement. The Tracker
+    tab adds the rule to an older build.
 - **King Gate:** `Story 7.2.0` needs `Evolved:` of all five properties.
 - **The Cosmo Axe before the `KOG_SHIELD` fight** (`need_story_items`): the door to the fight (`AXE_DOOR`) needs it, so the
   fight, its own gift and every later step do too. By the game's own tip any axe breaks a guard, which is what this enemy
@@ -194,10 +202,11 @@ an older build (`add_later_rules`).
 - **What the story uses** (`need_story_items`), so these are progression:
   - *Pedestal Data* to evolve: every `Evolved:` rule needs it, unless a starting Spectrobe already is one. In the ship's talk
     the partner builds the evolving pedestal from it.
-  - *One Expansion Cube* for the King Gate (`Story 7.2.0`): room in the Incubator to raise the five evolved ones.
+  - *One Expansion Cube* for the King Gate (`Story 7.2.0`): room in the Incubator to raise the five evolved ones. The full team
+    (above) already needs it at 3.4.2.
   - *All five Shards and the Cosmo Shield* for `Story 7.3.17`, so for the last boss. The Shards go on their places in
     `WII_KYOKUGEN`.
-  - Logic only: no script checks any of them, so the game lets a player go on without. In `main.dol` no call was found that
+  - Logic only: no script checks any of them, so the game lets a player go on without, but for the first Cube (*The full team*). In `main.dol` no call was found that
     asks for row 176; evolving without the Pedestal Data is not verified in the game.
 - **Planets:** with `coordinate_items` (on by default; `coordinates.py`, [progress-blockers.md](progress-blockers.md) section 1)
   each of the five landings needs `("all", "<Planet> Coordinates", "Story READY")` (READY = the

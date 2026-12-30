@@ -36,6 +36,7 @@ A warp to a spot beside a door skips its line: the line plays when you walk in f
   Village Pass gold V (`tracker.box_pictures`).
 - **At the bridge before 1.4.13 with the Bridge Pass held** Jeena says "We can't go this way yet" (talk 1323, event `alWaitB`,
   `area_locks.add_wait`; Shard gates use the same line, `need_message.STORY_TALK`).
+  Not while Jeena sleeps (1.3.6 and 1.4.0): the line would never come up and Rallen couldn't move again (`need_message.awake`).
 - **Received items open their doors** at once: each lock has a live event.
 - **The Excavation Pass is retired.** The Excavation Site is not locked, and row 54 is as in the game. The name keeps its ID in
   `ids.json`; if a server command sends it, it gives an Orange Mineral, because a name the client doesn't know would hold up every
@@ -50,6 +51,13 @@ reached with no items. Without the rule a pass the story waits for could be plac
 Each area's own script was read at every step where a player can wait (the passes, five Shards, the axe). Dawn Bridge is
 the only one that shuts off checks. The others found are ways out of boss arenas, Siren and the shark ride, which hold no
 check that could be missed. Not covered: exits shut by other scripts (talks, quests).
+
+## A whole game with all three
+With all three options on, the game can be finished from a new game to the credits (one seed, infinite health, a level 100 team). Every door was seen
+shut and open.
+
+Not verified in the game: a whole game with another seed, or with two players. Evolve Minerals, fossils and the right child for a barrier were
+given by command where the story asked for them.
 
 ## What goes with what
 | Option | Needs | If it doesn't fit |

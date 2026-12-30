@@ -158,12 +158,15 @@ PEDESTAL, CUBE = "Pedestal Data", "Expansion Cube"
 # Section 3.5 waits until a Stone Marker is opened, which takes the Cosmokey. 3.5.2 is the first step after it
 # that the table has.
 MARKER_STEP = "3.5.2"
-STORY_NEEDS = {MARKER_STEP: ("Cosmokey",), "7.2.0": (CUBE,), "7.3.17": (*item_doors.SHARDS.values(), "Cosmo Shield")}
+# At 3.4.0 Kamtoga waits for a full search team, 3 children and 6 grown ones (kog_kamtoga, fullCozmolinkCheck). Two of the starters
+# are grown; the others are raised in the Incubator room, which stays shut without an Expansion Cube.
+TEAM_STEP = "3.4.2"         # the first step after it that the table has
+STORY_NEEDS = {TEAM_STEP: (CUBE, PEDESTAL), MARKER_STEP: ("Cosmokey",), "7.2.0": (CUBE,), "7.3.17": (*item_doors.SHARDS.values(), "Cosmo Shield")}
 # items of which only the first copies are needed (Archipelago: progression), the others useful: {name: how many}
 COPIES_NEEDED = {CUBE: 1, PROGRESSIVE["progressive_cubes"][0]: 1, BATTLE_SLOT: BATTLE_NEEDED}
 # Rules added after Archipelago seeds were made, oldest first. build_table(rules=n) = the table with only the first n of
 # them, to know an older seed (placed_items.py); add_later_rules puts them on an older build's table.
-LATER_RULES = ("bridge", "marker step", "rock", "flyer", "free checks", "out of reach", "stone", "new spots", "fight doors")
+LATER_RULES = ("bridge", "marker step", "rock", "flyer", "free checks", "out of reach", "stone", "new spots", "fight doors", "full team")
 # Two story digs are high up and take only a child that flies: DOL_NUMA's at 2.4.5 and KOG_SIREN_B's at 3.6.5. The first is
 # enough for the rule, as every later step needs it too. A flyer is a child with CreatureTable byte 7 = 1, not one of
 # property Sky; child rows are never shuffled (logic.md, *A flying child*).
@@ -577,7 +580,7 @@ def build_table(facts, options=None, seed=None, doors=None, rules=None, spot_rul
     logic = {"origin": ORIGIN, "goal": GOAL, "options": opts, "regions": regions,
              "entrances": entrances, "locations": locations, "events": events,
              "pool": item_pool(locations, opts, facts["card_code_items"]), "progressive": groups}
-    need_story_items(logic, "marker step" in has)
+    need_story_items(logic, {at for at, name in ((MARKER_STEP, "marker step"), (TEAM_STEP, "full team")) if name not in has})
     if opts["zone_blockers"]:
         item_doors.apply_logic(logic)   # pool items no location gives in the unchanged game, and their rules
     if opts["area_locks"]:
@@ -596,6 +599,8 @@ def add_later_rules(table):
     for e in table["events"]:
         if e["item"] == f"Story {MARKER_STEP}" and COSMOKEY not in rule_names(e["rule"]):
             e["rule"] = ("all", e["rule"], COSMOKEY)
+        if e["item"] == f"Story {TEAM_STEP}" and CUBE not in rule_names(e["rule"]):
+            e["rule"] = ("all", e["rule"], *STORY_NEEDS[TEAM_STEP])
     add_rock(table)
     add_stone(table)
 
@@ -681,12 +686,12 @@ def keep_some_spots(locations, count, seed):
 
 # ---- the story's own items ----
 
-def need_story_items(logic, marker_step=True):
+def need_story_items(logic, without=()):
     """The Cosmo Axe at the door to the KOG_SHIELD fight (so for every later story step too), Pedestal Data to evolve,
-    and STORY_NEEDS. Logic only, but for the Cosmokey: the game stops nobody who goes on without the others. The axe only while the fight's
+    and STORY_NEEDS. Logic only, but for the Cosmokey and the first Cube: the game stops nobody who goes on without the others. The axe only while the fight's
     own gift is shuffled: with gifts off the game still gives it in the fight. The unchanged game does too, so its
     playthrough (spheres) starts with it ("vanilla_start")."""
-    needs = {at: items for at, items in STORY_NEEDS.items() if marker_step or at != MARKER_STEP}
+    needs = {at: items for at, items in STORY_NEEDS.items() if at not in without}     # without: steps an older table asks nothing for
     if logic["options"]["battle_slots"]:        # the unchanged game has every slot open, so its playthrough starts with them
         names = logic["progressive"][BATTLE_SLOT]["names"]
         needs["7.2.0"] = (*needs["7.2.0"], names[BATTLE_NEEDED - 1])

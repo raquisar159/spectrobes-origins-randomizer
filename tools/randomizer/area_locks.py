@@ -29,6 +29,7 @@ Details (how it works; not printed by --help):
   from its own DoNotEnterHasi: when playerEntered(zone), no pass and the
   game's own blocker isn't on -> movePlayer(stand point), bindTalkAuto(1, talk), repeatEvent().
   The game's own push-back never closes the exit, so neither does this: no pass = pushed back.
+  Neither fires while Jeena is asleep (1.3.6, 1.4.0: need_message.awake); the shut gate stops Rallen then.
   Its door (DOORS): in wii_mura's initialize every "door open" command is wrapped in "if you own the
   pass" with the shut state in the else; a live event opens it when the pass arrives. It can fire
   only once the never-firing alHeld event is off, which initialize's first line does only without
@@ -126,7 +127,7 @@ def add_push(s, lock):
         on = g if on is None else s.add_cond("or", on, g)
     lacks = s.add_cond("not", s.add_cond("itemCount>", PASSES[name][0], 0))
     cond = s.add_cond("and", s.add_cond("playerEntered", zone),
-                      s.add_cond("and", lacks, s.add_cond("not", on)))
+                      s.add_cond("and", s.add_cond("and", lacks, s.add_cond("not", on)), need_message.awake(s)))
     s.add_event(f"alPush{_lock}", cond, [s.add_cmd("movePlayer", stand),
                                           s.add_cmd("bindTalkAuto", need_message.PARTNER, talk),
                                           s.add_cmd("repeatEvent")])

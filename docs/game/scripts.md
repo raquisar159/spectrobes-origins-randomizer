@@ -105,7 +105,7 @@ is the root node. A node is `+0` left, `+4` right, `+8` parent, `+0xC` h, `+0x10
 | `+0x54` | u8 | 1 while a talk is bound (TalkServer `+0x3C`, bind), 0 after an unbind (`+0x40`) |
 | `+0x55` | u8 | 1 once that talk has ended (condition `0x19` `talkedTo`); back to 0 at the next bind |
 | `+0x58` | u32 | talk mode, the bind's third argument (3 for village talk) |
-| `+0x5C` | u8 | asleep: 1 after `sleepActor`, 0 after `wakeupActor` (condition `0x20`) |
+| `+0x5C` | u8 | asleep: 1 after `sleepActor`, 0 after `wakeupActor` (condition `0x20`). `bindTalkAuto` to a sleeping partner holds Rallen for good: the talk never starts |
 
 Writing `+0x5C` alone stops talking but leaves the talk prompt drawn: the real commands also
 refresh it (`FUN_8028CC84`). The map is empty on the title screen; h0 and h1 are probably Rallen and Jeena (the ship's script moves one or the other by `master`).

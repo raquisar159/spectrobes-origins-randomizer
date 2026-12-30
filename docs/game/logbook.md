@@ -118,6 +118,7 @@ the game's log book for species that still have an item.
   the Lab Menu and create an empty Spectrobe slot.", the fossil stays, and there is no mark and no item.
 - If the game is stopped before saving, neither the mark nor the item is kept.
 - An important item can wait behind a certain species, so you may have to dig for it.
-- On an existing save, the species it already has give all their items at the next ship visit.
+- On an existing save, the species it already has give all their items at the next ship visit. Minerals and
+  Lost Memos come without an item box.
 - The Tracker tab counts a check that was passed before the seed was built as given, its item too, so on an older save
   it can leave out "first find its fossil".
