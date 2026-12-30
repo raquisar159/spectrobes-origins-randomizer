@@ -41,6 +41,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # tools/: so "from randomizer.gamedata import ..." works
 import argparse
+import copy
 import csv
 import functools
 import math
@@ -77,17 +78,22 @@ class Stage:
 
     def __init__(self, number, stg, list_txt):
         self.number = number
+        self.stg = stg
         self.name = re.sub(r"^.*/STAGE_|\.STG$", "", stg)
         raw = game_file(stg)
         self.entrances = {}
         for rec in stg_entries(raw, 0):
             pl = re.search(rb"PL_\w+", rec[36:])
             self.entrances[struct.unpack(">I", rec[:4])[0]] = (text(rec[4:36]), pl.group().decode() if pl else None)
-        # exit record: u32 id, u32 index, u32 destination area, u32 entrance, area name[32], exit name[32]
-        self.exits = [(*struct.unpack(">II", rec[8:16]), text(rec[16:48]), text(rec[48:80]))
-                      for rec in stg_entries(raw, 1)]
+        self.exits = self.exits_in(raw)
         hit = stage_hit_path(list_txt)
         self.hit = game_hit(hit) if hit and (GAME / "STAGE" / "Hit" / hit).exists() else None
+
+    @staticmethod
+    def exits_in(raw):
+        """[(destination area, entrance, area name, exit name)] of a stage file."""
+        # exit record: u32 id, u32 index, u32 destination area, u32 entrance, area name[32], exit name[32]
+        return [(*struct.unpack(">II", rec[8:16]), text(rec[16:48]), text(rec[48:80])) for rec in stg_entries(raw, 1)]
 
     def point(self, name):
         """(position, facing in degrees) of a .HIT point, or None."""
@@ -121,6 +127,16 @@ def _all_stages():
                 and (GAME / stg).exists():
             out[i] = Stage(i, stg, txt)
         seen.add(stg)
+    return out
+
+
+def built_stages(folder):
+    """`all_stages` with the exits of a build: folder holds its changed files, laid out as in the game. Shuffled doors are in there."""
+    out = all_stages()
+    for i, st in out.items():
+        if (file := folder / st.stg).exists():
+            out[i] = copy.copy(st)
+            out[i].exits = st.exits_in(file.read_bytes())
     return out
 
 

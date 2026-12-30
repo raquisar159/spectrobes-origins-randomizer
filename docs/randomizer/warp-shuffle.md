@@ -101,12 +101,15 @@ What the build does so that an early visit can't break anything:
   | Aurora Pass `KOG_SIREN_B` | 3.7.0 | everything but the spots behind the rock (`ROCK`, a rule of their own) |
   | Thunder Crag `DOL_NUMA` | 2.4.5 | all but `KASEKI_01` and `MIN_36`-`40`, across the stone (`STONE`, their rule in every mode); the Stone Marker waits too, though by the collision file it is on the near side |
   | Green Ruins B1 `DOL_ISEKI` | 2.6.0 | only `MIN_01`-`07` |
-  | Fire Ruins B1 `BAH_KAZAN_B` | 6.2.3 | only `MIN_01`-`03`. More may be free: a wall that looks open in the game stands in the file |
-  | Fire Ruins B3 `BAH_KAZAN_D` | 6.4.3 | nothing (not examined fully) |
+  | Fire Ruins B1 `BAH_KAZAN_B` | 6.2.3 | all but `MIN_29`, `MIN_30` and the gift Expansion Cube (`VR_CUBE_01`), behind the door that opens at 6.2.3 (gimmick 12, x -607). The Stone Marker needs a child for its element door |
+  | Fire Ruins B3 `BAH_KAZAN_D` | 6.4.3 | all but `MIN_28`-`30` and the Stone Marker, behind the story door near (-400, -420) (gimmick 7), and the closed cave, which is no check ([logic.md](logic.md)) |
 
   The "free" spots are the ones reachable from the door you come in by, not from `ENT_SAVE` (entrance 0 in Aurora Pass and
   Green Ruins B1): the save point in Green Ruins B1 is behind the walls. The Tracker tab gives an older build the same rules
-  (`free_checks`); an Archipelago seed without them still builds ("free checks" in `logic_table.LATER_RULES`).
+  (`free_checks`); an Archipelago seed without them still builds ("free checks" and "fight doors" in `logic_table.LATER_RULES`).
+
+  Two kinds of doors look alike in the collision files of the Fire Ruins. The doors that shut for a fight (four steps in the gimmick file) stand
+  open until it starts, so they don't count as walls. Story doors (three steps) are solid from the start.
 - **The partner says so at walls the story removes later** (`WALLS`, `ICE_CAVE`): "We can't go this way yet. Let's carry on
   with our mission first.", once per approach, not in a fight. It is added only if the seed lets the player in before that
   step, which can happen without early entry too (Glacier Valley from 3.3.0). The event is `warpWall`; at the ice cave it is
@@ -143,12 +146,12 @@ Nothing can be entered early before 1.7.0: Dawn Bridge is the first shuffled doo
 - The Great Desert's plates need A too, from the middle.
 
 **Enemies met early:** at story 2.1.0, a team of about level 10 can beat the level 17 enemies in Green Ruins B1's hall with the save point, which
-lies behind the walls. The level 27 enemies in Ice Ruins B2 are too strong for it. That fight starts only in the pit in the middle, not on the
-walkway above it. A lost fight puts you back at the floor's entrance, with the story unchanged.
+lies behind the walls. No enemies were met in the part of Green Ruins B1 an early visitor can walk. The level 27 enemies in Ice Ruins B2 are too
+strong for such a team. That fight starts in the middle of the floor you arrive on, at about (92, 22), so you can walk straight into it; on the
+walkway above it no fight starts. A lost fight puts you back at the floor's entrance, with the story unchanged.
 
-**Not verified in the game:** the story after 2.4.2 with early entry, and the walk from Doldogo through Ice Ruins B1 at 2.1 to 2.2; the Great
-Desert's own story steps after an early visit and its vortex; Desert Ruins 3 at its right step after both roof switches were pressed early;
-whether you can run from the pit's fight in Ice Ruins B2; the enemies in the part of Green Ruins B1 an early visitor can walk.
+**Not verified in the game:** the story after 3.3.0 with early entry; Desert Ruins 4, 5 and 6 being uncovered in the Great Desert after an early
+visit; whether a normal team can run from the fight in Ice Ruins B2, or walk round it.
 
 ## What the story check can't see
 The logic checks that every story step's area can be reached. It can't see barriers that depend on something other than the

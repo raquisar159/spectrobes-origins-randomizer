@@ -163,7 +163,7 @@ STORY_NEEDS = {MARKER_STEP: ("Cosmokey",), "7.2.0": (CUBE,), "7.3.17": (*item_do
 COPIES_NEEDED = {CUBE: 1, PROGRESSIVE["progressive_cubes"][0]: 1, BATTLE_SLOT: BATTLE_NEEDED}
 # Rules added after Archipelago seeds were made, oldest first. build_table(rules=n) = the table with only the first n of
 # them, to know an older seed (placed_items.py); add_later_rules puts them on an older build's table.
-LATER_RULES = ("bridge", "marker step", "rock", "flyer", "free checks", "out of reach", "stone", "new spots")
+LATER_RULES = ("bridge", "marker step", "rock", "flyer", "free checks", "out of reach", "stone", "new spots", "fight doors")
 # Two story digs are high up and take only a child that flies: DOL_NUMA's at 2.4.5 and KOG_SIREN_B's at 3.6.5. The first is
 # enough for the rule, as every later step needs it too. A flyer is a child with CreatureTable byte 7 = 1, not one of
 # property Sky; child rows are never shuffled (logic.md, *A flying child*).
@@ -516,7 +516,8 @@ def build_table(facts, options=None, seed=None, doors=None, rules=None, spot_rul
                      f"Story {at}" if how else None, f"{script}: {event}")
 
     if early_entry:
-        warp_layout.checks_wait(locations + events, story_at_least, free="free checks" in has)
+        free = warp_layout.FREE if "fight doors" in has else warp_layout.FREE_BEFORE if "free checks" in has else {}
+        warp_layout.checks_wait(locations + events, story_at_least, free)
 
     # the first awakening of some kinds of child Spectrobe
     logbook = logbook_species(facts, opts["logbook_checks"], seed)

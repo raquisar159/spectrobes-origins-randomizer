@@ -147,7 +147,12 @@ EVERY = "every"
 FREE = {"KOG_DOUKUTU": EVERY, "KOG_SIREN_B": EVERY,         # what the rock hides there has its own rule (logic_table.ROCK)
         "DOL_NUMA": {"KASEKI_02", "KASEKI_03", "memo spot", "fossil pool 63", "fossil pool 64",
                      *_mins(*range(1, 36))},      # not across the stone (logic_table.STONE)
-        "DOL_ISEKI": _mins(*range(1, 8)), "BAH_KAZAN_B": _mins(1, 2, 3)}
+        "DOL_ISEKI": _mins(*range(1, 8)),
+        # behind the doors that wait: MIN_29, MIN_30 and the Expansion Cube; MIN_28-30 and the Stone Marker
+        "BAH_KAZAN_B": {"KASEKI_01", "KASEKI_02", "KASEKI_03", "Stone Marker", "fossil pool 71", *_mins(*range(1, 29))},
+        "BAH_KAZAN_D": {"KASEKI_01", "KASEKI_03", "memo spot", "fossil pool 71", *_mins(*range(1, 17), *range(19, 28))}}
+# The older FREE: the doors of fights, open until the fight starts, counted as walls (logic_table.LATER_RULES, "fight doors")
+FREE_BEFORE = {**FREE, "BAH_KAZAN_B": _mins(1, 2, 3), "BAH_KAZAN_D": set()}
 AHEAD = 1                       # one_chapter: how many chapters ahead an area on the way to a scene may be
 
 
@@ -433,18 +438,18 @@ def both(rule, other):
     return other if rule in (None, other) else ("all", rule, other)
 
 
-def is_free(entry):
+def is_free(entry, free=FREE):
     """True for a check or fossil pool of an area in READY that doesn't wait for its step (FREE)."""
-    names = FREE.get(entry["region"], ())
+    names = free.get(entry["region"], ())
     return names == EVERY or entry["name"].removeprefix(entry["region"] + " ") in names
 
 
-def checks_wait(entries, at_least, free=True):
+def checks_wait(entries, at_least, free=FREE):
     """Early entry: the checks and fossil pools of the areas in READY wait for its step, but for those in FREE.
     entries: the logic's locations and events, before the story's own events join them.
-    free=False: all of them wait, as in a table made before FREE."""
+    free: FREE_BEFORE or {} (all of them wait) for a table made before FREE was as it is."""
     for e in entries:
-        if e["region"] in READY and not (free and is_free(e)):
+        if e["region"] in READY and not is_free(e, free):
             e["rule"] = both(e["rule"], at_least(READY[e["region"]]))
 
 
