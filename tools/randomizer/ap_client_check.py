@@ -79,7 +79,8 @@ class FakeGame:
         self.modes(1, 2)
 
     def play(self, area=5):
-        """An area is loaded and the player is in it."""
+        """An area is loaded and the player is in it; nothing says yet that he is held still."""
+        self.u32(ram.PLAYER_SERVER_PTR, NODES + 0x40000)
         self.mem.write(self.save(ram.AREA), bytes([area]))
         self.mem.write(ram.STAGE_CUR, struct.pack(">4i", area, 0, -1, 0))      # entrance 0, nothing pending
         self.u32(ram.STAGE_MGR, 4)
@@ -99,7 +100,7 @@ class FakeGame:
 
     def box_tables(self, name=lambda row: row * 8, text=b"A\0"):
         """What ap_boxes.py reads: the build's list of waiting boxes, and an ItemTable whose row n has string id n, whose
-        text starts at name(n) and is `text`. Rallen isn't held still."""
+        text starts at name(n) and is `text`."""
         items, index = NODES + 0x20000, NODES + 0x30000
         self.mem.write(ram.BOX_LIST, bytes(ram.BOX_LIST_SIZE) + struct.pack(">I", ram.BOX_CODE))
         self.u32(ram.ITEM_TABLE_PTR, items, 178)
@@ -110,7 +111,6 @@ class FakeGame:
         self.u32(ram.TEXTS_PTR, NODES + 0x50000)
         self.u32(ram.TEXT_SIZE, 0x100000)
         self.u32(ram.TEXT_INDEX_PTR, index, 178)
-        self.u32(ram.PLAYER_SERVER_PTR, NODES + 0x40000)
 
     def take_box(self):
         """The game opens the first waiting box: (row, where its text starts), or None."""

@@ -154,6 +154,17 @@ with the defeated-enemy count from before.
   first one (`4`) again. A guess why the weapon is gone: the reload keeps something of the old fight.
 - **After a story talk it can block the story** (`DOL_BOSS` at 2.7.3, after beating Drilzon): the far door is shut after the reload, and the
   next talk lies behind it. The win opens the door; a load opens it only when the section is past 2.7 (`dol_boss`, `initialize`).
+- **After a desert tower's button it can cut off the film and skip a boss** (`MEN_ISEKI_E_TOP`): the button's step ends the section (4.11 to
+  4.12), so the story no longer uses the tower, but the film of the ruin rising out of the sand only starts then.
+
+| Return | What happens |
+|---|---|
+| right after the button's step | a view of flat sand, then NOW LOADING: no film |
+| after the film, at the foot of the lift | back at the top; **the button works again and moves the story from 4.12.0 to 4.13.0, past boss Savonek** |
+| once the tower is left | film and lift in full (about 34 seconds); the trap strikes in the next area the story doesn't use |
+
+  All six towers have the same script. Walking back up from the ruin at 4.12.0 should let the button count twice as well, trap or not (not verified
+  in the game).
 
 ## When a trap must wait
 **A trap is held in a queue while any of these is true**, then fired. It is never dropped, only late (Return Traps that waited together count as one).
@@ -175,7 +186,9 @@ Extra rules per trap:
   So besides mode `4, 8`, Return is held while the area's scripts, with those they fork, name the
   section some story line is in (`2.7`, `3.2`), by one of its steps or as a whole (`section(0) == 2.7`). In every other place it
   fires, normal fights included.
-  - It covers all three failures above, and side stories too (other lines, nearly all used in one area). Half of the 96 main sections hold
+  - **Once the story used the area, Return waits until it is left** or loaded again, also when that section is over.
+  - It also waits while the game holds Rallen still (`game_ram.held_still`): the mode list shows the field during a film like the tower's.
+  - It covers all the failures above, and side stories too (other lines, nearly all used in one area). Half of the 96 main sections hold
     4 areas or fewer, the most is 43 (3.5).
   - **Line 15 is left out:** it only remembers which Stone Markers were used, and 36 areas ask for it in every state it has, so Return would never
     fire there.

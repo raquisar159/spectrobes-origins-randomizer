@@ -7,6 +7,7 @@ What it does:
   Freeze  Rallen can't move for 4 seconds          Poison  a quarter of the health, bit by bit; can kill
   Return  back to the entrance of the area
   A trap waits, however long, while the game can't take it or it could block the story; it is never dropped.
+  Return also waits until you leave an area that the story used while you were in it.
   Return Traps that waited together count as one: going back twice in a row does nothing more.
 
 How to run:
@@ -65,6 +66,7 @@ class Traps:
         self.poisoned = None                # (record, its timer at the last look) while our poison runs
         self.owed = 0                       # poison ticks outside a fight whose health we haven't taken yet
         self.warp = None                    # [trap, (area, entrance), since when, has the area gone?]
+        self.used = None                    # the area we are in, once the story has used it; until it is left or loaded again
 
     @property
     def busy(self):
@@ -97,6 +99,7 @@ class Traps:
             return []
 
     def _look(self, mem, now):
+        self.follow_story(mem)
         modes = set(ram.modes(mem))
         if modes & OVER:
             self.forget()
@@ -160,13 +163,22 @@ class Traps:
         if name == AMBUSH:                      # during a fight, or without the event, it would be lost
             return area in self.ambush and FIELD in modes and not modes & {FIGHT, BOSS} and not ram.in_fight(mem) \
                 and self.crystals(mem) == 0
-        return BOSS not in modes and not self.story_here(mem, area) and ram.warp_free(mem)
+        return BOSS not in modes and self.used != area and not ram.held_still(mem) and ram.warp_free(mem)
 
     def story_here(self, mem, area):
         """Does the area's script ask for a step of the section some story line is in now?"""
         at = ram.read_save(mem, ram.STORY_LINES, 3 * 19)
         return any(tuple(at[3 * line:3 * line + 2]) == (chapter, section)
                    for line, chapter, section in self.story.get(area, ()))
+
+    def follow_story(self, mem):
+        """Remember that the story used this area, also once its section is over: that step starts a film, and a load
+        would let the player do the step's last action a second time (the desert towers' buttons)."""
+        state, (area, _), _ = ram.stage_state(mem)
+        if state != ap_game.IN_AREA or self.used != area:
+            self.used = None
+        if state == ap_game.IN_AREA and self.story_here(mem, area):
+            self.used = area
 
     # ---- making it happen ----
 
