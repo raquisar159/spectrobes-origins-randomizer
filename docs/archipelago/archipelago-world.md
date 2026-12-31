@@ -170,6 +170,8 @@ game once a second by reading Dolphin's memory (`dolphin_mem.py`, Windows only, 
   - If Dolphin runs this seed's build already, nothing is built; if it is open with anything else, it must be closed first,
     since a build replaces the files a running game is played from.
   - A file made on your own computer has no server address: type it in the client.
+- **Hints for the Tracker:** the client follows the server's list of hints (`_read_hints_TEAM_SLOT`) and saves those that name one of the player's own checks,
+  not found yet, where the randomizer's Tracker tab reads them ([check-tracker.md](../randomizer/check-tracker.md)).
 - **World versions must match**: the client refuses a seed made with another version of the .apworld, and doesn't take
   or remember a randomizer of another version. The `.exe`'s version is read from the file, without running it (`EXE_MARK`).
 - **The window shows little:** connecting and disconnecting (server and game), items you find, send

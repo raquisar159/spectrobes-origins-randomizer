@@ -1,0 +1,36 @@
+# Levels, passive skills and rare colours
+
+Four options that change how fights and evolving feel. All are off by default.
+
+Tools: randomizer/xp_rate.py, randomizer/enemy_limit.py, randomizer/passive_skills.py, randomizer/rare_colours.py | See also: [evolution.md](evolution.md), [enemy-data.md](../game/enemy-data.md), [code-patches.md](../game/code-patches.md), [card-codes.md](../game/card-codes.md), [settings-window.md](settings-window.md)
+
+## Fight experience (`--xp-rate PERCENT`)
+100 to 500; 100 is the plain game. The experience of the enemies beaten is loaded at `0x80277138` (in `BattleXP_Share`) before it is shared out, and our code
+multiplies it there. So Rallen, Jeena and every Spectrobe get the same factor. Minerals keep their own experience, and training with a Kyptos still
+gives exactly one level. How much a level needs: [evolution.md](evolution.md), *What a Kyptos does*.
+
+## Enemy level limit (`--enemy-level-limit N`)
+1 to 50; 0 is off. Enemies and bosses get their level through `Spectrobe_SetLevel` in two places: when the fight's object is made (`0x800D2D8C`)
+and when a script changes the level of a living enemy (`0x8026B2C0`). Both go through our function first. It takes the highest level among Rallen,
+Jeena and the grown Spectrobes of the battle team (children don't count), adds N, and lowers the enemy's level to that. It never raises one.
+- A level sets health and stats, so a limited enemy is weaker in every way.
+- An enemy that is already there keeps its level when the team levels up.
+- Without a team or a loaded game nothing changes.
+
+## Shuffled passive skills (`--passive-skills`)
+Every adult and evolved Spectrobe has one built-in skill (the Bonus Ability on its page). Adults trade theirs with adults. What an adult evolves into gets the better
+version ("+") of the adult's new skill, and the other evolved ones trade among themselves. Attacks and stats stay.
+- A skill stands in two places, and both are changed: byte 0x21 of the Spectrobe's `CreatureTable` row, and its entry of kind 9 in `LearnContentsTable`
+  (the skill's row in bytes 0-1; bytes 4-5 go with it; the kind and the level, bytes 2-3, stay). Kind 8, just before it, is the special attack.
+- The game's texts name the Spectrobe that has the skill. The build writes "it" instead.
+- It works on the lines after the evolution shuffle and has its own random stream. The spoiler log lists every change.
+
+## Rare colours (`--rare-colours PERCENT`)
+0 to 100. The disc has a second set of colours for 13 evolved forms (`CHARA/S0xxC_CL.LXMF`), which the plain game gives only through card codes. When an
+adult evolves (`Record_Evolve`, the call at `0x80200648`), our function looks for the new row in the list of those 13. It then sets the record's word at +4 (the
+colours; 0 = usual) to 1 if the console's clock, modulo 100, is below the percentage.
+- It is chance, not part of the seed: trying again can give another result.
+- The record is saved, so the colours stay. Only the look changes.
+- A card code is refused for a Spectrobe you already have in the same colours (`CardCode_AlreadyHave`), so after a lucky one its own code says that you have it.
+
+Not verified in the game: the texts of the shuffled skills, the experience number on the results screen, and these options in a shared Archipelago game.

@@ -96,6 +96,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x800BB148` | DigPickup_AddItem | adds the dug item to the inventory (r31 = dig index); runs before the spot is marked dug | | [fossils.md](../randomizer/fossils.md) |
 | `0x800BB19C` | DigPickup_AddItem_Call | in DigPickup_AddItem: bl Inventory_AddItem; spot_checks.py hook | | [fossils.md](../randomizer/fossils.md) |
 | `0x800BB688` | TreasureMgr_PickUp | dug item n reaches the player: adds the item to the bag (vtable +0x14), then marks the spot dug (vtable +0x10), so a treasureDug event runs after the item is in | Ghidra | [fossils.md](../randomizer/fossils.md) |
+| `0x800D2D8C` | EnemyLevel_Call1 | fight object's constructor sets an enemy's (kind 6) or boss's (kind 7) level; enemy_limit.py hook | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x800D3EA4` | CharModel_HideWithoutCosmobile | large character model function: asks whether the player has item 152 (at 0x800D4B6C) and at 0x800D4C9C switches two model parts off without it; probably the Cosmolink and its weapon ? | ppc_dis.py (not seen live) | [key-items.md](key-items.md), item 152 |
 | `0x800DBCB0` | Creature_FindByActorName | first CreatureTable row whose actor has this name; also the LearnTable row, so attacks follow the name | Ghidra + Dolphin | [enemy-data.md](enemy-data.md) |
 | `0x800DBEB8` | Weapon_BuildFromModel | builds an enemy's weapons from its model resource (`BodyTable[ActorTable bytes 34-35]`) | Ghidra | [enemy-data.md](enemy-data.md) |
@@ -181,12 +182,14 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x801319FC` | Room_TakeOutGear | takes the gear out of an Incubator Room, back to the inventory (vtable +0x38) | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x80131A7C` | Room_PlaceGear | puts a gear in an Incubator Room and takes it out of the inventory (vtable +0x34) | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x80131FDC` | SpectrobeGroups_Get | groups +0x10(key): key 0 -> child group (+8), 1 -> adult group (+0x10), else 0 | Ghidra | [scripts.md](scripts.md) |
+| `0x80132078` | Human_AddXP | Rallen's and Jeena's method (vtable 0x8063C6E4 slot 0x58): experience, level-ups | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x80132590` | SpectrobeStorage_AddBoxes | sets the number of storage boxes (save data +0x6B44, at most 20) | disassembly | [archipelago.md](../archipelago/archipelago.md), `randomizer/retry_keep.py` |
 | `0x801325C4` | SpectrobeStorage_Swap | storage +0x60: swaps two places, both place words and both records' +0xC8 | Ghidra | [team-slots.md](../randomizer/team-slots.md) |
 | `0x8013269C` | SpectrobeStorage_SlotRecord | storage +0x28(slot): record index in that slot (save +0x8354 + slot*4, stored as index+1); records (save +0x1A24, 0xCC each) keep their slot at +0xC8 | Ghidra + saves | [scripts.md](scripts.md) |
 | `0x801327A8` | Spectrobe_StorageCreate | makes a new Spectrobe in the storage (creature row, skin, level) and sets its log book bit at once; -1 if there is no free place | Ghidra | [logbook.md](logbook.md) |
 | `0x80132978` | SpectrobeStorage_FirstFreeBox | storage +0x48: first free Incubator place (12 on, open boxes only) | Ghidra | [team-slots.md](../randomizer/team-slots.md) |
 | `0x8013301C` | Spectrobe_Evolve | changes a Spectrobe into its next form and sets the new form's log book bit | Ghidra | [logbook.md](logbook.md) |
+| `0x801331DC` | Spectrobe_AddXP_Method | Spectrobe object's own add-XP method, the one a fight's end calls | Ghidra | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x801338A8` | Inventory_AddOne | inventory +0x18(*row): adds one item, by the row's kind and its number in that kind's table, to the record that kind's list holds for that number (so rows sharing a link count as the last of them) | ppc_dis.py | [formats.md](formats.md) |
 | `0x80133A48` | WeaponRecord_Add | weapon record +0x64: adds to the inventory entry's count now (max) and count ever got | Ghidra | [formats.md](formats.md) |
 | `0x80133A58` | InvEntry_Add | adds *r4 to an inventory record's count now and count ever got, at most *r5 (r3 = record); the shared end of every item kind's add | ppc_dis.py | [formats.md](formats.md) |
@@ -560,6 +563,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x801FD668` | ItemRow_Kind | ItemTable row's kind: first set field of +0x2C (0, weapon), +0x30 (1), +0x38..+0x44 (3-6), none -1 | Ghidra | [scripts.md](scripts.md) |
 | `0x801FDDFC` | AttackSlot_IsOn | reads an AttackTable row's per-slot flag (bytes 76-83)? | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x801FE430` | ArmRow_Property | ArmTable row byte +0x60: the weapon's Spectrobe property (1-5), 0 for none | Ghidra + ArmTable | [scripts.md](scripts.md) |
+| `0x801FE594` | Actor_Kind | ActorTable halfword at +32: 0 Rallen/Jeena, 1 NPC, 2 child, 3 adult/evolved, 4 other, 5 vehicle, 6 enemy, 7 boss, 8 S034C | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x801FE86C` | EnemyKind_FromCreature | builds the enemy-kind object for a script spawn: CreatureTable row -> its ActorTable entry (+0) and MotionTable row (actor +38) via FUN_801FE4CC; FUN_801FE600 gives the name for the debug print | disassembly (ppc_dis.py) | [enemy-data.md](enemy-data.md) |
 | `0x801FE8EC` | Creature_GetFamily | CreatureTable byte 4 (the line byte); used for default names | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x801FE910` | Creature_GetMoveKind | CreatureTable byte 7: 0 a walker, 1 a flyer | disassembly | [evolution.md](../randomizer/evolution.md) |
@@ -579,7 +583,10 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x802002A4` | Status_SetSick | status record: sets the effect (+0x98) and its timer (+0x9C); a running effect is only replaced by a higher number | Ghidra (not seen live) | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
 | `0x8020034C` | Status_GetSickTimer | status record: returns the effect timer (+0x9C) | Ghidra (not seen live) | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
 | `0x80200354` | Status_ClearSick | status record: effect and timer to 0 | Ghidra (not seen live) | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
+| `0x80200378` | Spectrobe_SetLevel | record, pointer to a level: writes the level and works out health and stats; enemies get theirs through the calls at 0x800D2D8C and 0x8026B2C0 | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x802003CC` | Spectrobe_AddXP | adds XP to a Spectrobe record and counts its level again, up to 100; can rise several levels at once | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x802005B4` | Record_Evolve | record to its next row; adults come through the call at 0x80200648 (rare_colours.py hook), then skills are learned again | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
+| `0x80200690` | Record_Relearn | learns the skills of the record's row and level again | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x80200810` | Status_TickSick | status record: effect timer minus 1; at 0 it clears the effect | Ghidra, seen live | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
 | `0x80200A78` | Hit_DamageFromAttack | fills r6 of Hit_Damage from an AttackTable row and calls it | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x80200AE0` | Hit_DamageFromShot | the same from the other kind of attack row (power +0x27) | Ghidra | [enemy-data.md](enemy-data.md) |
@@ -639,12 +646,14 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x8025413C` | LabClean_PointerRay | line from the camera through the pointer, to find the cube it touches; second part at 0x802541E0 | Ghidra | [controls-and-lab.md](controls-and-lab.md) |
 | `0x8025FF6C` | CosmoDataList_SetCategory | (list, n): list window category at +0x3948 (0 equipment, 1 Spectrobes, 2 items = the 4 Rice Balls only, 3 minerals, 4 gear), page +0x3950 = 0 | | [menus.md](menus.md) |
 | `0x80260134` | CosmoDataList_FillPage | fills the list window's 9 slots for its category; entries you haven't got show '???' and no picture (pictures from cosmo_data/pic/*_S/item_%03d.tpl) | | [menus.md](menus.md) |
+| `0x80262B38` | StatusCard_Draw | status card of a Spectrobe: large picture spe_L and pic2, ending from the copy at 0x8064CAC8 | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x80265B38` | DigitTextures_Small | (font, n): texture record of small digit n (0-9) at font +0x502C + n*0x1C; the num_S panes use these | | [menus.md](menus.md) |
 | `0x80265C4C` | LabTeam_ShutPictureName | two instructions: r4 = the name block_close.tpl, picture 102 of the Lab's window; team_slots.py makes it block_cover.tpl | disassembly | [team-slots-lock.md](../randomizer/team-slots-lock.md) |
 | `0x80265C64` | Lab_PicturesLoaded | the end of loading the Lab's Spectrobe pictures (li r0,102: the cover's number); team_bar.py loads the riding Spectrobe's into 103 here | disassembly + play | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
 | `0x80266138` | LabTeam_SetPicture | (window, pane, picture, 0): puts a picture on a slot's pane, Lab team screen | | [team-slots-lock.md](../randomizer/team-slots-lock.md) |
 | `0x8026B024` | Enemy_HpEmpty | script enemy handle: its +0x78 byte, health ran out (condition enemyHpEmpty) | Ghidra | [controls-and-lab.md](controls-and-lab.md) |
 | `0x8026B070` | Enemy_ActionIs1A | enemy's actor (`0x801397E0`(+0x38, 3)) is in action 0x1A (`0x801387A4`); condition 0x31 | Ghidra | [scripts.md](scripts.md) |
+| `0x8026B268` | Enemy_ChangeLevel | script command changeEnemyLevel on a living enemy; its call at 0x8026B2C0 is the second enemy_limit.py hook | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x8026C1C4` | Enemy_FindHandle | script enemy handle by number; +0x28 state (4 = active, 8 and up = dead), +0x38 actor id ? | Ghidra | [controls-and-lab.md](controls-and-lab.md) |
 | `0x8026C46C` | Enemy_ActionIs1AByHandle | enemy handle -> its enemy, then Enemy_ActionIs1A (condition 0x31) | | [scripts.md](scripts.md) |
 | `0x8026C504` | Enemy_Distance | an enemy handle's distance (float), used by conditions 0x3E/0x3F (to the player?) | Ghidra | [scripts.md](scripts.md) |
@@ -676,6 +685,10 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x80275C64` | TreasurePoint_LastRequest | last of the 19 model requests; r31 = the list (dig_models hook) | disassembly | [fossils.md](../randomizer/fossils.md) |
 | `0x8027652C` | DugItems_Update | per frame, over the list of dug-up finds: one near a player is picked up through 0x800BB688 | Ghidra; list read live | [fossils.md](../randomizer/fossils.md) |
 | `0x80276824` | DugItems_PutBackAll | puts every find that lies there back into the ground when no child is out (likely) | Ghidra | [fossils.md](../randomizer/fossils.md) |
+| `0x80276C84` | BattleXP_OffField | gives experience to the human who isn't in the fight | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
+| `0x80276E98` | BattleXP_Share | experience for a beaten enemy: adds it up and shares it out; the sum is loaded at 0x80277138 (our xp_rate.py hook) | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
+| `0x80277138` | BattleXP_Hook | loads the sum of a fight's experience into r24; xp_rate.py branches to its cave here | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
+| `0x80277798` | BattleXP_Give | adds an amount of experience to one character | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x80285EBC` | PuppetRes_Load | gives a character model its memory by kind (request +0x170): finds or makes the record of its three files (model, _KEY, _EFF); kind 4 has none, which crashes at 0x802861B8; ordinary enemies: [enemy-data.md](enemy-data.md) | Ghidra + a crash | [team-slots.md](../randomizer/team-slots.md) |
 | `0x80286080` | CharaPack_EnemySize | in PuppetRes_Load: an ordinary enemy (kinds 10-11) reserves 1 MB; patched to its files' true size (enemy_memory.py) | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x80286440` | CharaPack_FindFree | first of the 64 records that is free: address 0 in the game, size 0 with our patch at 0x80286458 | Ghidra | [enemy-data.md](enemy-data.md) |
@@ -869,6 +882,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x80426E70` | WPAD_ReceiveHandler | Wii Remote data arrives (our name); turns a remote off when its data hasn't changed for the idle limit (5 minutes) | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x80426F1C` | WPAD_idleCheck | the branch past the idle switch-off, taken when the limit is 0; test builds always take it | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x8044EDE0` | MineralStack_Code | cave: a bite takes all minerals of a kind in the room (mineral_stack.py) | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x8044EF18` | XpRate_Code | cave: multiplies a beaten enemy's experience (xp_rate.py) | our code | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x8044EF80` | EnemyMemory_Code | cave, 96 bytes (64 used): an enemy without a block asks again before its file is opened (enemy_memory.py) | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x8044EFE0` | MineralReturn_Code | cave, 24 bytes: Room_ReturnMinerals asks Room_KindToBag first (fixes.py) | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x804DCCEC` | TeamSlots_Cave | team_bar.py: which frame of the six-frame search bar shows the active child (128 bytes) | ours | [team-slots.md](../randomizer/team-slots.md) |
@@ -897,6 +911,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x805DBD21` | str_Script_Parser_cpp | source-name string near the script built-ins' debug prints | strings | [formats.md](formats.md) |
 | `0x805DBF80` | str_Script_Source_cpp | same | strings | [formats.md](formats.md) |
 | `0x805DE090` | str_Script_System_cpp | same | strings | [formats.md](formats.md) |
+| `0x805E3124` | XPGrowth_tbl | 3 u32: 80, 100, 120, the growth rates in percent that Spectrobe_XPForLevel uses (picked by the family) | disassembly + main.dol | [evolution.md](../randomizer/evolution.md) |
 | `0x805E312C` | SkillsAgainstProperty_tbl | from +4: per property (0-6) three skill numbers that lower its damage by 10, 15 and 20 percent; row 0 is skill 0 three times | Ghidra + live | [enemy-data.md](enemy-data.md) |
 | `0x805E3D60` | Lab_HelpPictureNumbers | table of floats for 0x80207FC4: Back 44, search 41-43, buttons 44, battle 35-40? | Ghidra | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
 | `0x805EA6C0` | LabTeam_Tables | the constants of the Lab's team screen: file number, loop flag and start per animation, lists of what lights up; team_bar.py puts its longer tables in the freed parts: also 0x805EADA0, 0x805EADE8, 0x805EAE30, 0x805EAF50, 0x805EAFC4, 0x805EB09C | disassembly | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
@@ -957,6 +972,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x806477A8` | LabClean_BlockVtable | vtable of the rock block being cleaned (screen +0x114): +0xC cubes, +0x10 cubes left, +0xF4 float health of the fossil | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x8064A1DC` | LabClean_HammerVtable | vtable of the cleaning screen's hammer (screen +0x34DC) | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x8064B398` | LabClean_ScreenVtable | vtable of the Lab's cleaning screen (one object, stays in memory while closed); fields in *Cleaning a fossil in the Lab* | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
+| `0x8064BDE8` | MenuSkinEndings | Lab/pause Line Up small pictures: 6 lines (skin) x 119 u32 (creature row - 113) = which ending the picture name gets, index into the pointer list 0x28 before it; copies at 0x8064CAC8, 0x8064D6F8, 0x8065E458, 0x80661280, 0x80663E28; moved by the evolution shuffle | Ghidra | [evolution.md](../randomizer/evolution.md), `evolution.SKIN_ENDINGS` |
 | `0x8064E920` | LabSong_vtable | vtable of the Lab's awakening screen (game_ram.AWAKEN_VT) | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x806505F0` | WheelSwitch_vtable | the wheel a child works in DOL_ISEKI (gimmick 9): hold A 5 s; +0x48: 1 = being worked, 2 = solved (opens door 10), 3 = turning back | read live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x80650A88` | LabTeam_Names | pointers to the names of the Lab team screen's 72 animations, the panes the pointer hits and its 68 panes; replaced by longer ones (team_bar.py): also 0x80650AC4, 0x80650BE4, 0x80650C14, 0x80650D24 | disassembly | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
@@ -1025,7 +1041,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x803AACC4` | patch_PauseTeam_DrawIcons | in PauseTeam_DrawIcons: 9 frames made 11, 10 crosses made 12, list offsets, places table; changed by team_bar.py: also 0x803AACCC, 0x803AACF8, 0x803AAD04, 0x803AAD70, 0x803AAD98, 0x803AADA4, 0x803AADB0, 0x803AADC4, 0x803AADCC, 0x803AADE0, 0x803AAE4C, 0x803AAE5C, 0x803AAE74, 0x803AAEA4, 0x803AAEA8, 0x803AAEB8, 0x803AAEC0, 0x803AAED0, 0x803AAEDC, 0x803AAEE4, 0x803AAEEC, 0x803AAF28, 0x803AAF38, 0x803AAF40, 0x803AAF50, 0x803AAF60, 0x803AAF90 | disassembly | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
 | `0x803AAFEC` | patch_PauseTeam_PlaceAt | in PauseTeam_PlaceAt: the address of the places table; changed by team_bar.py: also 0x803AAFF4 | disassembly | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
 | `0x803AB224` | patch_PauseTeam_Shine | pause menu: the shine in the property's colour behind each frame's creature (starts 0x803AB200); 9 frames made 11 by team_bar.py: also 0x803AB22C, 0x803AB23C, 0x803AB244, 0x803AB26C, 0x803AB2C4, 0x803AB2F0, 0x803AB2FC, 0x803AB31C, 0x803AB330 | disassembly | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
-| `0x803D3FB0` | patch_HeapEnd | `HEAP_BLOCK_PATCH`: OSInit's heap-end pick, 10 instructions, made `min(value, 0x8175F000)` | Ghidra | [code-patches.md](code-patches.md), `gamedata.HEAP_BLOCK_PATCH` |
+| `0x803D3FB0` | patch_HeapEnd | `HEAP_BLOCK_PATCH`: OSInit's heap-end pick, 10 instructions, made `min(value, 0x8175EE00)` | Ghidra | [code-patches.md](code-patches.md), `gamedata.HEAP_BLOCK_PATCH` |
 | `0x8056C27C` | crash_NullRead | "Name" swap test crash: null pointer read (`0x24`) | Dolphin crash | [enemy-data.md](enemy-data.md) |
 | `0x805FCF75` | str_CoverPath | text: DATA/LAYOUT/cosmo_menu/pic2/block_cover.tpl (the riding slot's cover); its last part, the bare file name, starts at 0x805FCF91 | main.dol | [team-slots-lock.md](../randomizer/team-slots-lock.md) |
 | `0x8077CFE4` | MeetEnabled_FlagSet | the flag set meetEnabled(n) tests, a constant: 0 = the log book bits | main.dol | [logbook.md](logbook.md) |
@@ -1121,10 +1137,11 @@ Addresses as seen in our boots (save slots 1-3, Dolphin). Save fields are best f
 | `0x812AB854` | SpectrobeCopy_XP | second copy of a Spectrobe record (level at `0x812AB8C8`)? | RAM | [cheats.md](cheats.md) |
 | `0x813A7810` | PlayerPos | Rallen's x, y, z (floats; copies at `0x813A78A0`, `0x813A7B00`) in a normal run. They sit in the played character's object (then at `0x813A4AD0`) at +0x2D40 (`game_ram.player_actor`, `ACTOR_POS`), which moves: `0x80` to `0x440` higher in some runs. Then a value written here reads back but moves nobody, so use `game_ram.find_position` or `teleport`. Thomas83Lin's codes had x at `0x813A7780` and the size at `0x813A77D0` | RAM search;pointers | [map-positions.md](map-positions.md), `game_ram.ACTOR_POS` |
 | `0x813A8B64` | PlayerFacing | Rallen's facing, float radians, in a normal run: +0x4094 in the played character's object, which moves | RAM search | [map-positions.md](map-positions.md), `game_ram.ACTOR_FACING` |
+| `0x8175EF60` | RareColours_Code | heap block: after an evolution, now and then sets the record's colours to 1 (rare_colours.py) | our code | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x8175F600` | DigFlags_Backup | ours (digflags.py, heap block 0x8175F600-0x8175F740): the dig-spot flags as they were on entering the area, for Retry | | [archipelago.md](../archipelago/archipelago.md), `randomizer/digflags.py` |
 | `0x8175F740` | RetryKeep_Swap | ours (retry_keep.py, heap block 0x8175F740-0x8175F840): exchanges the live save data and dig flags with their backups | disassembly | [archipelago.md](../archipelago/archipelago.md), `randomizer/retry_keep.py` |
 | `0x8175F840` | ReceivedItems_Letter | ours (received_items.py, heap block 0x8175F840-0x8175FB40): the client's letter with an item to give and, for an older save, a dig spot to mark (208 bytes), then the code that gives and counts it; only in builds from an Archipelago seed | | [archipelago-world.md](../archipelago/archipelago-world.md) |
-| `0x81760000` | HeapBlock | our code block cut off the heap top (`0x8175F000` to `0x81761880`, where the FST starts) | OSInit patch | [code-patches.md](code-patches.md), `gamedata.HEAP_BLOCK` |
+| `0x81760000` | HeapBlock | our code block cut off the heap top (`0x8175EE00` to `0x81761880`, where the FST starts) | OSInit patch | [code-patches.md](code-patches.md), `gamedata.HEAP_BLOCK` |
 | `0x81760120` | DeclinedFossil | ours (declined_fossil.py, heap block 0x81760120-0x81760380): holds a placed fossil's done flag and item box until the player has answered; first word = step 0-5 | ours | [archipelago.md](../archipelago/archipelago.md) |
 | `0x81760380` | KeyboardMoves_Code | ours (keyboard_moves.py, heap block 0x81760380-0x817604C0), only with --keyboard-moves: adds the held keys' moves to player 1's movement flags, the hammer and the song | ours | [button-controls.md](../randomizer/button-controls.md) |
 | `0x817604B0` | KeyboardMoves_Mailbox | ours: +0 frames the keys still count, +4 moves held, +8 held a frame ago, +0xC pressed this frame; written by key_helper.py | ours | [button-controls.md](../randomizer/button-controls.md) |

@@ -12,7 +12,8 @@ How to run:
 Notes:
   All thinking is in check_tracker.py and the maps come from area_maps.py; this file only draws.
   Reading Dolphin and the build runs in a thread that talks to the window through a queue. It also runs
-  while another tab is shown, so no door is missed, but never during a build. Doc: docs/randomizer/check-tracker.md.
+  while another tab is shown, so no door is missed, but never during a build. An Archipelago hint is the one
+  thing that names an item early: somebody in the multiworld asked for it. Doc: docs/randomizer/check-tracker.md.
 """
 import sys
 from pathlib import Path
@@ -75,20 +76,21 @@ FLAG = """\
 .##.........
 .##........."""
 BADGE = "#f2c230"           # the "!" on a mark whose check needs a child Spectrobe the search team doesn't have
+HINT = "#7a3fd1"            # the "?" on a mark whose check somebody in the multiworld asked a hint for
 SAME_MARK = 15              # checks closer than this many pixels share one mark. By design: the marks don't
                             # shrink with the window
 
 
 class Follower(threading.Thread):
     """Reads the build and the running game; puts ("seed", Seed), ("none", why) and ("look", text, Held) in `out`, and
-    ("me", where the player is) while `shown` is set. wanted: cleared during a build."""
+    ("hints", {check: item}) when they changed, and ("me", where the player is) while `shown` is set. wanted: cleared during a build."""
 
     def __init__(self, out, folder, attach, wanted, shown, notes):
         super().__init__(daemon=True)
         self.out, self.folder, self.attach, self.wanted = out, Path(folder), attach, wanted
         self.shown, self.notes = shown, notes
         self.stop = threading.Event()
-        self.seed, self.mem, self.version = None, None, ()
+        self.seed, self.mem, self.version, self.hints = None, None, (), {}
 
     def run(self):
         looked = -NO_GAME_EVERY
@@ -110,7 +112,7 @@ class Follower(threading.Thread):
         except OSError:
             version = None
         if version != self.version:
-            self.version, self.seed = version, None
+            self.version, self.seed, self.hints = version, None, {}
             try:
                 self.seed = Seed(self.folder, notes=self.notes)
                 self.out.put(("seed", self.seed))
@@ -119,6 +121,10 @@ class Follower(threading.Thread):
             except (Exception, SystemExit) as e:        # half-written, or the game files are missing
                 self.out.put(("none", f"The last build can't be read ({type(e).__name__}: {e})."))
         if self.seed:
+            hints = self.seed.read_hints()
+            if hints is not None and hints != self.hints:
+                self.hints = hints
+                self.out.put(("hints", hints))
             self.out.put(("look", *self.look()))
 
     def look(self):
@@ -159,6 +165,7 @@ class TrackerTab(ttk.Frame):
         self.away = None            # looks since the save was last followed; None: not followed yet
         self.me, self.at, self.exits, self.searching = None, None, [], None
         self.here, self.goal = None, None       # the regions the player was last seen in and where the story goes on
+        self.hints = {}             # {check: what an Archipelago hint says is there}
         self.signs = {}             # {row of the area list: the picture before its name}
         self.notes = DoorNotes(Path(folder).parent / DOORS_FILE)
         self.build_widgets()
@@ -206,6 +213,12 @@ class TrackerTab(ttk.Frame):
                 self.draw_mark(key, 9, 12, NOW)
                 self.draw_badge(key, 9, 12)
                 ttk.Label(bar, text="Needs another child first").pack(side="left")
+        self.hint_sign = ttk.Frame(bar)         # shown once there is a hint
+        key = tk.Canvas(self.hint_sign, width=22, height=22, highlightthickness=0)
+        key.pack(side="left", padx=(8, 2))
+        self.draw_mark(key, 13, 12, NOW)
+        self.draw_hint(key, 13, 12)
+        ttk.Label(self.hint_sign, text="Hinted").pack(side="left")
         more = ttk.Frame(self)
         more.pack(fill="x", pady=(0, 6))
         self.only_now, self.show_doors = tk.BooleanVar(value=False), tk.BooleanVar(value=self.notes.show)
@@ -242,6 +255,10 @@ class TrackerTab(ttk.Frame):
         self.bind("<<ThemeChanged>>", self.recolor)
         self.list.bind("<<TreeviewSelect>>", self.check_chosen)
         right.add(below, weight=2)
+
+    def hint_key(self):
+        """The key says what the hint sign means as long as a check that isn't done has one."""
+        (self.hint_sign.pack if self.hints else self.hint_sign.pack_forget)(**{"side": "left"} if self.hints else {})
 
     def recolor(self, _=None):
         """The window went dark or light: what this tab colours itself follows."""
@@ -289,11 +306,16 @@ class TrackerTab(ttk.Frame):
                 news.pop("seed", None)
                 news.pop("none", None)
                 news.pop("me", None)
+                news.pop("hints", None)
             news[kind] = rest
         if "none" in news:
             self.no_seed(*news["none"])
         if "seed" in news:
             self.new_seed(*news["seed"])
+        if "hints" in news and self.seed:
+            self.hints = news["hints"][0]
+            self.hint_key()
+            self.show_area()
         if "look" in news and self.seed:
             self.looked(*news["look"])
         if "me" in news and self.seed and news["me"][0] != self.me:
@@ -304,6 +326,8 @@ class TrackerTab(ttk.Frame):
     def no_seed(self, why):
         self.seed, self.area, self.states, self.todo, self.me = None, None, {}, {}, None
         self.here = self.goal = None
+        self.hints = {}
+        self.hint_key()
         self.tree.delete(*self.tree.get_children())
         self.mark_areas()
         self.status.config(text=why)
@@ -312,6 +336,8 @@ class TrackerTab(ttk.Frame):
     def new_seed(self, seed):
         self.seed, self.held, self.area, self.away = seed, Held(doors=self.notes.used(seed.key)), None, None
         self.me = self.here = self.goal = None
+        self.hints = {}
+        self.hint_key()
         if self.files is None:
             self.files = area_maps.map_files()
         self.tree.delete(*self.tree.get_children())
@@ -433,7 +459,7 @@ class TrackerTab(ttk.Frame):
             name = c["name"]
             state = self.states[name]
             return " ".join([self.seed.titles[name], self.seed.area_name(c["region"]), WORDS[state],
-                             self.seed.item_at(name) if state == DONE else ""]).lower()
+                             self.seed.item_at(name) if state == DONE else f"hinted: {self.hints[name]}" if name in self.hints else ""]).lower()
         return self.sort(c for _, regions in self.seed.planets() for r in regions for c in self.seed.areas[r]
                          if all(w in text(c) for w in words))
 
@@ -481,6 +507,8 @@ class TrackerTab(ttk.Frame):
                     else self.todo.get(name, ""))
             if state == STORY:
                 more = "; ".join(filter(None, ["after more story", more]))
+            if name in self.hints and state != DONE:
+                more = "; ".join(filter(None, [f"hinted: {self.hints[name]}", more]))
             if name not in self.seed.places:
                 more = "; ".join(filter(None, [more, "not on the map"]))
             self.list.insert("", "end", iid=name, values=(more,), tags=(state,),
@@ -594,6 +622,8 @@ class TrackerTab(ttk.Frame):
             self.draw_mark(c, x, y, state, states.count(state))     # the number goes with the colour: done ones leave it
             if self.todo.keys() & set(names):
                 self.draw_badge(c, x, y)
+            if any(n in self.hints and self.states[n] != DONE for n in names):
+                self.draw_hint(c, x, y)
         c.tag_raise("mark")
         c.tag_raise("badge")            # not hidden under the mark beside it
         self.draw_me()
@@ -649,6 +679,12 @@ class TrackerTab(ttk.Frame):
         """A small "!" at a mark's corner: look in the list, a child Spectrobe has to be got ready first."""
         c.create_oval(x + 2, y - 12, x + 12, y - 2, fill=BADGE, outline="white", tags=("mark", "badge"))
         c.create_text(x + 7, y - 7, text="!", font=("", 7, "bold"), fill="black", tags=("mark", "badge"))
+
+    @staticmethod
+    def draw_hint(c, x, y):
+        """A small "?" at a mark's other corner: an Archipelago hint says what is there (in the list)."""
+        c.create_oval(x - 12, y - 12, x - 2, y - 2, fill=HINT, outline="white", tags=("mark", "badge", "hint"))
+        c.create_text(x - 7, y - 7, text="?", font=("", 7, "bold"), fill="white", tags=("mark", "badge"))
 
     def map_clicked(self, event):
         """Choose the check(s) of the mark that was clicked; a door whose other side is known: go and see that area."""

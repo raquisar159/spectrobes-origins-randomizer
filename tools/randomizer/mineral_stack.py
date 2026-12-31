@@ -21,7 +21,7 @@ Details
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # tools/: so "from randomizer.gamedata import ..." works
-from randomizer.asm import MFLR, MTLR, Asm, add, addi, cmpwi, li, lwz, mr, slwi, stw, stwu, vcall
+from randomizer.asm import MFLR, MTLR, Asm, add, addi, cmpw, cmpwi, li, lmw, lwz, mr, slwi, stmw, stw, stwu, vcall
 from randomizer.gamedata import CODE_CAVES, MEMORY_PATCHES, dol_read
 
 EAT_SLOT, EAT = 0x8063BAB4, 0x8011F368           # the method's place in the table, and the game's function
@@ -35,8 +35,6 @@ SAVED, FRAME = 0x10, 0x40                        # on the stack: r21-r31, all of
 
 def patches():
     """{RAM address: bytes}: our function, and its address in the table of methods."""
-    stmw, lmw = (lambda r, d, a, op=op: (op << 26) | (r << 21) | (a << 16) | d for op in (47, 46))
-    cmpw = lambda ra, rb: (31 << 26) | (ra << 16) | (rb << 11)
     a = Asm(CAVE)
     a(stwu(1, -FRAME, 1), MFLR, stw(0, FRAME + 4, 1), stmw(21, SAVED, 1))
     a(mr(31, 3), mr(30, 7), mr(29, 8), mr(26, 5), mr(27, 6))             # the list, the Spectrobe's id, the mineral's id

@@ -31,6 +31,10 @@ Details (the features; not printed by --help):
   mineral_shuffle- (--mineral-shuffle) each MIN_xx dig-spot pool gets its own even mix of the 7 colour
                    minerals (tools/randomizer/minerals.py, docs/randomizer/fossils.md). Not in FEATURES: own
                    random stream, so turning it on changes nothing else in a seed.
+  passive_skills - (--passive-skills) adults and evolved forms trade built-in skills (passive_skills.py). Own random stream.
+  rare_colours   - (--rare-colours PERCENT) now and then one evolves into its card colours (rare_colours.py).
+  xp_rate        - (--xp-rate PERCENT) fights give more experience (xp_rate.py).
+  enemy_level_limit - (--enemy-level-limit N) no enemy more than N levels above the team (enemy_limit.py).
   evolution_shuffle - each child Spectrobe evolves into another line's adult/evolved forms, unless --no-evolution-shuffle
                    (tools/randomizer/evolution.py, docs/randomizer/evolution.md). Also makes the new game's two
                    starting adults different elements (seed_plan.py; --starters original keeps
@@ -104,6 +108,10 @@ from randomizer.zone_blockers import zone_blockers
 from randomizer.area_locks import area_locks
 from randomizer import ap_seed, cardcodes, item_doors
 from randomizer import tracker, warp_shuffle
+from randomizer.enemy_limit import enemy_level_limit
+from randomizer.passive_skills import passive_skills
+from randomizer.rare_colours import rare_colours
+from randomizer.xp_rate import xp_rate
 from randomizer.digflags import dig_flag_keys
 from randomizer.doneflags import add_done_flags
 from randomizer import fossil_pictures
@@ -255,6 +263,19 @@ def build(seed, with_area_enemies=False, neal_once=False, opts=None, ap=None, ro
         log = []
         mineral_shuffle(db, random.Random(f"{seed}-minerals"), log)
         spoiler += [f"== mineral_shuffle ({len(log)} lines)"] + log + [""]
+    if (opts or {}).get("passive_skills"):    # after evolution_shuffle: it goes by the rows the Spectrobes are in now
+        log = []
+        passive_skills(db, random.Random(f"{seed}-passive-skills"), log)
+        spoiler += [f"== passive_skills ({len(log)} Spectrobes; its own skill -> what it gets)"] + log + [""]
+    log = []      # these three change the running game only; no randomness in the build
+    if (opts or {}).get("rare_colours"):
+        rare_colours(db, opts["rare_colours"], log)
+    if (opts or {}).get("xp_rate", 100) != 100:
+        xp_rate(opts["xp_rate"], log)
+    if (opts or {}).get("enemy_level_limit"):
+        enemy_level_limit(opts["enemy_level_limit"], log)
+    if log:
+        spoiler += ["== levels and colours"] + log + [""]
     warp_mode = (opts or {}).get("warp_shuffle") or "off"
     if warp_mode != "off":      # own rng; before the fixes and items, which add to the scripts it changes
         log = []

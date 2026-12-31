@@ -112,7 +112,8 @@ MEMORY_PATCHES = {}
 # functions in main.dol that nothing calls or points to: {address: bytes, user or None}. Claim one
 # here when a feature takes it, so two features never share a cave.
 CODE_CAVES = {
-    0x8044EDE0: (416, "mineral_stack (a Spectrobe eats all minerals of a kind)"),
+    0x8044EDE0: (312, "mineral_stack (a Spectrobe eats all minerals of a kind)"),
+    0x8044EF18: (104, "xp_rate (fights give more experience; the rest of the same SDK function)"),
     0x8044EF80: (96, "enemy_memory (an enemy waits for room; the rest of the same SDK function)"),
     0x8044EFE0: (24, "fixes.RETURN_CAVE (minerals left on the floor go back as what they were; the end of the same SDK function)"),
     0x8044EFF8: (64, "evolution.NAME_FAMILY (default names)"),
@@ -126,11 +127,13 @@ CODE_CAVES = {
 # Bigger code and variables: a block cut off the top of the game's heap (docs/game/code-patches.md, rule 3).
 # OSInit sets the heap end (MEM1 arena high) from 0x80003110, else the boot value at 0x80000034
 # (0x81761880 here: the FST starts there). HEAP_BLOCK_PATCH makes it min(that, HEAP_BLOCK), so
-# HEAP_BLOCK..HEAP_BLOCK_END is never handed out (10,368 bytes). Include HEAP_BLOCK_PATCH in any
+# HEAP_BLOCK..HEAP_BLOCK_END is never handed out (10,880 bytes). Include HEAP_BLOCK_PATCH in any
 # feature's patches that uses the block. Unlike the caves it starts as leftover RAM, not zero.
 # Claim a range in HEAP_BLOCK_USERS when a feature takes it.
-HEAP_BLOCK, HEAP_BLOCK_END = 0x8175F000, 0x81761880
+HEAP_BLOCK, HEAP_BLOCK_END = 0x8175EE00, 0x81761880
 HEAP_BLOCK_USERS = {
+    0x8175EE00: (0x160, "enemy_limit (no enemy far above the team's level)"),
+    0x8175EF60: (0xA0, "rare_colours (now and then a Spectrobe evolves into its card colours)"),
     0x8175F000: (0x600, "dig_models (models of dug-up items)"),
     0x8175F600: (0x140, "digflags (backup of the dig-spot flags, for Retry)"),
     0x8175F740: (0x100, "retry_keep (placed items stay after Retry: swaps the save data and its backup)"),
@@ -151,7 +154,7 @@ HEAP_BLOCK_PATCH = {0x803D3FB0: bytes.fromhex(   # replaces OSInit's arena-high 
     "40820008"    # bne   +8
     "80640034"    # lwz   r3,0x34(r4)      else the boot value (the loader always sets it)
     "3C808176"    # lis   r4,0x8176
-    "3884F000"    # addi  r4,r4,-0x1000    r4 = HEAP_BLOCK
+    "3884EE00"    # addi  r4,r4,-0x1200    r4 = HEAP_BLOCK
     "7C032040"    # cmplw r3,r4
     "40810008"    # ble   +8               keep a value that is below the block
     "7C832378"    # mr    r3,r4            else stop at the block

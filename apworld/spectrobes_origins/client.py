@@ -34,6 +34,7 @@ GAME = "Spectrobes Origins"
 NAME = "Spectrobes: Origins Client"
 STARTING = -2                       # the "location" of a starting item, as the server says it
 LOOK_EVERY = 1.0                    # seconds between two looks at the game (tests: four a second)
+PRIORITY = {20: " (not wanted now)", 30: " (wanted soon)"}      # what the receiver said about a hint (Archipelago's HintStatus)
 DEATHS_EVERY = 0.1                  # the same for death link and traps
 ITEM_NAMES = {number: name for name, number in IDS["items"].items()}
 CHECK_NAMES = {NAMES.location(name): number for name, number in IDS["locations"].items()}      # readable, as shown
@@ -111,10 +112,13 @@ def load_order(room, kind=""):
 
 
 def save_order(room, order, kind=""):
-    path = order_file(room, kind)
-    path.parent.mkdir(exist_ok=True)
+    write_file(order_file(room, kind), order)
+
+
+def write_file(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
     new = path.with_suffix(".new")          # so that a crash while writing leaves the old one
-    new.write_text(json.dumps(order), encoding="utf-8")
+    new.write_text(json.dumps(data), encoding="utf-8")
     new.replace(path)
 
 
@@ -191,6 +195,9 @@ class SpectrobesOriginsContext(CommonContext):
             self.finished_game = False      # said again on every connection: harmless, and never lost
             self.warned = self.problem = None
             self.join(args["slot_data"])
+            self.set_notify(self.hints_key)     # the answer comes as "Retrieved", every change as "SetReply"
+        elif cmd == "Retrieved" and self.hints_key in args.get("keys", {}) or cmd == "SetReply" and args.get("key") == self.hints_key:
+            self.save_hints()
         elif cmd == "Bounced" and "TrapLink" in args.get("tags", ()):
             self.on_trap_link(args.get("data") or {})
 
@@ -217,6 +224,34 @@ class SpectrobesOriginsContext(CommonContext):
             self.set_death_link(True, note)
         if self.trap_link:
             self.set_trap_link(True, note)
+
+    # ---- hints, for the randomizer's Tracker ----
+
+    @property
+    def hints_key(self):
+        """The server's name for the list of hints that this player gave or got."""
+        return f"_read_hints_{self.team}_{self.slot}"
+
+    def hinted(self):
+        """[{"location": ID, "item": "Hookshot for Jeena"}] of the hints that name one of our checks."""
+        out = []
+        for hint in self.stored_data.get(self.hints_key) or ():
+            if hint["finding_player"] == self.slot and not hint["found"]:
+                to = hint["receiving_player"]
+                item = self.item_names.lookup_in_slot(hint["item"], to)
+                owner = "you" if to == self.slot else self.player_names.get(to, f"player {to}")
+                out.append({"location": hint["location"], "item": f"{item} for {owner}" + PRIORITY.get(hint.get("status"), "")})
+        return sorted(out, key=lambda h: h["location"])
+
+    def save_hints(self):
+        """Write them where the Tracker reads them, once we know which randomizer the player has."""
+        folder = build_game.find(Utils.persistent_load().get(GAME, {}).get(FOLDER))
+        if not (folder and self.watcher and self.hints_key in self.stored_data):
+            return
+        try:
+            write_file(build_game.hints_folder(folder) / f"{self.watcher.room.build.hex()}.json", self.hinted())
+        except OSError as e:
+            note(f"The hints for the Tracker could not be saved: {e}")
 
     def set_death_link(self, on, say=logger.info):
         self.death_link = on
@@ -453,6 +488,7 @@ class SpectrobesOriginsContext(CommonContext):
             return False
         Utils.persistent_store(GAME, FOLDER, folder)
         logger.info(f"The randomizer is in {folder}")
+        self.save_hints()
         return True
 
     async def randomizer(self):

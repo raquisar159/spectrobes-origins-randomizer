@@ -29,6 +29,14 @@ cmplwi = lambda ra, v: _d(10, 0, ra, v)        # cr0
 cmpwi = lambda ra, v: _d(11, 0, ra, v)
 mr = lambda ra, rs: (31 << 26) | (rs << 21) | (ra << 16) | (rs << 11) | (444 << 1)
 add = lambda rd, ra, rb: (31 << 26) | (rd << 21) | (ra << 16) | (rb << 11) | (266 << 1)
+cmpw = lambda ra, rb: (31 << 26) | (ra << 16) | (rb << 11)
+cmplw = lambda ra, rb: cmpw(ra, rb) | (32 << 1)
+subf = lambda rd, ra, rb: (31 << 26) | (rd << 21) | (ra << 16) | (rb << 11) | (40 << 1)      # rd = rb - ra
+divwu = lambda rd, ra, rb: (31 << 26) | (rd << 21) | (ra << 16) | (rb << 11) | (459 << 1)
+lwzx = lambda rd, ra, rb: (31 << 26) | (rd << 21) | (ra << 16) | (rb << 11) | (23 << 1)
+mulli = lambda rd, ra, v: _d(7, rd, ra, v)
+lmw = lambda rd, d, ra: _d(46, rd, ra, d)
+stmw = lambda rs, d, ra: _d(47, rs, ra, d)
 slwi = lambda ra, rs, n: (21 << 26) | (rs << 21) | (ra << 16) | (n << 11) | (0 << 6) | ((31 - n) << 1)
 MFLR, MTLR, MTCTR12, BCTRL = 0x7C0802A6, 0x7C0803A6, 0x7D8903A6, 0x4E800421
 COND = {"ble": (4, 1), "bge": (4, 0), "bne": (4, 2), "bgt": (12, 1), "beq": (12, 2), "blt": (12, 0)}

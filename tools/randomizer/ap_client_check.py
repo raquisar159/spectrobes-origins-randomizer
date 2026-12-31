@@ -901,8 +901,41 @@ def old_names(p):
     p.fine("a hint asked by the readable name reaches the server with its own")
 
 
+def hints(p):
+    """What somebody asked a hint for is written where the randomizer's Tracker looks, and leaves again once it is found."""
+    folder = p.folder / "the randomizer"
+    tool = folder / "tools" / "randomizer" / "randomize.py"
+    tool.parent.mkdir(parents=True)
+    tool.touch()
+    file = folder / "output" / "hints" / f"{p.build.hex()}.json"
+
+    def said(want):
+        end = time.monotonic() + WAIT
+        while time.monotonic() < end:
+            if file.exists() and want(got := json.loads(file.read_text(encoding="utf-8"))):
+                return got
+            time.sleep(0.2)
+        raise SystemExit(f"FAILED: hints: {file.read_text(encoding='utf-8') if file.exists() else 'no file'}")
+    c = p.started()
+    c.type(f"/randomizer {folder}")
+    said(lambda got: got == [])
+    p.fine("no hints yet: an empty list")
+    ours, theirs = (next(ch for ch in p.seed["checks"] if (ch["owner"][0] == p.me) == own and
+                         p.flags[ch["location_id"]][0] != "story") for own in (True, False))
+    for ch in (ours, theirs):
+        p.table.server.type(f"/hint_location {p.seed['player'][1]} {readable.location(ch['location'])}")
+    got = said(lambda got: len(got) == 2)
+    p.expect("both hinted checks are there", {h["location"] for h in got}, {ours["location_id"], theirs["location_id"]})
+    text = {h["location"]: h["item"] for h in got}
+    p.expect("our own item is ours", " for you" in text[ours["location_id"]], True)
+    p.expect("another's item says whose", f" for {theirs['owner'][1]}" in text[theirs["location_id"]], True)
+    p.game.do(p.flags[theirs["location_id"]])
+    said(lambda got: [h["location"] for h in got] == [ours["location_id"]])
+    p.fine("a hint leaves once its check is done")
+
+
 old_names.world = "old"
-PARTS = (old_names, wrong_games, every_flag, story_first_half, story_second_half, lost_connection, received, older_save, death_link, traps, double_click, other_server)
+PARTS = (old_names, wrong_games, every_flag, story_first_half, story_second_half, lost_connection, received, older_save, death_link, traps, double_click, other_server, hints)
 
 
 def run(part, folder, worlds, show):

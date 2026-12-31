@@ -10,6 +10,8 @@ What it does:
   Seed.doors lists the ways out of each area. With shuffled doors, where one leads counts as unknown until
   look() has seen the player go through it; DoorNotes keeps those between two starts of the program.
 
+  Seed.read_hints() gives the Archipelago hints about this seed's checks, which the client saved.
+
 How to run:
   Nothing to run on its own: the settings window's Tracker tab (tracker_tab.py) uses it.
 
@@ -40,6 +42,7 @@ from research import exits, items
 DONE, NOW, STORY, LATER = "done", "now", "story", "later"
 FACTS = PROJECT / "apworld" / "spectrobes_origins" / "data" / "facts.json"
 DOORS_FILE = "tracker_doors.json"        # beside the build's folder: which doors were used, per seed
+HINTS_FOLDER = "hints"                   # beside it too: the Archipelago client writes <seed's mark>.json there (client.py save_hints)
 CLEANED = " (cleaned fossil)"
 FOSSIL = re.compile(r"S(\d{3}) ")
 FIRST_STEP = (1, 0, 0)
@@ -231,6 +234,7 @@ class Seed:
         self.doors, self._ways = self._read_doors()
         where_to = json.dumps(sorted((e["from"], e["to"], e["source"]) for e in self.table["entrances"]))
         self.key = self.build.hex() or f"{self.seed}-{zlib.crc32(where_to.encode()):08x}"     # whose doors these are
+        self.hints_file = Path(folder).parent / HINTS_FOLDER / f"{self.build.hex()}.json"
         self.last = None        # the region the player was in at the look before
 
     def _read_doors(self):
@@ -497,6 +501,17 @@ class Seed:
         """What a check held (only ever shown once it is done)."""
         got = self.placed[name]
         return f"{got['their_item']} for {got['owner']}" if "owner" in got else str(got["item"] or "nothing")
+
+    def read_hints(self):
+        """{check: "Hookshot for Jeena"} of the hints that somebody in the multiworld asked for. None while there is no file."""
+        if not self.build:
+            return None
+        try:
+            given = json.loads(self.hints_file.read_text(encoding="utf-8"))
+            names_of = {number: name for name, number in ids.location_name_to_id().items()}
+            return {name: str(h["item"]) for h in given if (name := names_of.get(h["location"])) in self.titles}
+        except (OSError, ValueError, TypeError, KeyError):
+            return None
 
     def area_name(self, region):
         return names.area(region)

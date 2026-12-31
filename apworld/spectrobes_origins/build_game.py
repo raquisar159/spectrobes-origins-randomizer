@@ -69,6 +69,14 @@ def made_for(folder):
         return None
 
 
+def hints_folder(folder):
+    """Where the Tracker of this randomizer (find()) looks for hints (tools/randomizer/check_tracker.py, HINTS_FOLDER).
+    The .exe keeps its files in a folder of its own (gamedata.USER_DIR)."""
+    if Path(folder).suffix.lower() == ".exe":
+        folder = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Spectrobes Randomizer"
+    return Path(folder) / "output" / "hints"
+
+
 def environment():
     """Ours without what Archipelago's own Python set for itself."""
     return {**{k: v for k, v in os.environ.items() if not k.upper().startswith("PYTHON")}, "PYTHONIOENCODING": "utf-8"}

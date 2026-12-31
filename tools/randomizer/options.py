@@ -100,6 +100,18 @@ OPTIONS = [
     Option("mineral_shuffle", "bool", True, "Shuffle minerals in dig spots",
            "each group of mineral dig spots (MIN_xx) gives its own random mix of the 7 colour minerals, all "
            "equally likely; Blue Minerals always turn up in Wiitera's first areas (tools/randomizer/minerals.py)", "game"),
+    Option("passive_skills", "bool", False, "Shuffle passive skills",
+           "the skill that every adult and evolved Spectrobe has built in (Auto Guard, Damage Up, Fire Boost, ...) trades places with "
+           "another one's; an adult's skill still gets better when it evolves; attacks and stats stay", "game"),
+    Option("rare_colours", "range", 0, "Rare colours",
+           "how often, in percent, an adult that grows into one of 13 Spectrobes with a second set of colours gets those (in the plain "
+           "game only a card code gives them); only the look changes; 0 = never", "game", low=0, high=100),
+    Option("xp_rate", "range", 100, "Fight experience",
+           "in percent: 100 is the plain game, 200 gives Rallen, Jeena and the Spectrobes twice as much; minerals and Kyptos's training "
+           "stay as they are", "game", low=100, high=500),
+    Option("enemy_level_limit", "range", 0, "Enemy level limit",
+           "enemies and bosses are at most this many levels above the highest level of Rallen, Jeena and your battle team; "
+           "it only ever lowers a level; 0 = no limit", "game", low=0, high=50),
     Option("neal_once", "bool", True, "Neal's Purple Minerals only once",
            "Neal's Doldogo Purple Minerals only once, also in chapter 5 (off: each visit there)", "game"),
     Option("memo_spots_after", "choice", "fossil", "Lost Memo spots after their item",
@@ -234,8 +246,9 @@ OPTIONS = [
 # ---- how the window shows them (names, settings files and flags don't change) ----
 SECTIONS = {                # the boxes, top to bottom, and the options in each in order (the "test" group has its own place)
     "Spectrobes and enemies": (
-        "starters", "fossil_shuffle", "evolution_shuffle", "code_evolutions", "area_enemies", "story_enemies", "area_enemy_pool",
-        "area_enemy_mix", "cross_family"),
+        "starters", "fossil_shuffle", "evolution_shuffle", "code_evolutions", "passive_skills",
+        "area_enemies", "story_enemies", "area_enemy_pool", "area_enemy_mix", "cross_family",
+        "enemy_level_limit", "xp_rate", "rare_colours"),            # the sliders last: together they make one wide column
     "Places that give shuffled items": (
         "gifts", "monuments", "deposits", "memo_spots", "logbook_checks", "fossil_spots", "mineral_spots", "dig_spots_per_area"),
     "Items and doors": (
@@ -246,6 +259,7 @@ SECTIONS = {                # the boxes, top to bottom, and the options in each 
     "Archipelago": ("trap_percentage", "trap_link", "death_link", "accessibility", "progression_balancing")}
 NO_WEIGHTS = frozenset((    # how you like to play, not what the seed should pick: no "weights..." link (a file's weights still work)
     "area_enemy_pool", "fossil_shuffle", "evolution_shuffle", "code_evolutions", "logbook_checks", "dig_spots_per_area", "key_items_anywhere", "key_items_important",
+    "passive_skills", "rare_colours", "xp_rate", "enemy_level_limit",
     "mineral_shuffle", "warp_shuffle", "card_code_items",       # the everyday ones
     "skip_tutorials", "keyboard_moves", "sparkle_hint", "neal_once", "trap_link", "death_link", "accessibility",
     "progression_balancing",

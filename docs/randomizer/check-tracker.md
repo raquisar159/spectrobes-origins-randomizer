@@ -14,7 +14,10 @@ Not to be confused with the key-item tracker inside the game (`tracker.py`, [men
   A small yellow "!" on a mark: at least one of its checks can be reached but needs a child Spectrobe the search team doesn't have; the list says which.
   Paler floor is walkable ground the game leaves off its own map: side rooms and hidden corners, often a Stone Marker's.
 - **List:** each check by its readable name ([names.md](names.md)), in the colour of its state: *Reachable now*, *After more story* (it says so), *Not yet* (with what it
-  needs, e.g. "first get a child: Water") or *Done* (with the item it held). The key above explains the colours. An item is never shown before its check is done, and nothing says where to find one.
+  needs, e.g. "first get a child: Water") or *Done* (with the item it held). The key above explains the colours. An item is never shown before its check is done (except after a hint, below), and nothing says where to find one.
+- **Hints** (Archipelago games): once somebody in the multiworld has used a hint that names one of your checks, its mark gets a small purple "?" and the
+  list says "hinted: Hookshot for Jeena". The search finds these words too. "(wanted soon)" or "(not wanted now)" is the priority the receiver gave
+  it. The Tracker can't ask for hints itself. Done checks lose the sign.
 - *Show the area I'm in* follows the player from area to area; *Hide done checks* and *Only what I can reach now* shorten list and map.
 - **You:** a pink arrow, pointing the way the player faces, updated five times a second. The same arrow stands before your own area in the
   list, also while you look at another one, with "You are in ..." above it. An area without checks (the ship), or in a planet that is folded
@@ -34,6 +37,9 @@ Not to be confused with the key-item tracker inside the game (`tracker.py`, [men
 - **Where the save is:** the tab follows the game's own pointer (`game_ram.read_save`), since the save block can move.
 - **Done checks:** the done flags the Archipelago client uses too (`facts.json`, `live/ap_game.py`), read about once a
   second. Nothing is ever written to the game.
+- **Hints:** the Archipelago client writes them to `output/hints/<the build's mark>.json` beside the build's folder at each change (`save_hints` in
+  `client.py`), and the tab looks at that file about once a second. The client must know where the randomizer is (`/randomizer`, or a double-click on the
+  seed's file).
 - **Items held:** what the done checks gave, every item the save ever had (inventory "count ever got"), and the
   species in the log book, the team or the Lab as their fossils. So items from other players and starting items count without a server.
 - **Reachable now** is `logic_table.sweep` without any story step the save hasn't passed; **After more story** is

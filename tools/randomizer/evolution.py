@@ -44,6 +44,12 @@ ELEMENT = 6
 # it is picked from this list by creature row, so a moved Spectrobe needs its pointer moved too, or
 # the evolve screen crashes (Invalid read from 0x8, PC 0x801ef3b0 crash_EvolveIcon). See docs/randomizer/evolution.md.
 ICON_LIST, ICON_FIRST_ROW, ICON_ROWS = 0x806445FC, 113, 105   # EvolveIconNames
+# The Lab and pause menus' pictures: for each skin (0-5) a line of 119 numbers, one per creature row from
+# row 113, that say which ending the picture's name gets (0 none, 1 "_CL", 2 "_MT", ...). Six menus have a
+# copy each. Left as they are, a Spectrobe in another colour that moved to a new row gets the usual picture,
+# or none at all. See docs/randomizer/evolution.md.
+SKIN_ENDINGS = (0x8064BDE8, 0x8064CAC8, 0x8064D6F8, 0x8065E458, 0x80661280, 0x80663E28)   # MenuSkinEndings
+SKIN_LINES, SKIN_ROWS = 6, 119
 # Card-input code rewards (docs/game/card-codes.md): 21 Spectrobe entries of (u32 card#, u32 creature row)
 # in main.dol. CardTable (DB.LXMF, u32 per card# from 0x20) gives the reward's skin; skin 1 on an
 # evolved form loads "<name>_CL" files, which only the 13 species the original codes colour have.
@@ -162,6 +168,23 @@ def english_names():
     return name
 
 
+def skin_ending_patches(got):
+    """{address: bytes}: the menus' picture endings (SKIN_ENDINGS), moved with the species. got: {row: old row}."""
+    patches = {}
+    for table in SKIN_ENDINGS:
+        for line in range(1, SKIN_LINES):     # line 0 is the usual colours: no ending anywhere
+            start = table + line * SKIN_ROWS * 4
+            old = struct.unpack(f">{SKIN_ROWS}I", dol_read(start, SKIN_ROWS * 4))
+            new = list(old)
+            for dst, src in got.items():
+                new[dst - ICON_FIRST_ROW] = old[src - ICON_FIRST_ROW]
+            changed = [i for i in range(SKIN_ROWS) if new[i] != old[i]]
+            if changed:                       # one patch from the first to the last changed number
+                a, b = changed[0], changed[-1] + 1
+                patches[start + a * 4] = struct.pack(f">{b - a}I", *new[a:b])
+    return patches
+
+
 def evolution_shuffle(db, rng, log):
     """Children stay; adults shuffle among lines; evolved forms among lines and (CODE_FORMS) code slots."""
     ct, lt, actors = db.table("CreatureTable"), db.table("LearnTable"), db.table("ActorTable")
@@ -207,6 +230,7 @@ def evolution_shuffle(db, rng, log):
         i, j = (dst - ICON_FIRST_ROW) * 4, (src - ICON_FIRST_ROW) * 4
         new_icons[i:i + 4] = icons[j:j + 4]
     MEMORY_PATCHES[ICON_LIST] = bytes(new_icons)
+    MEMORY_PATCHES.update(skin_ending_patches(got))
     MEMORY_PATCHES.update(name_patches())
     # A skinned code whose row now holds a species without that skin would load missing files:
     # give it the normal colours instead.

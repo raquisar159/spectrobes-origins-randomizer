@@ -98,6 +98,9 @@ PC = 0x801ef3b0`).
 - So `evolution_shuffle` moves those pointers along with the rows, written as a Riivolution
   `<memory>` patch (`gamedata.MEMORY_PATCHES`, rendered by `randomize.py`). The filler rows 200–216
   mismatch in the original game too.
+- **The pictures in the Lab and the pause menu** have a second list by row, `MenuSkinEndings`: which ending a picture's name gets in each set of
+  colours (`""`, `_CL`, `_MT`, `_SV`, ...). It is six lines of 119 numbers, with a copy for each of six menus (`evolution.SKIN_ENDINGS`). If the numbers
+  stayed, a Spectrobe in card colours that has moved would show its usual picture, or none. `skin_ending_patches` moves them with the species.
 - The other per-Spectrobe list in main.dol (28-byte entries at about `0x805F0FF0`, two name
   pointers each) is keyed by name, so it follows the Spectrobe without changes.
 

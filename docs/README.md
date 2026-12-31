@@ -14,6 +14,7 @@ What each part does and how it is built.
 | [Logic](randomizer/logic.md) | which checks and items there are, what needs what, how items are placed |
 | [Fossils and dig spots](randomizer/fossils.md) | what the dig spots give, and how that is shuffled |
 | [Evolution](randomizer/evolution.md) | which Spectrobe grows into which, and the evolution shuffle |
+| [Levels, passive skills and rare colours](randomizer/levels-and-colours.md) | faster levelling, a limit on enemy levels, shuffled skills, card colours when evolving |
 | [Warp shuffle](randomizer/warp-shuffle.md) | doors that lead to other areas |
 | [Extra key items and locked doors](randomizer/progress-blockers.md) | doors that need an item, and which places suit that |
 | [Battle team slots](randomizer/team-slots-lock.md) | team slots that need an item |
