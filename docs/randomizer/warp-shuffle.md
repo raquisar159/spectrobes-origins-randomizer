@@ -191,7 +191,9 @@ has begun.
   line plays and nothing loads, but Rallen walks on beyond the exit. Seen at Kamtoga's Camp 0 (open snow), Thunder Crag 1
   (dark cave), Icicle Cavern 1 (blank blue tunnel) and Sunny Grassland 2 (open hillside). He doesn't fall and can walk back,
   in the directions tried. Solid: Kamtoga's Camp 2, Inferno Heights 1. By the door lists nearly every seed has such a door.
-- Whole games with the shuffle are not verified.
+- A plate in the Great Desert can ignore the first A: Desert Ruins 6's did at 4.13.0, and worked at the second, from its middle. Why is unknown.
+- A whole game with doors shuffled across planets is not verified. One with doors shuffled within planets, without early entry, can be played
+  to the credits: 16 changed doors, each used both ways (with infinite health and level 100).
 
 ## Not together with
 `story_exit_items`, `zone_blockers`, `area_locks`: their doors and lines are tied to the usual areas.

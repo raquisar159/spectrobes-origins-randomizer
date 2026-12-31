@@ -152,7 +152,8 @@ Pictures are stored as **gently rounded PNG** (`small()` in `hd_pack.py`): a lit
   the Wii's size. Dolphin's graphics mods "All Games Blurred Bloom" (round and small) and "All Games Native Resolution Bloom" (the wide, soft
   glow of the Wii) take them away. Tick one of them and "Spectrobes Origins" in the game's properties, *Graphics Mods*, with "Enable Graphics
   Mods" on. Turning "Scaled EFB Copy" off instead makes the whole picture coarse.
-- **The game's own, also without the pack:** the straight lower edge of a dig's glow, and Rallen's boxy shadow.
+- **The game's own, also without the pack:** the straight lower edge of a dig's glow, Rallen's boxy shadow, and light blue squares in the air
+  where it snows: a snowflake close to the camera, whose picture (`LAYOUT/effect/snow.tpl`, 8x8) isn't fully see-through at its rim.
 - **Known limit:** for a picture that several files share, only the materials of the one file it is taken from are looked at.
 
 ## Making your own pictures

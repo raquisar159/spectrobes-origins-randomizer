@@ -393,19 +393,19 @@ def story(d):
     return tuple(read_save(d, STORY_CHAPTER, 2))
 
 
-def loaded_stages(d, known=None):
+def loaded_stages(d, known=None, everywhere=False):
     """Names of the STAGE_*.STG the game has loaded, as a set: one name when it's clear.
 
     Area loads leave "List/Informations/STAGE_<name>.STG" paths in RAM, and older ones linger.
-    The current area is usually the copy at 0x8140xxxx-0x814Fxxxx, so
-    that one is preferred. `known` (optional) limits the answer to real stage names.
+    The current area is usually the copy at 0x8140xxxx-0x814Fxxxx, so that one is preferred
+    (`everywhere`: no preference). `known` (optional) limits the answer to real stage names.
     """
     ram = d.read(MEM1_BASE, MEM1_SIZE)
     found = [(MEM1_BASE + m.start(), m.group(1).decode())
              for m in re.finditer(rb"List/Informations/STAGE_([A-Z0-9_]+)\.STG", ram)]
     keep = (lambda n: n in known) if known else (lambda n: not n.startswith("E3_"))
     named = {n for a, n in found if 0x81400000 <= a < 0x81500000 and keep(n)}
-    if len(named) != 1:
+    if len(named) != 1 or everywhere:
         named = {n for a, n in found if keep(n)}
     return named
 
@@ -414,12 +414,12 @@ def loaded_stage(d, known=None):
     """The loaded stage's name, or several joined by '/' when it's unclear, or '?'."""
     named = loaded_stages(d, known)
     room = bool(named) and all(n.startswith("VR_AREA") for n in named)       # the Lab's Incubator room leaves its name, sometimes only its own
-    if len(named) > 1 or room:                                               # the area's number decides
-        from randomizer.gamedata import area_stages
-        stages, n = area_stages(), area(d)
-        if 0 < n < len(stages):
-            own = {stages[n][0].rsplit("/", 1)[-1].removeprefix("STAGE_").removesuffix(".STG")}
-            named = own if room else named & own or named
+    from randomizer.gamedata import area_stages
+    stages, n = area_stages(), area(d)
+    if named and 0 < n < len(stages):                                        # the area's number decides
+        own = {stages[n][0].rsplit("/", 1)[-1].removeprefix("STAGE_").removesuffix(".STG")}
+        if room or own <= named or own <= loaded_stages(d, known, True):     # a single name can be the last area's (Shard Pedestal room)
+            named = own
     return "/".join(sorted(named)) or "?"
 
 
