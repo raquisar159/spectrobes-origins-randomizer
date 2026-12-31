@@ -31,7 +31,7 @@ import zlib
 
 from live import ap_game, game_ram as ram, sparkles
 from randomizer import ids, logic_table as logic, names, warp_layout, warp_shuffle
-from randomizer.gamedata import PROJECT, LxmfDatabase
+from randomizer.gamedata import PROJECT, LxmfDatabase, game_hit
 from randomizer.evolution import lines
 from randomizer.logic import child_names, species_elements
 from randomizer.placed_items import CLEANED_BOXES, row_names
@@ -80,12 +80,16 @@ def places(db, table):
     """{check: (x, z, height)} on the area's map. Checks without one fixed place (story gifts) are left out."""
     rows = {r["source"].split(";")[0]: r["where"] for r in items.script_rows(db)}
     spots, out = {}, {}
+    cubes = {f"{script}: {event}": (stage, event) for stage, event, how, _, script, _ in logic.CUBES if how is None}
     for loc in table["locations"]:
         if loc["kind"] in logic.DIG_KINDS:
             stage, spot = loc["source"].partition(",")[0].split()[:2]
             if stage not in spots:
                 spots[stage] = {s[0]: s[1] for s in sparkles.spots(db, stage)}
             at = spots[stage].get(spot)
+        elif loc["source"] in cubes:                    # a gift in the table, but dug: Expansion Cubes 3 and 4
+            stage, spot = cubes[loc["source"]]
+            at = game_hit(sparkles.stages()[stage][1]).position(spot)
         else:
             # an NPC who stands in several places over the story has no one place to show
             found = set(re.findall(r"\((-?\d+), (-?\d+), (-?\d+)\)", rows.get(loc["source"], "")))

@@ -66,7 +66,8 @@ Not to be confused with the key-item tracker inside the game (`tracker.py`, [men
 ## Limits
 - A normal build has no mark in memory, so the tab takes any save in the game for one of the last build. Building
   another seed without playing it shows the wrong items. An Archipelago build and its saves are recognised.
-- 44 of the 69 gifts have no one place (story scenes, people who move): they are in the list only.
+- 42 of the 69 gifts have no one place (story scenes, people who move): they are in the list only. Expansion Cubes 3 and 4 are gifts in the logic table
+  but dig spots in the game, so their marks stand at `VR_CUBE_01` of the area's collision file (`check_tracker.places`).
 - A door used while the randomizer's window is closed isn't noticed: go through it once more.
 - The story flag stops at the last boss: what comes after it isn't followed. The Krawlosphere has no checks and so no row: only the line names it.
 - Two saves of the same seed share their used doors.
