@@ -7,7 +7,7 @@ Tools: randomizer/xp_rate.py, randomizer/enemy_limit.py, randomizer/passive_skil
 ## Fight experience (`--xp-rate PERCENT`)
 100 to 500; 100 is the plain game. The experience of the enemies beaten is loaded at `0x80277138` (in `BattleXP_Share`) before it is shared out, and our code
 multiplies it there. So Rallen, Jeena and every Spectrobe get the same factor. Minerals keep their own experience, and training with a Kyptos still
-gives exactly one level. How much a level needs: [evolution.md](evolution.md), *What a Kyptos does*.
+gives exactly one level. The number that floats up in the fight ("186 EXP") is the raised one. How much a level needs: [evolution.md](evolution.md), *What a Kyptos does*.
 
 ## Enemy level limit (`--enemy-level-limit N`)
 1 to 50; 0 is off. Enemies and bosses get their level through `Spectrobe_SetLevel` in two places: when the fight's object is made (`0x800D2D8C`)
@@ -23,6 +23,8 @@ version ("+") of the adult's new skill, and the other evolved ones trade among t
 - A skill stands in two places, and both are changed: byte 0x21 of the Spectrobe's `CreatureTable` row, and its entry of kind 9 in `LearnContentsTable`
   (the skill's row in bytes 0-1; bytes 4-5 go with it; the kind and the level, bytes 2-3, stay). Kind 8, just before it, is the special attack.
 - The game's texts name the Spectrobe that has the skill. The build writes "it" instead.
+- **Where the descriptions show:** a save point's Database, Spectrobes, a species' page, the star button. In a fight the 2 button opens a card with
+  the skills' names only; it shows dashes for a skill the Spectrobe's record doesn't have (`Spectrobe_HasSkill`).
 - It works on the lines after the evolution shuffle and has its own random stream. The spoiler log lists every change.
 
 ## Rare colours (`--rare-colours PERCENT`)
@@ -33,4 +35,4 @@ colours; 0 = usual) to 1 if the console's clock, modulo 100, is below the percen
 - The record is saved, so the colours stay. Only the look changes.
 - A card code is refused for a Spectrobe you already have in the same colours (`CardCode_AlreadyHave`), so after a lucky one its own code says that you have it.
 
-Not verified in the game: the texts of the shuffled skills, the experience number on the results screen, and these options in a shared Archipelago game.
+All four options were seen working together in a game from an Archipelago seed.

@@ -208,9 +208,9 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x80135838` | SaveSide_Set6 | save-side vtable +0x38: returns flag set 6, talks heard (this + 0xFC) | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
 | `0x80135840` | SaveSide_Set3 | save-side vtable +0x30: returns flag set 3, keys (this + 0xD8) | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
 | `0x80135848` | SaveSide_Set2 | save-side vtable +0x2C: returns flag set 2, card codes used (this + 0xCC) | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
-| `0x80135850` | SaveSide_Set1 | save-side vtable +0x28: returns flag set 1, Spectrobe forms picked in the Lab info screen (this + 0xC0) | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
+| `0x80135850` | SaveSide_Set1 | save-side vtable +0x28: returns flag set 1, Spectrobe forms picked in the Database at save points (this + 0xC0) | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
 | `0x80135858` | SaveSide_Set0 | save-side vtable +0x24: returns flag set 0, log book (this + 0xB4) | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
-| `0x80135860` | SaveSide_FlagSet | save-side vtable +0x14(&n): flag bit set n = this + 0xB4 + 12n (0 log book, 1 Lab info forms, 2 card codes, 3 keys, 6 talks, 7 tutorials, 8 unused?; 4 and 5 are never given storage by the game; digflags.py gives 4 the dig-spot flags) | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
+| `0x80135860` | SaveSide_FlagSet | save-side vtable +0x14(&n): flag bit set n = this + 0xB4 + 12n (0 log book, 1 Database forms, 2 card codes, 3 keys, 6 talks, 7 tutorials, 8 unused?; 4 and 5 are never given storage by the game; digflags.py gives 4 the dig-spot flags) | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
 | `0x8013589C` | SaveSide_StoryLine | save-side vtable +0x20(&n): story line n's 8-byte wrapper (this + 0x1C + 8n); +0x14 reads its step | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
 | `0x80135D28` | BitSet_Clear | bit set vtable +0x1C(&n): turns bit n off; ignored when n >= the size | | [archipelago.md](../archipelago/archipelago.md) |
 | `0x80135D5C` | BitSet_Set | bit set vtable +0x18(&n): turns bit n on; ignored when n >= the size | | [archipelago.md](../archipelago/archipelago.md) |
@@ -562,6 +562,8 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x801EEBFC` | LabMessages_Add | puts a line (e.g. a level-up) in the Lab's message list, 24 places; dropped when full | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x801FD668` | ItemRow_Kind | ItemTable row's kind: first set field of +0x2C (0, weapon), +0x30 (1), +0x38..+0x44 (3-6), none -1 | Ghidra | [scripts.md](scripts.md) |
 | `0x801FDDFC` | AttackSlot_IsOn | reads an AttackTable row's per-slot flag (bytes 76-83)? | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x801FDEB8` | Skill_Name | (SkillTable row) > the skill's name | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
+| `0x801FDEE8` | Skill_Text | (SkillTable row) > the skill's description text (+4); used in two places only: 0x80346A50 (SkillText_OfForm) and 0x803D19AC (skill_card.arc: the card of the 2 button in a fight, which shows names only) | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x801FE430` | ArmRow_Property | ArmTable row byte +0x60: the weapon's Spectrobe property (1-5), 0 for none | Ghidra + ArmTable | [scripts.md](scripts.md) |
 | `0x801FE594` | Actor_Kind | ActorTable halfword at +32: 0 Rallen/Jeena, 1 NPC, 2 child, 3 adult/evolved, 4 other, 5 vehicle, 6 enemy, 7 boss, 8 S034C | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x801FE86C` | EnemyKind_FromCreature | builds the enemy-kind object for a script spawn: CreatureTable row -> its ActorTable entry (+0) and MotionTable row (actor +38) via FUN_801FE4CC; FUN_801FE600 gives the name for the debug print | disassembly (ppc_dis.py) | [enemy-data.md](enemy-data.md) |
@@ -575,6 +577,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x801FF584` | Status_EffectResistance | percent by which a status effect's chance is lowered | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x801FF848` | Status_PropertyPercent | status record, property: defence percent 75 (weak), 125 (strong or same) or 100 | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x801FF904` | Status_SkillDefencePercent | 100 + skills that raise defence against one flagged kind of attack | Ghidra | [enemy-data.md](enemy-data.md) |
+| `0x801FFB64` | Spectrobe_HasSkill | (record, skill kind): 1 if the record has a learned skill of that kind (record's skill list +0x18 + 4 * kind isn't -1); else the cards show dashes | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x801FFE0C` | Spectrobe_XPForLevel | XP a level needs: level cubed x the creature's growth rate / 100 | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x80200050` | Status_HasSkill | status record, skill number: 1 if it has it (word table at record +0xA0, or the Spectrobe's CreatureTable byte 0x21) | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x802000EC` | Status_SkillPercentOf | skill's percent of a value | Ghidra + live | [enemy-data.md](enemy-data.md) |
@@ -774,8 +777,9 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x803029F8` | Int_Equals | returns 1 when *a == b (used by PlayerServer state checks) | | [scripts.md](scripts.md) |
 | `0x80309190` | Spectrobe_Create | creates a Spectrobe; every naming site calls it | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x80309468` | NewGame_GiveSpectrobes | gives the new game's four Spectrobes: Spectrobe_Create for each NewGame_Spectrobes entry, then puts them in the party (only caller 0x8030B5E8) | main.dol disassembly | [evolution.md](../randomizer/evolution.md) |
-| `0x80338A74` | LabInfo_MarkForm | (screen, i): sets flag set 1 bit LabFormActorRows[i] (Lab info screen, labo/info/labo_select00); called from 0x80337E00, which also shows creature row 0x8065B2A8[i] | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
+| `0x80338A74` | LabInfo_MarkForm | (screen, i): sets flag set 1 bit LabFormActorRows[i] (the Database at save points, labo/info/labo_select00); called from 0x80337E00, which also shows creature row DatabaseCreatureRows[i] | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
 | `0x8033C584` | ShipMenu_Update | ship destination (planet) menu; case 6 sets pending + held event `0x19` | Ghidra + RAM recording | [area-warp.md](area-warp.md) |
+| `0x80346958` | SkillText_OfForm | (creature row, skill kind, 0 name / 1 text / 2 other): what 0x8034AFAC fills a page with; the Spectrobe pages of the Database at save points | disassembly + live | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x80351E48` | HelpWindow_Update | (window): loads the page if byte +0x44 is 1, copies the next state +0x34 to the state +0x30 (0 opening, 2 closed), takes A | code + live | [skip-tutorials.md](../randomizer/skip-tutorials.md) |
 | `0x80351EA0` | HelpWindow_SetPage | (window, n): shows tutorial / help page n (n = its flag set 7 bit) | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
 | `0x8035B780` | TreasureMark_Setup | picks a sparkle's look (mark +0x6E8, index into the effect names at 0x8063B8E0) from the spot's property; Dark Crystal contents get the dark one | Ghidra | [fossils.md](../randomizer/fossils.md) |
@@ -979,7 +983,8 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x80652A10` | ModeServer_vtbl | mode server vtable (`+0x20` add transition, `+0x24` one-shot event, `+0x28` held event) | Ghidra | [area-warp.md](area-warp.md) |
 | `0x80657528` | PlanetMenu_RowJumps | jump table: planet number in the planet menu (0-6) -> PlanetTable row 5, 3, 4, 1, 0, 6, 2 | code + live | [menus.md](menus.md) |
 | `0x8065769C` | PlanetMenu_vtable | planet menu object: +8 open, +0xC is it open, +0x10 has it closed, +0x14 result | code + live | [menus.md](menus.md), `game_ram.PLANET_MENU_VT` |
-| `0x8065B738` | LabFormActorRows | table of s32 ActorTable rows per Lab info slot (186-230, 234-236: every Spectrobe form but S015); -1 = none | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
+| `0x8065B2A8` | DatabaseCreatureRows | Database at save points, Spectrobes part: 102 u32, the creature row whose page each place opens (picture and unlocking: LabFormActorRows); moved with the species by evolution.database_patch | disassembly + live | [evolution.md](../randomizer/evolution.md) |
+| `0x8065B738` | LabFormActorRows | table of s32 ActorTable rows per place in the Database at save points (186-230, 234-236: every Spectrobe form but S015); -1 = none | Ghidra | [archipelago.md](../archipelago/archipelago.md) |
 | `0x8065C908` | HelpWindow_VT | vtable of the help / lesson page window; the object stays when its page is closed: open when +0x30 is not 2 and +0x38 (pages loaded) is not -1 | | [controls-and-lab.md](controls-and-lab.md) |
 | `0x8065E048` | ModeScratchpad_vtable | Mode_Scratchpad vtable: get/set methods for plain fields | | [scripts.md](scripts.md) |
 | `0x80661258` | PauseTeam_Names | the same for the pause menu's team screen: 86 animations, 77 panes: also 0x80661F1C, 0x80662074, 0x806621A8 | disassembly | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
@@ -1113,7 +1118,7 @@ Addresses as seen in our boots (save slots 1-3, Dolphin). Save fields are best f
 | `0x812A17D1` | Save_FlagSet8 | save flag set 8 (save +0x295, 12 bytes): nothing found that uses it, empty in every save (unused?) | Ghidra + saves | [archipelago.md](../archipelago/archipelago.md) |
 | `0x812A1F98` | Save_PlanetFlags | save +0xA5C: one byte per PlanetTable row (10): bit 0 = route open (enableRoute n), bit 2 = new-planet cutscene played; the ship menu lists planets with bit 0 | live (RAM write + ship menu) | [key-items.md](key-items.md), `game_ram.PLANET_FLAGS` |
 | `0x812A1FA2` | Save_Logbook | save +0xA66: log book, 1 bit per ActorTable row (Leo's byte `0x812A1FBB`) | RAM diff | [logbook.md](logbook.md), `game_ram.LOGBOOK` |
-| `0x812A1FCA` | Save_LabInfoBits | save flag set 1 (save +0xA8E, 40 bytes): bit = ActorTable row of a Spectrobe form picked in the Lab info screen | Ghidra + saves | [archipelago.md](../archipelago/archipelago.md) |
+| `0x812A1FCA` | Save_LabInfoBits | save flag set 1 (save +0xA8E, 40 bytes): bit = ActorTable row of a Spectrobe form picked in the Database at save points | Ghidra + saves | [archipelago.md](../archipelago/archipelago.md) |
 | `0x812A1FF4` | InvEntries | save inventory: 12-byte entry per ItemTable row from row 0 (flags, count now, count ever got); weapons are rows 1-49 | Ghidra + save files | [formats.md](formats.md), `game_ram.INV_ENTRIES` |
 | `0x812A2010` | Inventory | count field of the 12-byte save entry per ItemTable row, from row 2 (full entries: `InvEntries`; Lost Memo 1 at `0x812A231C`; items `0x812A2250`, `0x812A22D4`) | RAM diff | [fossils.md](../randomizer/fossils.md), `game_ram.INVENTORY` |
 | `0x812A2484` | MineralBag | 12-byte entry per mineral number (Evolve Mineral at `0x812A2508`; copy at `0x812AACA4`) | RAM diff | [evolution.md](../randomizer/evolution.md) |

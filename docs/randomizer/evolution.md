@@ -101,6 +101,9 @@ PC = 0x801ef3b0`).
 - **The pictures in the Lab and the pause menu** have a second list by row, `MenuSkinEndings`: which ending a picture's name gets in each set of
   colours (`""`, `_CL`, `_MT`, `_SV`, ...). It is six lines of 119 numbers, with a copy for each of six menus (`evolution.SKIN_ENDINGS`). If the numbers
   stayed, a Spectrobe in card colours that has moved would show its usual picture, or none. `skin_ending_patches` moves them with the species.
+- **The Database at save points:** its Spectrobes part has 102 places. Picture and unlocking go by species (`LabFormActorRows`), but the page that
+  opens goes by creature row (`DatabaseCreatureRows`, `0x8065B2A8`), so a picture would open another Spectrobe's page. `database_patch` looks up each
+  species' new row. The grid keeps the game's own lines, so it doesn't show what grows into what in this seed.
 - The other per-Spectrobe list in main.dol (28-byte entries at about `0x805F0FF0`, two name
   pointers each) is keyed by name, so it follows the Spectrobe without changes.
 

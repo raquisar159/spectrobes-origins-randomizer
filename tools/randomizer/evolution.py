@@ -50,6 +50,9 @@ ICON_LIST, ICON_FIRST_ROW, ICON_ROWS = 0x806445FC, 113, 105   # EvolveIconNames
 # or none at all. See docs/randomizer/evolution.md.
 SKIN_ENDINGS = (0x8064BDE8, 0x8064CAC8, 0x8064D6F8, 0x8065E458, 0x80661280, 0x80663E28)   # MenuSkinEndings
 SKIN_LINES, SKIN_ROWS = 6, 119
+# The Database at save points: which creature row each picture of its Spectrobes part opens. Pictures and unlocking go
+# by species (LabFormActorRows), so a species that moved has to be looked up in its new row. See docs/randomizer/evolution.md.
+DATABASE_ROWS, DATABASE_SLOTS = 0x8065B2A8, 102      # DatabaseCreatureRows
 # Card-input code rewards (docs/game/card-codes.md): 21 Spectrobe entries of (u32 card#, u32 creature row)
 # in main.dol. CardTable (DB.LXMF, u32 per card# from 0x20) gives the reward's skin; skin 1 on an
 # evolved form loads "<name>_CL" files, which only the 13 species the original codes colour have.
@@ -185,6 +188,13 @@ def skin_ending_patches(got):
     return patches
 
 
+def database_patch(got):
+    """{address: bytes}: the Database opens each species' page from the row it is in now. got: {row: old row}."""
+    now_in = {src: dst for dst, src in got.items()}
+    rows = struct.unpack(f">{DATABASE_SLOTS}I", dol_read(DATABASE_ROWS, DATABASE_SLOTS * 4))
+    return {DATABASE_ROWS: struct.pack(f">{DATABASE_SLOTS}I", *(now_in.get(r, r) for r in rows))}
+
+
 def evolution_shuffle(db, rng, log):
     """Children stay; adults shuffle among lines; evolved forms among lines and (CODE_FORMS) code slots."""
     ct, lt, actors = db.table("CreatureTable"), db.table("LearnTable"), db.table("ActorTable")
@@ -231,6 +241,7 @@ def evolution_shuffle(db, rng, log):
         new_icons[i:i + 4] = icons[j:j + 4]
     MEMORY_PATCHES[ICON_LIST] = bytes(new_icons)
     MEMORY_PATCHES.update(skin_ending_patches(got))
+    MEMORY_PATCHES.update(database_patch(got))
     MEMORY_PATCHES.update(name_patches())
     # A skinned code whose row now holds a species without that skin would load missing files:
     # give it the normal colours instead.

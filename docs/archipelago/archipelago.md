@@ -130,7 +130,7 @@ commands pass (`enableKey` uses set 3, `talkHeard` set 6, `enableMeet` set 0).
 | 7 | tutorials shown (no script) | `+0x281` (`0x812A17BD`) | 20 bytes | `TUTORIAL_BITS` |
 | 8 | none found (no script, no code) | `+0x295` (`0x812A17D1`) | 12 bytes | |
 | 0 | `enableMeet` / `meetEnabled` = log book | `+0xA66` | 40 bytes | `LOGBOOK` |
-| 1 | Lab info screen (no script) | `+0xA8E` (`0x812A1FCA`) | 40 bytes | |
+| 1 | the Database at save points (no script) | `+0xA8E` (`0x812A1FCA`) | 40 bytes | |
 | 4 | the game: none, never given storage; randomizer: `enableKey` / `keyEnabled` n from 288 up (*Storage for dig-spot flags*) | not in the save block (`0x806B63F0`) | 320 bytes | `DIG_FLAGS` |
 | 5 | none: never given storage | | 0 | |
 
@@ -151,7 +151,7 @@ talk sets.
     (`LabDatabase_Tutorials`), the evolution pedestal checks 31-32. No location: a client can ignore it.
     Pre-setting it hides the menus' pages only, not those scripts show:
     [skip-tutorials.md](../randomizer/skip-tutorials.md).
-  - **Set 1, Lab info screen** (likely, meaning unsure): one bit per `ActorTable` row like the log
+  - **Set 1, the Database at save points** (likely the pages already opened, so no more "NEW"): one bit per `ActorTable` row like the log
     book, used only for Spectrobe rows 186-236; `LabInfo_MarkForm` sets the row from
     `LabFormActorRows` when a form is picked on `labo/info/labo_select00`, and that screen also
     reads set 0. Not a location.
