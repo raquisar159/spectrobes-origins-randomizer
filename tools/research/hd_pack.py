@@ -3,7 +3,7 @@
 What it does:
   Takes the pictures that textures.py finds, enlarges them 4x with Real-ESRGAN on this computer's graphics card, and writes
   them under the names Dolphin looks for. Nothing is sent anywhere, and the game's files stay as they are.
-  Left out: areas (unless asked for; three pictures of them always, ALWAYS), effects, menus in other languages than the US game's, and pictures of 8 pixels or a single colour.
+  Left out: areas (unless asked for; three pictures of them always, ALWAYS), effects, menus in other languages than the US game's, and pictures of 8 pixels (but for the snowflake) or a single colour.
 
 How to run (from the project folder, after: python tools/sr.py textures count):
   python tools/sr.py hd_pack --upscaler FOLDER              the whole pack, in output/hd-pack/RXXE4Q/
@@ -27,6 +27,7 @@ Details
   smooth_steps(): the glass of the name keyboard has 16 shades, and the upscaler would draw a line at each step between two.
   cloth(): the cloths over Haven Village's streets get a new, finer weave and smooth tears.
   rocky(): the walls of the first Stone Marker's cave are soft in the game itself; they get the grain of a cliff from the same area.
+  flake(): the snowflake's rim isn't clear in the game, so one close to the camera is a square; it gets a clear one. No AI.
   built_label(): the randomizer's own "Key Items" label isn't in the game's files, so it is drawn here as the build draws it.
   Models: each picture gets both names, with and without _m (docs/randomizer/hd-textures.md, Names), as two names for one file on disk.
 """
@@ -76,6 +77,9 @@ ROCK, ROCK_PART = "s01_04_cliff_04", (0, 312, 512, 512)
 # Area pictures that are always made, also without the areas: {file: picture}
 ALWAYS = {"STAGE/Fld/01Wiitera/STG1_03muraCloth.brres": "cloth_01", "STAGE/Fld/01Wiitera/STG1_15_MuraCloth.brres": "S15_cloth_01",
           "STAGE/Fld/01Wiitera/STG1_04_HAKKUTU.brres": "s01_04_najia_03"}
+# The falling snow, 8x8: the only picture that small in the pack
+SNOW = "LAYOUT/effect/snow.tpl"
+FLAKE = 8                       # times as big: 64x64, enough for a round rim
 SHADE = 17                      # one such shade, of 255
 BORDER = 16                     # pixels put round each picture: one 8 pixels thin crashes the graphics driver
 BATCH, PAUSE = 60, 1.0          # pictures at a time, seconds between
@@ -100,7 +104,7 @@ def area_files(game=GAME):
 
 
 def wanted(row, areas=()):
-    if ALWAYS.get(row[0]) == row[2]:
+    if ALWAYS.get(row[0]) == row[2] or row[0] == SNOW:
         return True
     if kind(row[0]) == "areas":
         return row[0].lower() in areas and str(row[5]) not in NO_PICTURE and max(int(row[3]), int(row[4])) > 8
@@ -216,9 +220,23 @@ def rocky(im, grain):
     return im
 
 
+def flake(im):
+    """The snowflake enlarged, fading to nothing before the picture's edge."""
+    import math
+    from PIL import Image, ImageChops
+    im = im.resize((im.width * FLAKE, im.height * FLAKE), Image.BICUBIC)
+    fade, (w, h) = Image.new("L", im.size), im.size
+    out = [min(1, max(0, (.98 - math.hypot(2 * x + 1 - w, 2 * y + 1 - h) / w) / .53)) for y in range(h) for x in range(w)]     # 1 in the middle, 0 at the rim
+    fade.putdata([round(255 * f * f * (3 - 2 * f)) for f in out])
+    im.putalpha(ImageChops.multiply(im.getchannel("A"), fade))
+    return im
+
+
 def recipe(row):
-    """(model, does it always get give_back(), or "cloth" or "cave") for one row of the list."""
+    """(model, does it always get give_back(), or "cloth", "cave" or "flake") for one row of the list."""
     path, what = "/".join(filter(None, row[:3])), kind(row[0])
+    if row[0] == SNOW:
+        return MODEL["menus and text"], "flake"
     if CLOTH.search(path):
         return MODEL["menus and text"], "cloth"
     if CAVE.search(path):
@@ -271,6 +289,9 @@ def take(job):
             continue
         name = dolphin_name(t)
         im.save(OUT / "work/original" / f"{name}.png")
+        if recipe(r)[1] == "flake":                          # nothing for the upscaler
+            done.append((name, kind(file), t[3], int(r[6]), (*recipe(r), False)))
+            continue
         if GLASS.search("/".join(r[:3])):
             im = smooth_steps(im)
         whole = t[0] in solid                                # its colours show everywhere, so none may be replaced
@@ -314,7 +335,7 @@ def finish(job):
     from PIL import Image
     name, what, fmt, levels, (_, fix, whole) = job
     old = Image.open(OUT / "work/original" / f"{name}.png").convert("RGBA")
-    scale = 4 if fix in ("cloth", "cave") else SCALE.get(what, 4)
+    scale = FLAKE if fix == "flake" else 4 if fix in ("cloth", "cave") else SCALE.get(what, 4)
     size = (old.width * scale, old.height * scale)
     up, up_alpha = (OUT / "work/up" / f"{name}{end}.png" for end in ("", ".a"))
     inner = (BORDER * 4, BORDER * 4, (BORDER + old.width) * 4, (BORDER + old.height) * 4)
@@ -367,7 +388,9 @@ def finish(job):
         new = put_together(fix)
         if not fix and new.size == size and not good():     # crisp, but too bright or too dark: most digits of the levels
             new = put_together(True)
-    if not up.exists() or not good():
+    if fix == "flake":
+        new = flake(old)
+    elif not up.exists() or not good():
         new, dropped = plain, name
     folder = OUT / "RXXE4Q" / what.replace(",", "").replace(" ", "-")
     folder.mkdir(parents=True, exist_ok=True)

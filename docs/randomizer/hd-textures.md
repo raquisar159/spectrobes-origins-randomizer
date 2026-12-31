@@ -86,7 +86,7 @@ Models are nearly all CMPR (compressed, blocky up close); menus are mostly C8 (2
 ## How the pack is made
 `python tools/sr.py hd_pack --upscaler FOLDER` makes it in `output/hd-pack/RXXE4Q/` from the command line; `--areas` adds the landscapes.
 The upscaler is [Real-ESRGAN ncnn](https://github.com/xinntao/Real-ESRGAN) (BSD-3 / MIT, a portable zip).
-Left out: effects, and menus in the six languages the US game doesn't read.
+Left out: effects (but for the snowflake), and menus in the six languages the US game doesn't read.
 
 - **Models** (`recipe()`): `realesr-animevideov3` for menus (the others put scribbles into small numbers with soft shadows),
   `realesrgan-x4plus` for areas, enemies, bosses, stone and the fossils' item cards (the anime model wipes grass and stone grain away and turns rough skin into glassy streaks),
@@ -113,6 +113,7 @@ Some pictures need more than the upscaler alone:
 | The speech bubble | the upscaler thins the cream line of the box's corner, which the game stretches along the whole box, so the tail looks pasted on | `give_back()` |
 | The cloths over Haven Village (`S15_cloth_01`) | four share 256x256 pixels: a coarse weave, and holes that are there or not | `cloth()` takes the old weave off, enlarges 4x, and draws finer threads and smooth tears |
 | The walls of the first Stone Marker's cave | one soft picture (`s01_04_najia_03`, the left half of 256x512): an upscaler finds nothing to sharpen | `rocky()` enlarges it 4x and adds the grain of a cliff of the same area (`s01_04_cliff_04`, its part without grass) |
+| Light blue squares in the air where it snows | a snowflake close to the camera: its picture (`LAYOUT/effect/snow.tpl`, 8x8) isn't fully see-through at its rim, so the edge shows, also without the pack | `flake()` draws it at 64x64, fading to nothing before the edge, without the upscaler. Checked in Kamtoga's Camp; other snowy areas are not verified in the game |
 | See-through colours on something drawn solid, such as the shine of the player's ship | the colours there do show, so replacing them makes stripes | `drawn_solid()` in `textures.py` finds such materials, and their colours are kept |
 | The item cards of fossils | the same | the photo model alone: `give_back()` would bring back the dots in the blue background |
 
@@ -152,8 +153,7 @@ Pictures are stored as **gently rounded PNG** (`small()` in `hd_pack.py`): a lit
   the Wii's size. Dolphin's graphics mods "All Games Blurred Bloom" (round and small) and "All Games Native Resolution Bloom" (the wide, soft
   glow of the Wii) take them away. Tick one of them and "Spectrobes Origins" in the game's properties, *Graphics Mods*, with "Enable Graphics
   Mods" on. Turning "Scaled EFB Copy" off instead makes the whole picture coarse.
-- **The game's own, also without the pack:** the straight lower edge of a dig's glow, Rallen's boxy shadow, and light blue squares in the air
-  where it snows: a snowflake close to the camera, whose picture (`LAYOUT/effect/snow.tpl`, 8x8) isn't fully see-through at its rim.
+- **The game's own, also without the pack:** the straight lower edge of a dig's glow, and Rallen's boxy shadow.
 - **Known limit:** for a picture that several files share, only the materials of the one file it is taken from are looked at.
 
 ## Making your own pictures
