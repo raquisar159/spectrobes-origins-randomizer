@@ -17,5 +17,5 @@ Beat the final boss in the Krawlosphere.
 It is called "Archipelago Item", and the box you get says whose it is and what it is.
 
 ## Can I play it yet?
-Yes, it is a beta. The client has been tried in the real game with two players, but not yet from start to finish. A seed with only
-you in it and no starting items needs no client.
+Yes. A shared game with two players has been played from start to finish. A seed with only you in it and no
+starting items needs no client.

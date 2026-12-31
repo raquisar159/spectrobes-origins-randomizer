@@ -4,9 +4,9 @@ This program makes a shuffled version of Spectrobes: Origins, so every
 playthrough is different: other starting Spectrobes, other evolutions, other
 enemies, and items in other places. It never changes your game file.
 
-It is a beta. Most of it has been tried in the game, but the newest
-settings have not been played from start to finish yet. Save often, and use
-more than one save slot.
+One thing has not been tested yet: the optional buttons for Xbox-type
+controllers in the Keys tab. The keyboard keys do the same moves. Save often,
+and use more than one save slot.
 
 
 WHAT IS IN THIS FOLDER
