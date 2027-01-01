@@ -120,6 +120,7 @@ GOOD TO KNOW
 
   - The Tracker tab shows which places you can reach now, with maps.
     Lost? Tick "Show where the story goes next" there.
+    In an Archipelago game a purple "?" marks a place somebody asked a hint for.
   - Stuck? "Open output folder" has spoiler.txt, a list of where everything is.
   - Dig spots that sparkle red hold something you need, or a Lost Memo.
     Turquoise ones hold something useful.
@@ -152,7 +153,7 @@ Once:
   1. Install Archipelago.
   2. Double-click spectrobes_origins.apworld from this folder, then close and
      open the Archipelago Launcher again. Everyone who plays Spectrobes, and
-     whoever makes the shared game, needs this same file (version 0.22.0).
+     whoever makes the shared game, needs this same file (version 0.23.0).
   3. In the randomizer, tick "Archipelago". Type your name; everyone needs a
      different one. Choose your options, click "Save .yaml..." and send that
      file to whoever makes the shared game.
