@@ -562,8 +562,8 @@ class Window:
             ttk.Button(only, text="Build + install in Dolphin", command=lambda: self.start_build(install=True)),
             ttk.Button(only, text="Build for a real Wii", command=lambda: self.start_build(wii=True)),
         ]
-        Tooltip(self.action_buttons[-1], "Makes a folder for an SD card, for the Riivolution channel on a real Wii, and opens it. Not tested on a real Wii "
-                                         "yet. Solo games only; keys can't do the swings there.")
+        Tooltip(self.action_buttons[-1], "Makes a folder for an SD card, for the Riivolution channel on a real Wii, and opens it. Only the start of the game is "
+                                         "tested there. Solo games only, without shiny colours; keys can't do the swings there.")
         for b in self.action_buttons[1:]:
             b.pack(side="left", padx=px((0, 4)))
         more = ttk.Frame(rows)
@@ -698,6 +698,10 @@ class Window:
             if not messagebox.askyesno(TITLE, f"The seed changes from {last} to {opts['seed']}.\n\nSaves made with "
                                        f"seed {last} will show other adult and evolved Spectrobes. Build anyway?"):
                 return
+        if wii and opts["shiny_colours"] != "none" and not self.busy:       # the build leaves them out anyway; the window shows it
+            self.set_value("shiny_colours", "none")
+            opts = self.current()
+            self.log("A game for a real Wii has no shiny colours, so they are unticked.\n")
         self.remember()
         if wii and self.archipelago.get():
             self.log("Archipelago is ticked, but a real Wii can only play solo games. This makes a solo game.\n")
