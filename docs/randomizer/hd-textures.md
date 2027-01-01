@@ -114,8 +114,8 @@ Some pictures need more than the upscaler alone:
 | The cloths over Haven Village (`S15_cloth_01`) | four share 256x256 pixels: a coarse weave, and holes that are there or not | `cloth()` takes the old weave off, enlarges 4x, and draws finer threads and smooth tears |
 | The walls of the first Stone Marker's cave | one soft picture (`s01_04_najia_03`, the left half of 256x512): an upscaler finds nothing to sharpen | `rocky()` enlarges it 4x and adds the grain of a cliff of the same area (`s01_04_cliff_04`, its part without grass) |
 | Light blue squares in the air where it snows | a snowflake close to the camera: its picture (`LAYOUT/effect/snow.tpl`, 8x8) isn't fully see-through at its rim, so the edge shows, also without the pack | `flake()` draws it at 64x64, fading to nothing before the edge, without the upscaler. Checked in Kamtoga's Camp; other snowy areas are not verified in the game |
-| See-through colours on something drawn solid, such as the shine of the player's ship | the colours there do show, so replacing them makes stripes | `drawn_solid()` in `textures.py` finds such materials, and their colours are kept |
-| The item cards of fossils | the same | the photo model alone: `give_back()` would bring back the dots in the blue background |
+| See-through colours on something drawn solid, such as the shine of the player's ship | the colours there do show, so replacing them makes stripes | `drawn_solid()` in `textures.py` finds such materials, and their colours are kept. It reads every model: five leftover ones in `KASEKI` are of format version 9 (all others: 11), with tables that stand earlier, and `layers()` reads both |
+| The item cards of fossils | the models for drawings wipe the grain away | the photo model alone: `give_back()` would bring back the dots in the blue background |
 
 - **Always in the pack:** the two pictures of the village's cloths and the cave's, also without the landscapes (`ALWAYS` in `hd_pack.py`). The tab
   then unpacks only their three small files of `STAGE` (2 MB).

@@ -73,15 +73,18 @@ def brres(d):
 
 
 def layers(d):
-    """(the material's place, the layer's place, the texture's name) for each layer of the materials of a .brres file's models."""
+    """(the place of the material's graphics commands, the layer's place, the texture's name) for each layer of the materials of
+    a .brres file's models. Five leftover models in KASEKI are of version 9, whose tables are 8 and 4 bytes earlier than in 11."""
     folders = dict(group(d, struct.unpack_from(">H", d, 0xC)[0] + 8)) if d[:4] == b"bres" else {}
     for _, model in group(d, folders["3DModels(NW4R)"]) if "3DModels(NW4R)" in folders else ():
-        materials = struct.unpack_from(">I", d, model + 0x30)[0]
+        old = struct.unpack_from(">I", d, model + 8)[0] < 10
+        materials = struct.unpack_from(">I", d, model + (0x28 if old else 0x30))[0]
         for _, m in group(d, model + materials) if materials else ():
             count, first = struct.unpack_from(">II", d, m + 0x2C)
+            setup = m + struct.unpack_from(">I", d, m + (0x38 if old else 0x3C))[0]
             for at in range(m + first, m + first + 0x34 * count, 0x34):           # one block for each layer
                 name = at + struct.unpack_from(">I", d, at)[0]
-                yield m, at, d[name:d.index(b"\0", name)].decode("latin1")
+                yield setup, at, d[name:d.index(b"\0", name)].decode("latin1")
 
 
 def repeats(d):
@@ -97,8 +100,7 @@ def drawn_solid(d):
     """Names of the textures that a .brres file's models use in a solid material: one that draws every pixel and doesn't blend.
     Their colours show also where they are fully see-through; the shine of the player's ship is one."""
     out = set()
-    for m, _, name in layers(d):
-        setup = m + struct.unpack_from(">I", d, m + 0x3C)[0]                  # commands for the graphics chip
+    for setup, _, name in layers(d):
         test, blend = (d.find(command, setup, setup + 0x20) for command in (b"\x61\xF3", b"\x61\x41"))
         if min(test, blend) >= 0 and d[test + 2] & 0x3F == 0x3F and not d[blend + 4] & 1:
             out.add(name)
