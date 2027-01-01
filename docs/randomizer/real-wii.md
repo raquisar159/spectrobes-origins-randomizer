@@ -4,7 +4,7 @@ The randomizer can make a folder for an SD card, which the Riivolution channel o
 
 Tools: randomizer/wii_build.py, `randomize.py --wii` | See also: [the guide for testers](../players/wii-guide.txt), [code-patches.md](../game/code-patches.md), [menus.md](../game/menus.md)
 
-It is for solo games. Not there on a Wii: Archipelago, the live Tracker tab, the keyboard and Xbox moves, and the HD textures. Options are changed in the
+It is for solo games. Not there on a Wii: Archipelago, the live Tracker tab, the keyboard and Xbox moves, the shiny colours, and the HD textures. Options are changed in the
 settings window on a PC; then the game is built and copied again.
 
 ## How it is made
@@ -30,9 +30,9 @@ From the channel's [source](https://github.com/AerialX/rawksd) (a little newer t
 | Question | Answer |
 |---|---|
 | Is our code in memory before the game starts? | Yes: the channel writes `<memory>` after the disc's start program (apploader) has run |
-| Is the memory we use empty? | Not on a Wii. The build clears every byte of our heap block that no feature writes, but for the next row |
-| Is something else in our heap block? | Yes: the disc's settings (`bi2.bin`, from `0x8175F880`). The game's start reads two values there. The build leaves the first 64 bytes alone and refuses a feature that writes there (`BI2`) |
-| Does the heap block sit in the same place? | Yes: the end of memory comes from the disc's own apploader (`0x81761880`), and the disc's file list doesn't grow (`create="false"`) |
+| Is the memory we use empty? | Not on a Wii. The build clears every byte of our heap block that no feature writes |
+| Is something else in our heap block? | No. The disc's settings (`bi2.bin`, from `0x8175F880`) are above it. The game's start reads two values there; the build refuses a feature that writes to the first 64 bytes (`BI2`) |
+| Does the heap block sit in the same place? | Yes: the end of memory comes from the disc's own apploader (`0x81761880`), and the disc's file list doesn't grow: the Wii build adds no files (`create="false"`), so the shiny colours are off in it |
 | Do bigger files work? | Yes: the channel moves a file that grew behind the disc's last one |
 | Does the save folder have to exist? | Yes, the channel never makes it. The build has it, empty |
 | Can the graphics chip read our textures and models (it needs 32-byte steps)? | Yes, checked in a build |

@@ -33,8 +33,8 @@ WHAT WORKS DIFFERENTLY THAN ON A COMPUTER
   - Options are chosen in the randomizer's window on the computer. For other
     options you build again and copy again.
   - Not there on a Wii: Archipelago (shared games), the live Tracker tab, the
-    keyboard and Xbox controller moves, the HD textures. The Key Items list in
-    the game's own pause menu is there.
+    keyboard and Xbox controller moves, the shiny colours, the HD textures. The
+    Key Items list in the game's own pause menu is there.
 
 
 MAKE THE SD CARD

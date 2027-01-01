@@ -238,7 +238,7 @@ A panel of key-item icons in the pause menu (`tools/randomizer/tracker.py`), in 
 - **Layout:** a hidden `trk_root` pane as the root pane's last child, holding the window, the slots `trk_sNN`, the icons
   `trk_NN`, the gold edges and the counts: copies of the Cosmokey icon pane `master_licence` and its
   material, each on its own texture.
-- **Code** (heap block `0x81760500`): row 7's A (menu_option's PICK hook) calls SHOW, which finds the
+- **Code** (heap block `0x8175A500`): row 7's A (menu_option's PICK hook) calls SHOW, which finds the
   panes by name (root pane `menu +0x13C`, vtable `+0x3C`), shows `trk_root` (`Pane_SetVisible`, flag
   byte `+0xBB` bit 0) and sets each icon's alpha (`+0xB8`) from `Item_Have(row)` or, for the
   Coordinates, `ScriptCond_planetOpen` too (so it works with and without `coordinate_items`).

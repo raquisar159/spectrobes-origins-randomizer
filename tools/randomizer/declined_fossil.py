@@ -41,7 +41,7 @@ from randomizer.asm import MFLR, MTLR, Asm, addi, cmplwi, cmpwi, li, load, lwz, 
 from randomizer.gamedata import HEAP_BLOCK_PATCH, HEAP_BLOCK_USERS, dol_read
 from randomizer.itemboxes import BOX_EVENT, HAVE_SERVER, HAVE_SERVER_CALL, HOLD_EVENT, MODE_SERVER, SCRATCHPAD, SET_ROW, cmpw
 
-CAVE = 0x81760120                               # claimed in gamedata.HEAP_BLOCK_USERS
+CAVE = 0x8175A120                               # claimed in gamedata.HEAP_BLOCK_USERS
 STEP, SCREEN, FLAG, ROW = 0, 4, 8, 16           # variables at CAVE +: FLAG = the flag's set and number
 VARIABLES = 20
 NEW_SCREEN, GAME_GET = 0x800FD960, 0x801313F8   # LayoutCtl_CreateScreen, Game_Get

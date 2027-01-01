@@ -397,6 +397,9 @@ class Watcher:
     def wrong_build(self, mem):
         """Why the running build isn't this seed's, or None."""
         here = mem.read(ram.AP_BUILD, ram.AP_BUILD_SIZE)
+        if here[:4] != MAGIC and mem.read(ram.AP_BUILD_BEFORE, 4) == MAGIC:
+            return ("The game in Dolphin was built by an older version of the randomizer. Close Dolphin and build it again from "
+                    "your .apspectrobes file, or type /play. Your save stays.")
         if here[:4] != MAGIC:
             return ("The game in Dolphin is not a build of an Archipelago seed. Close Dolphin and open your .apspectrobes "
                     "file, or type /play. (Dolphin's Emulation > Reset takes the build out too.)")

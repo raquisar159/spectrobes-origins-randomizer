@@ -88,13 +88,14 @@ DIG_FLAGS, DIG_FLAGS_SIZE = 0x806B63F0, 0x140  # its record 28's entries: our di
 # are the log book checks' (placed_logbook.py: species n = bit LOGBOOK_FLAG + n), the dig spots' end before those
 LOGBOOK_FLAG = 8 * 0x134 - 32             # 2432
 AP_SAVE, AP_SAVE_SIZE = DIG_FLAGS + 0x134, 12   # u32 received items given so far, then the 8-byte seed mark
-AP_BUILD, AP_BUILD_SIZE = 0x817617E0, 24        # the build's own mark (heap block): "SOAP", u32 slot, 8 bytes
+AP_BUILD, AP_BUILD_SIZE = 0x8175B7E0, 24        # the build's own mark (heap block): "SOAP", u32 slot, 8 bytes
                                                 # multiworld, 8 bytes seed mark (live/ap_game.py)
-LETTER, LETTER_SIZE = 0x8175F840, 0xD0          # the item the client hands the game (heap block; received_items.py)
+AP_BUILD_BEFORE = 0x817617E0                     # where builds from before version 0.24.0 have it (the heap block was higher)
+LETTER, LETTER_SIZE = 0x81759840, 0xD0          # the item the client hands the game (heap block; received_items.py)
 
 # Item boxes the client opens (ap_boxes.py): the list of waiting boxes (randomizer/itemboxes.py), 12 numbers of 32 bits, and
 # the first word of the code behind it, which tells such a build from one whose list holds bytes
-BOX_LIST, BOX_LIST_SIZE, BOX_CODE = 0x81761500, 48, 0x80ADED60
+BOX_LIST, BOX_LIST_SIZE, BOX_CODE = 0x8175B500, 48, 0x80ADED60
 ITEM_TABLE_PTR, ITEM_ROW_SIZE = 0x806A76CC, 0x48    # pointer to the ItemTable, then its number of rows; a row starts with its name's string id
 TEXTS_PTR, TEXT_SIZE, TEXT_INDEX_PTR, TEXT_COUNT = 0x806A78CC, 0x806A78D0, 0x806A78DC, 0x806A78E0   # pointer to the texts; bytes; where each id (from 1) starts; ids
 PLAYER_SERVER_PTR, PLAYER_LOCKS = 0x80782C18, (0x14, 0x124)     # bytes in it that are on while the game holds the player still (Play_Stop)

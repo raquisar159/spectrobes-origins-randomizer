@@ -20,7 +20,7 @@ Notes:
 Details
   The Riivolution channel lists CHOICES under "Randomizer", so a tester can go from the smallest change to the whole one.
   The part of the heap block that no feature writes is filled with zeros: Dolphin's memory starts empty, a Wii's doesn't.
-  All but BI2: the disc's start program puts its settings there, and the game's start reads two of them.
+  BI2, the disc's settings, is above the block; the game's start reads two of them, so nothing may write there.
   The channel doesn't make the save folder by itself (its EMU module only looks into it), so it has to be there.
 """
 import hashlib
@@ -31,7 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # tools/: so "from randomizer.gamedata import ..." works
 
 from randomizer import skip_boot
-from randomizer.gamedata import HEAP_BLOCK, HEAP_BLOCK_END
+from randomizer.gamedata import FST, HEAP_BLOCK, HEAP_BLOCK_END
 
 FOLDER = "Wii SD card"                          # inside output/randomizer/
 HOME = "spectrobes-randomizer"                  # the folder on the card
@@ -40,14 +40,14 @@ CHOICES = (("Whole randomizer", ("files", "code", "start")),            # what t
            ("Test 1 - start only", ("start",)),
            ("Test 2 - files only", ("files",)))
 MEM1 = range(0x80004000, 0x81800000)            # where the game and its memory are
-BI2 = range(HEAP_BLOCK_END - 0x2000, HEAP_BLOCK_END - 0x2000 + 0x40)      # the disc's settings (bi2.bin), the part with values in it
+BI2 = range(FST - 0x2000, FST - 0x2000 + 0x40)      # the disc's settings (bi2.bin), the part with values in it
 CLEAR_AT_MOST = 0x1000                          # bytes in one <memory> line
 
 
 def free_parts(patches):
-    """{RAM address: zeros} for each part of the heap block that no patch writes, but for the disc's settings (BI2)."""
+    """{RAM address: zeros} for each part of the heap block that no patch writes."""
     out, at = {}, HEAP_BLOCK
-    for start, data in sorted([*patches.items(), (BI2.start, bytes(len(BI2))), (HEAP_BLOCK_END, b"")]):
+    for start, data in sorted([*patches.items(), (HEAP_BLOCK_END, b"")]):
         if start < HEAP_BLOCK:
             continue
         while at < start:

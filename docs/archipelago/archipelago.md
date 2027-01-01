@@ -326,7 +326,7 @@ Keys 0-287 stay in set 3.
 ### Kept after Retry
 **The flags go back with the save.** The game copies its save data to a backup on every area change
 (`Profile_Backup`) and back on Retry (`Profile_Restore`). The dig flags lie outside that data, so the patch
-copies them too (their backup is at `0x8175F600` in the heap block). Without this, Retry takes the dug-up
+copies them too (their backup is at `0x81759600` in the heap block). Without this, Retry takes the dug-up
 items back while their spots stay "dug", and the items are lost.
 
 **Placed items stay** (`randomizer/retry_keep.py`). Items the randomizer placed at dig spots, mineral deposits,

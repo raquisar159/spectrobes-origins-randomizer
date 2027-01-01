@@ -34,7 +34,7 @@ import struct
 from randomizer.asm import Asm, add, addi, cmplwi, load, lwz
 from randomizer.gamedata import HEAP_BLOCK_PATCH, HEAP_BLOCK_USERS, MEMORY_PATCHES, dol_read
 
-CAVE = 0x817604C0                               # claimed in gamedata.HEAP_BLOCK_USERS
+CAVE = 0x8175A4C0                               # claimed in gamedata.HEAP_BLOCK_USERS
 FIRST, LAST = 54, 58                            # our ItemTable rows (team_slots.ROW and SEARCH_ROW, area_locks.PASSES, ap_item.ROW)
 MOST = 99
 ADD_SLOT, ADD = 0x8063C8B0, 0x801338A8          # Inventory_vtbl +0x18: add one of item *r4 to inventory r3

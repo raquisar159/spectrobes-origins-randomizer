@@ -45,7 +45,7 @@ from randomizer.gamedata import HEAP_BLOCK_PATCH, HEAP_BLOCK_USERS, MEMORY_PATCH
 from research.script_ops import COMMANDS
 
 SWAP_KEY = 4095                                 # enableKey(this) = swap; past the last real key
-CAVE = 0x8175F740                               # claimed in gamedata.HEAP_BLOCK_USERS
+CAVE = 0x81759740                               # claimed in gamedata.HEAP_BLOCK_USERS
 SIZE_AT, PTR_AT = 0x801312E4, 0x801312E8      # in Profile_Restore: the save size and the live pointer it uses
 HOOK, GAME_GET = 0x8014A4E4, 0x801313F8         # FlagQueue_Apply, the entry (set, n, on) just taken at r1+16: bl Game_Get
 FULL_HOOK, NEW_SCREEN = 0x8014A45C, 0x800FD960  # AddCleanStoneQueue_Apply, no free place: bl LayoutCtl_CreateScreen

@@ -22,6 +22,7 @@ STAGES = {
     "models": (0.06, "Making the item models"),
     "pictures": (0.43, "Drawing the item pictures"),
     "menu": (0.90, "Drawing the menu"),
+    "colours": (0.92, "Colouring the Spectrobes"),       # only with shiny_colours: about 5 s, for all of them
     "files": (0.96, "Writing the files"),
 }
 END = 1.0

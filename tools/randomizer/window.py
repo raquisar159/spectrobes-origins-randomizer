@@ -114,7 +114,7 @@ class Window:
         self.rows = {}      # {option: (its normal control, the label with its weights, the "weights..." link)}
         self.lines = {}     # {option or MERGED label: the frame of its whole row}, placed by arrange()
         self.merged_vars = {}   # {MERGED label: what its drop-down says: "All", "None", "2 of 3"}
-        self.merged_boxes = {}  # {MERGED label: its drop-down}
+        self.merged_boxes = {}  # {MERGED label: its drop-down}; both also have the "picks" options, by name
         self.why = {}           # {option or MERGED label: why another setting switches it off}: greyed out
         self.menu = None        # the open MergedList
         self.shown = []         # the rows that show now, in order
@@ -272,8 +272,9 @@ class Window:
             return      # still being built
         for label, (names, _) in options.MERGED.items():
             on, some = sum(map(self.is_on, names)), any(n in self.weights for n in names)
-            self.merged_vars[label].set(f"{on} of {len(names)}, by weights" if some else
-                                        {0: "None", len(names): "All"}.get(on, f"{on} of {len(names)}"))
+            self.merged_vars[label].set(f"{on} of {len(names)}, by weights" if some else how_many(on, len(names)))
+        for name in PICKS:
+            self.merged_vars[name].set(how_many(len(self.picked(name)), len(options.BY_NAME[name].choices)))
         self.grey_out()
         self.shown = [key for key in self.lines if self.visible(key)]
         if self.archipelago.get():
@@ -393,15 +394,27 @@ class Window:
         now = {name: self.weights.get(name) or self.current_value(name) for name in check_count.KEYS}
         return check_count.text(dict(now, **instead))
 
+    def picked(self, name):
+        """The names ticked in a "picks" option's list."""
+        return options.picked(options.BY_NAME[name], self.vars[name].get() or "none")
+
+    def set_picked(self, name, names):
+        """Ticks in such a list. The colours need a chance above 0, so the first tick gives them one."""
+        self.set_value(name, options.convert(name, names))
+        if names and self.vars[CHANCE].get() == "0":
+            self.set_value(CHANCE, FIRST_CHANCE)
+
     def set_merged(self, label, on):
         """"All" or "None" in a merged drop-down."""
+        if label in PICKS:
+            return self.set_picked(label, options.BY_NAME[label].choices if on else ())
         for name in options.MERGED[label][0]:
             self.set_value(name, on)
 
     def show_merged(self, label):
         """A click on a merged drop-down: its list."""
         if label not in self.why and not self.menu:
-            self.menu = MergedList(self, label)
+            self.menu = (PicksList if label in PICKS else MergedList)(self, label)
         return "break"      # the drop-down's own list is empty
 
     def edit_weights(self, name):
@@ -513,6 +526,10 @@ class Window:
         rows += [(self.advanced, o) for o in options.OPTIONS if o.group == "test" and o.window]
         for parent, o in rows:
             label = next((m for m, (names, _) in options.MERGED.items() if o.name in names), None)
+            if o.kind == "picks":
+                self.vars[o.name] = tk.StringVar(value=o.default)
+                lines[o.name] = self.add_merged_row(parent, o.name, o.help, o.label)
+                continue
             if label is None:
                 lines[o.name] = self.add_option_row(parent, o)
                 continue
@@ -561,11 +578,11 @@ class Window:
             var.trace_add("write", lambda *_: self.refresh())
         self.update_seed_note()
 
-    def add_merged_row(self, row_parent, label, text):
-        """One drop-down for several on/off options (MergedList is what it opens)."""
+    def add_merged_row(self, row_parent, label, text, shown=None):
+        """One drop-down for several on/off options (MergedList is what it opens), or for a "picks" option (PicksList)."""
         line = ttk.Frame(row_parent)
         self.merged_vars[label] = tk.StringVar()
-        ttk.Label(line, text=label + ":").pack(side="left")
+        ttk.Label(line, text=(shown or label) + ":").pack(side="left")
         box = ttk.Combobox(line, textvariable=self.merged_vars[label], state="readonly", width=17)
         box.pack(side="left", padx=px(4))
         for event in ("<Button-1>", "<Down>", "<space>"):
@@ -1015,6 +1032,14 @@ def descendants(widget):
     return [w for child in widget.winfo_children() for w in (child, *descendants(child))]
 
 
+def how_many(on, of):
+    return {0: "None", of: "All"}.get(on, f"{on} of {of}")
+
+
+PICKS = [o.name for o in options.OPTIONS if o.kind == "picks"]
+CHANCE, FIRST_CHANCE = "rare_colours", 10       # the slider that both colour lists need above 0; what a first tick sets it to
+PICKS_WIDTH = 6     # columns of a PicksList: twice child, adult and evolved
+TASKBAR = 48        # kept free at the bottom of the screen
 FIRST_TICK = 3      # the row of its first option in a MergedList, below All, None and a line
 
 
@@ -1023,7 +1048,7 @@ class MergedList(tk.Toplevel):
     it, and so does a click beside it; a tick doesn't, so that several can be set. window: the settings Window."""
     def __init__(self, window, label):
         super().__init__(window.root)
-        self.window, self.names, self.boxes = window, options.MERGED[label][0], {}
+        self.window, self.label, self.boxes = window, label, {}
         self.overrideredirect(True)     # no title bar: a list, not a window
         body = ttk.Frame(self, padding=px(6), relief="solid", borderwidth=1)
         body.pack(fill="both", expand=True)
@@ -1032,26 +1057,35 @@ class MergedList(tk.Toplevel):
             self.whole[text] = ttk.Radiobutton(body, text=text, value=text, variable=window.merged_vars[label],
                                                command=lambda on=on: self.choose(label, on))
             self.whole[text].grid(row=row, column=0, sticky="w")
-        ttk.Separator(body).grid(row=2, column=0, columnspan=2, sticky="ew", pady=px(4))
-        for row, name in enumerate(self.names, FIRST_TICK):
-            o = options.BY_NAME[name]
-            box = ttk.Checkbutton(body, text=o.label, variable=window.vars[name])
-            box.grid(row=row, column=0, sticky="w")
-            summary = ttk.Label(body, style="Link.TLabel", cursor="hand2")      # weights from a settings file
-            summary.bind("<Button-1>", lambda _, name=name: window.edit_weights(name))
-            self.boxes[name] = box, summary
-            Tooltip(box, lambda o=o: window.help_text(o.name, o.help), under=self)
+        ttk.Separator(body).grid(row=2, column=0, columnspan=PICKS_WIDTH, sticky="ew", pady=px(4))
+        self.add_ticks(body)
         self.bind("<Escape>", lambda _: self.destroy())
         self.bind("<Button-1>", self.clicked)
         self.fill()
         theme.dress(self)
         box = window.merged_boxes[label]
-        self.geometry(f"+{box.winfo_rootx()}+{box.winfo_rooty() + box.winfo_height()}")
+        self.update_idletasks()
+        x, y = box.winfo_rootx(), box.winfo_rooty() + box.winfo_height()
+        right, bottom = self.winfo_vrootx() + self.winfo_vrootwidth(), self.winfo_vrooty() + self.winfo_vrootheight() - px(TASKBAR)
+        if x < right and y < bottom:        # a big list moves left or up until it is on the screen, over the drop-down if it has to
+            x, y = min(x, right - self.winfo_reqwidth()), max(min(y, bottom - self.winfo_reqheight()), self.winfo_vrooty())
+        self.geometry(f"+{x}+{y}")
         self.attributes("-topmost", True)  # Windows knows no owner for a window without a title bar: transient() put it under the main one
         self.lift()
         self.grab_set()                 # clicks beside it come here too
         self.focus_set()
         self.bind("<FocusOut>", lambda _: self.after_idle(self.left))
+
+    def add_ticks(self, body):
+        """A tick for each option."""
+        for row, name in enumerate(options.MERGED[self.label][0], FIRST_TICK):
+            o = options.BY_NAME[name]
+            box = ttk.Checkbutton(body, text=o.label, variable=self.window.vars[name])
+            box.grid(row=row, column=0, sticky="w")
+            summary = ttk.Label(body, style="Link.TLabel", cursor="hand2")      # weights from a settings file
+            summary.bind("<Button-1>", lambda _, name=name: self.window.edit_weights(name))
+            self.boxes[name] = box, summary
+            Tooltip(box, lambda o=o: self.window.help_text(o.name, o.help), under=self)
 
     def left(self):
         """Another program is in front now: the list would stay on top of it."""
@@ -1069,8 +1103,7 @@ class MergedList(tk.Toplevel):
 
     def fill(self):
         """After any change: which can be ticked, and the weights instead of a tick."""
-        for row, name in enumerate(self.names, FIRST_TICK):
-            box, summary = self.boxes[name]
+        for row, (name, (box, summary)) in enumerate(self.boxes.items(), FIRST_TICK):
             weights = self.window.weights.get(name)
             box.config(state="disabled" if name in self.window.why or weights else "normal")
             if weights:
@@ -1082,6 +1115,29 @@ class MergedList(tk.Toplevel):
     def destroy(self):
         self.window.menu = None
         super().destroy()
+
+
+class PicksList(MergedList):
+    """The same for a "picks" option: a tick for each name, in lines of child, adult and evolved."""
+    def add_ticks(self, body):
+        names = options.BY_NAME[self.label].choices
+        forms = PICKS_WIDTH // 2
+        tall = -(-len(names) // PICKS_WIDTH)        # lines in the left half; the right half has the rest
+        self.ticks = {}
+        for i, name in enumerate(names):
+            line, form = divmod(i, forms)
+            self.ticks[name] = tk.BooleanVar(self)
+            self.boxes[name] = ttk.Checkbutton(body, text=name, variable=self.ticks[name], command=self.tick)
+            self.boxes[name].grid(row=FIRST_TICK + line % tall, column=line // tall * forms + form, sticky="w",
+                                  padx=px((0, 24 if form == forms - 1 and line < tall else 8)))
+
+    def tick(self):
+        self.window.set_picked(self.label, [name for name, on in self.ticks.items() if on.get()])
+
+    def fill(self):
+        on = self.window.picked(self.label)
+        for name, var in self.ticks.items():
+            var.set(name in on)
 
 
 class WeightsDialog(tk.Toplevel):

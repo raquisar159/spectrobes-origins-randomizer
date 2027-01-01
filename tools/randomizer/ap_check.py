@@ -52,6 +52,7 @@ SETS = [{}, {"key_items_anywhere": False}, {"gifts": False}, {"deposits": False,
         {"coordinate_items": False}, {"starters": "random"}, {"starters": "evolved", "cross_family": True},
         {"progressive_coordinates": False, "progressive_cubes": False, "progressive_shards": False},
         {"starters": "original", "code_evolutions": False}, {"fossil_shuffle": False}, {"evolution_shuffle": False},
+        {"rare_colours": 20, "shiny_colours": ["Ryza", "Leo"], "disc_colours": "none"}, {"rare_colours": 5, "shiny_colours": "all"},
         {"fossil_shuffle": False, "evolution_shuffle": False, "starters": "original", "fossil_spots": True},
         {"evolution_shuffle": False, "starters": "evolved", "key_items_anywhere": False}, {"monuments": False, "memo_spots": False},
         {"progressive_coordinates": False, "key_items_anywhere": False}, {"key_items_anywhere": False, "deposits": False},
@@ -216,7 +217,7 @@ def replay(data, asked):
     found = {places[loc]: items[value[0]] if value[1] == slot else None
              for loc, value in data["locations"][slot].items()}
     kind = {l["name"]: l["kind"] for l in table["locations"]}
-    wanted, _ = item_doors.settle({**options.resolve({}), **asked})
+    wanted, _ = item_doors.settle({**options.resolve({}), **asked, **{k: options.convert(k, v) for k, v in asked.items() if k.endswith("_colours")}})
     problems = [f"option {k} is {opts.get(k)}, not {wanted[k]}" for k in asked
                 if k not in settings.ONLY_ARCHIPELAGO and options.BY_NAME[k].group != "multiworld" and opts.get(k) != wanted[k]]
     traps = [value for where in data["locations"].values() for value in where.values() if value[1] == slot and items[value[0]] in TRAPS]

@@ -30,7 +30,7 @@ from randomizer.ap_item import ROW, STRINGS
 from randomizer.asm import Asm, add, cmpwi, load, lwz, stw
 from randomizer.gamedata import GAME, HEAP_BLOCK_PATCH, HEAP_BLOCK_USERS, MEMORY_PATCHES, OUT_FILES, dol_read
 
-CAVE = 0x81761780                               # claimed in gamedata.HEAP_BLOCK_USERS
+CAVE = 0x8175B780                               # claimed in gamedata.HEAP_BLOCK_USERS
 ROW_CALL, SET_UP = 0x803ACDC4, 0x802D3510       # ItemBox mode: ItemBox_SetItem(window, row, 0)
 NAME_CALL, STRING_GET = 0x802D3540, 0x8012F3F4  # in ItemBox_SetItem: String_Get(&the item's string id)
 TEXTS = 0x806A78CC                              # pointer to the text file's strings

@@ -33,7 +33,8 @@ Details (the features; not printed by --help):
                    minerals (tools/randomizer/minerals.py, docs/randomizer/fossils.md). Not in FEATURES: own
                    random stream, so turning it on changes nothing else in a seed.
   passive_skills - (--passive-skills) adults and evolved forms trade built-in skills (passive_skills.py). Own random stream.
-  rare_colours   - (--rare-colours PERCENT) now and then one evolves into its card colours (rare_colours.py).
+  rare_colours   - (--rare-colours PERCENT) now and then a Spectrobe is awakened or evolves in rare colours (rare_colours.py):
+                   --disc-colours the second looks on the disc, --shiny-colours new ones (new_colours.py); all, none or names.
   xp_rate        - (--xp-rate PERCENT) fights give more experience (xp_rate.py).
   enemy_level_limit - (--enemy-level-limit N) no enemy more than N levels above the team (enemy_limit.py).
   evolution_shuffle - each child Spectrobe evolves into another line's adult/evolved forms, unless --no-evolution-shuffle
@@ -112,7 +113,8 @@ from randomizer import ap_seed, cardcodes, item_doors
 from randomizer import tracker, warp_shuffle
 from randomizer.enemy_limit import enemy_level_limit
 from randomizer.passive_skills import passive_skills
-from randomizer.rare_colours import rare_colours
+from randomizer import new_colours
+from randomizer.rare_colours import actors, rare_colours, usual_if_missing
 from randomizer.xp_rate import xp_rate
 from randomizer.digflags import dig_flag_keys
 from randomizer.doneflags import add_done_flags
@@ -201,7 +203,7 @@ XML = f"""<wiidisc version="1">
     </section>
   </options>
   <patch id="randomizer" root="/{PATCH}">
-    <folder external="DATA" disc="/DATA" create="false" recursive="true" />
+    <folder external="DATA" disc="/DATA" create="NEW_FILES" recursive="true" />
 MEMORY_LINES  </patch>
 </wiidisc>
 """
@@ -273,8 +275,11 @@ def build(seed, with_area_enemies=False, neal_once=False, opts=None, ap=None, ro
         passive_skills(db, random.Random(f"{seed}-passive-skills"), log)
         spoiler += [f"== passive_skills ({len(log)} Spectrobes; its own skill -> what it gets)"] + log + [""]
     log = []      # these three change the running game only; no randomness in the build
+    shiny = set()
     if (opts or {}).get("rare_colours"):
-        rare_colours(db, opts["rare_colours"], log)
+        shiny, disc = (actors(db, o, opts.get(o, options.BY_NAME[o].default)) for o in ("shiny_colours", "disc_colours"))
+        if shiny or disc:
+            rare_colours(db, opts["rare_colours"], shiny, disc, log)
     if (opts or {}).get("xp_rate", 100) != 100:
         xp_rate(opts["xp_rate"], log)
     if (opts or {}).get("enemy_level_limit"):
@@ -360,6 +365,12 @@ def build(seed, with_area_enemies=False, neal_once=False, opts=None, ap=None, ro
     MEMORY_PATCHES.update(tracker.patches(passes))
     spoiler += ["== key item tracker", f"Pause menu > Key Items: {len(tracker.items(passes))} items", ""]
     cardcodes.sync_skins(db)   # after evolution_shuffle: give normal colours where CardTable says so
+    usual_if_missing(db, shiny)     # always on: a save with colours that this build doesn't have shows the usual ones
+    if shiny:
+        progress.stage("colours")
+        for name in progress.part(0, 1, sorted(shiny)):
+            OUT_FILES.update(new_colours.files(name))
+        OUT_FILES.update(new_colours.lab_archive(shiny))
 
     progress.stage("files")
     if OUT.exists():
@@ -371,8 +382,9 @@ def build(seed, with_area_enemies=False, neal_once=False, opts=None, ap=None, ro
         (OUT / PATCH / "DATA" / rel).parent.mkdir(parents=True, exist_ok=True)
         (OUT / PATCH / "DATA" / rel).write_bytes(data)
     (OUT / "riivolution").mkdir()
-    (OUT / "riivolution" / f"{PATCH}.xml").write_text(XML.replace("MEMORY_LINES", memory_lines(MEMORY_PATCHES)),
-                                                       encoding="utf-8")
+    (OUT / "riivolution" / f"{PATCH}.xml").write_text(
+        XML.replace("NEW_FILES", "true" if shiny else "false").replace("MEMORY_LINES", memory_lines(MEMORY_PATCHES)),
+        encoding="utf-8")
     (OUT / "spoiler.txt").write_text(names.readable("\n".join(spoiler)), encoding="utf-8")
     if fill_json:
         if ap:      # so the Tracker tab knows this seed's own game and saves (seed_mark.py)
@@ -408,7 +420,11 @@ def pick_seed(seed=None, new=False, ap=False):
 
 
 def memory_lines(patches):
-    """Riivolution <memory> lines for {RAM address: bytes}."""
+    """Riivolution <memory> lines for {RAM address: bytes}, in the order of their addresses."""
+    at = sorted(patches)
+    for a, b in zip(at, at[1:]):
+        if a + len(patches[a]) > b:              # the second would win, whatever order the features ran in
+            raise SystemExit(f"two memory patches overlap: 0x{a:08X} ({len(patches[a])} bytes) and 0x{b:08X}")
     return "".join(f'    <memory offset="0x{a:08X}" value="{v.hex().upper()}" />\n'
                    for a, v in sorted(patches.items()))
 
@@ -518,6 +534,9 @@ def run(opts, new_seed=False, install_it=False, play_it=False, ap=None, wii=Fals
         raise SystemExit("A game for a real Wii can't be an Archipelago one")
     if wii:
         opts["keyboard_moves"] = False      # they need the window on the PC
+        if opts["rare_colours"] and opts["shiny_colours"] != "none":
+            opts["shiny_colours"] = "none"
+            print("shiny_colours is off in this build: nobody has tried its new files on a real Wii yet")
     if play_it or opts.get("state"):
         need_dolphin()      # before the build, not after it
     seed = pick_seed(opts.get("seed"), new_seed, ap is not None)

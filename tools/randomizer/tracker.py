@@ -151,7 +151,7 @@ BLINK_LOW, BLINK_STEP = 96, 5    # the highlight's alpha goes 96 .. 251 .. 96 ev
 TITLE = "Key Items"              # in the title bar while the panel is up
 MENU_PANES = "Null_all"          # the pane with everything of the menu's own, hidden meanwhile
 
-CODE = 0x81760500                # claimed in gamedata.HEAP_BLOCK_USERS
+CODE = 0x8175A500                # claimed in gamedata.HEAP_BLOCK_USERS
 OPEN = 0x5452434B                # "TRCK" at menu +0x193C (menu_option.PICKED_AT) while the panel is up
 UPDATE = menu_option.UPDATE      # PauseMenu_Update; its first instruction is replaced
 INPUT, SET_VISIBLE = 0x8000E920, 0x800FD848

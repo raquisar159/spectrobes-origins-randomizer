@@ -8,7 +8,7 @@ What it does:
   load(rd, value) puts a full 32-bit value in a register; vcall(slot) calls a method of the object in r3.
 
 Example:
-  a = Asm(0x81760000)          # the address the code will run at
+  a = Asm(0x81759000)          # the address the code will run at
   a(li(3, 0)); a.br("b", "end"); a.at("end"); a(MTLR)
   code = a.bytes()
 """
@@ -38,6 +38,12 @@ mulli = lambda rd, ra, v: _d(7, rd, ra, v)
 lmw = lambda rd, d, ra: _d(46, rd, ra, d)
 stmw = lambda rs, d, ra: _d(47, rs, ra, d)
 slwi = lambda ra, rs, n: (21 << 26) | (rs << 21) | (ra << 16) | (n << 11) | (0 << 6) | ((31 - n) << 1)
+andi_ = lambda ra, rs, v: _d(28, rs, ra, v)    # sets cr0
+slw = lambda ra, rs, rb: (31 << 26) | (rs << 21) | (ra << 16) | (rb << 11) | (24 << 1)           # ra = rs << rb
+lbzx = lambda rd, ra, rb: (31 << 26) | (rd << 21) | (ra << 16) | (rb << 11) | (87 << 1)
+mflr = lambda rd: 0x7C0802A6 | rd << 21
+mtlr = lambda rs: 0x7C0803A6 | rs << 21
+BLR = 0x4E800020
 MFLR, MTLR, MTCTR12, BCTRL = 0x7C0802A6, 0x7C0803A6, 0x7D8903A6, 0x4E800421
 COND = {"ble": (4, 1), "bge": (4, 0), "bne": (4, 2), "bgt": (12, 1), "beq": (12, 2), "blt": (12, 0)}
 

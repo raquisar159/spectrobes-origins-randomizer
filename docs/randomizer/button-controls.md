@@ -39,7 +39,7 @@ For Xbox-type controllers (XInput, part of Windows). Optional: each move can hav
 - **The helper** (`live/key_helper.py`, a thread of the window) reads the keys and, if a button is chosen, the controllers (`live/gamepad.py`) 100 times a second and writes two words into the running game's
   memory: how long they count (30 frames) and which moves are held. A tap is stretched to 0.06 s so that no frame misses it. It
   only writes when the patch's first instruction is there, so other games and builds are left alone.
-- **The patch** (`randomizer/keyboard_moves.py`, 304 bytes at `0x81760380`, its four words at `0x817604B0`) has five entries: after
+- **The patch** (`randomizer/keyboard_moves.py`, 304 bytes at `0x8175A380`, its four words at `0x8175A4B0`) has five entries: after
   `InputDaemon_Update` has written player 1's movement flags (`0x8017D82C`), two in the hammer and two in the song, which don't use the flags.
 
 ## What each move does in the game

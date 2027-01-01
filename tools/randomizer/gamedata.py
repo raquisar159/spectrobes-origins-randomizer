@@ -126,26 +126,29 @@ CODE_CAVES = {
 
 # Bigger code and variables: a block cut off the top of the game's heap (docs/game/code-patches.md, rule 3).
 # OSInit sets the heap end (MEM1 arena high) from 0x80003110, else the boot value at 0x80000034
-# (0x81761880 here: the FST starts there). HEAP_BLOCK_PATCH makes it min(that, HEAP_BLOCK), so
-# HEAP_BLOCK..HEAP_BLOCK_END is never handed out (10,880 bytes). Include HEAP_BLOCK_PATCH in any
+# (0x81761880 here: the disc's file list, the FST, starts there). HEAP_BLOCK_PATCH makes it min(that, HEAP_BLOCK), so
+# HEAP_BLOCK..HEAP_BLOCK_END is never handed out (11,392 bytes). The 23 KB between it and the FST stay free: files that
+# a build adds (new_colours.py) make the FST longer, and it grows down. Include HEAP_BLOCK_PATCH in any
 # feature's patches that uses the block. Unlike the caves it starts as leftover RAM, not zero.
 # Claim a range in HEAP_BLOCK_USERS when a feature takes it.
-HEAP_BLOCK, HEAP_BLOCK_END = 0x8175EE00, 0x81761880
+HEAP_BLOCK, HEAP_BLOCK_END = 0x81758E00, 0x8175BA80
+FST = 0x81761880                                 # where the disc's own file list starts; 8 KB below it are the disc's settings (bi2.bin)
 HEAP_BLOCK_USERS = {
-    0x8175EE00: (0x160, "enemy_limit (no enemy far above the team's level)"),
-    0x8175EF60: (0xA0, "rare_colours (now and then a Spectrobe evolves into its card colours)"),
-    0x8175F000: (0x600, "dig_models (models of dug-up items)"),
-    0x8175F600: (0x140, "digflags (backup of the dig-spot flags, for Retry)"),
-    0x8175F740: (0x100, "retry_keep (placed items stay after Retry: swaps the save data and its backup)"),
-    0x8175F840: (0x300, "received_items (Archipelago seeds: the client's letter, and the code that gives what it says)"),
-    0x81760120: (0x260, "declined_fossil (a placed cleaned fossil turned down stays at its spot)"),
-    0x81760380: (0x140, "keyboard_moves (keys do the swings: its code and mailbox)"),
-    0x817604C0: (0x40, "item_counts (our own key items are counted under their own row)"),
-    0x81760500: (0x1000, "tracker (key-item tracker panel, its highlight, help lines and counts)"),
-    0x81761500: (0x200, "itemboxes (item boxes one after another, and their waiting list)"),
-    0x81761700: (0x80, "sparkle_hint (a dug random spot looks normal again)"),
-    0x81761780: (0x60, "owner_boxes (Archipelago seeds: the item box says whose item it is)"),
-    0x817617E0: (0xA0, "seed_mark (Archipelago seeds: which seed this build and its saves are for)"),
+    0x81758E00: (0x160, "enemy_limit (no enemy far above the team's level)"),
+    0x81758F60: (0xA0, "rare_colours (every build: a colour that this build doesn't have shows as the usual one)"),
+    0x81759000: (0x600, "dig_models (models of dug-up items)"),
+    0x81759600: (0x140, "digflags (backup of the dig-spot flags, for Retry)"),
+    0x81759740: (0x100, "retry_keep (placed items stay after Retry: swaps the save data and its backup)"),
+    0x81759840: (0x300, "received_items (Archipelago seeds: the client's letter, and the code that gives what it says)"),
+    0x8175A120: (0x260, "declined_fossil (a placed cleaned fossil turned down stays at its spot)"),
+    0x8175A380: (0x140, "keyboard_moves (keys do the swings: its code and mailbox)"),
+    0x8175A4C0: (0x40, "item_counts (our own key items are counted under their own row)"),
+    0x8175A500: (0x1000, "tracker (key-item tracker panel, its highlight, help lines and counts)"),
+    0x8175B500: (0x200, "itemboxes (item boxes one after another, and their waiting list)"),
+    0x8175B700: (0x80, "sparkle_hint (a dug random spot looks normal again)"),
+    0x8175B780: (0x60, "owner_boxes (Archipelago seeds: the item box says whose item it is)"),
+    0x8175B7E0: (0xA0, "seed_mark (Archipelago seeds: which seed this build and its saves are for)"),
+    0x8175B880: (0x200, "rare_colours (now and then a Spectrobe is awakened or evolves in other colours)"),
 }
 HEAP_BLOCK_PATCH = {0x803D3FB0: bytes.fromhex(   # replaces OSInit's arena-high pick (10 words)
     "808DF850"    # lwz   r4,-1968(r13)    r4 = boot info (0x80000000)
@@ -154,7 +157,7 @@ HEAP_BLOCK_PATCH = {0x803D3FB0: bytes.fromhex(   # replaces OSInit's arena-high 
     "40820008"    # bne   +8
     "80640034"    # lwz   r3,0x34(r4)      else the boot value (the loader always sets it)
     "3C808176"    # lis   r4,0x8176
-    "3884EE00"    # addi  r4,r4,-0x1200    r4 = HEAP_BLOCK
+    "38848E00"    # addi  r4,r4,-0x7200    r4 = HEAP_BLOCK
     "7C032040"    # cmplw r3,r4
     "40810008"    # ble   +8               keep a value that is below the block
     "7C832378"    # mr    r3,r4            else stop at the block

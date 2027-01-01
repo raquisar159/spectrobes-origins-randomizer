@@ -122,7 +122,7 @@ FIRST_MADE, FIRST_ID, END_ID = 0x40, 0x51, 0xC0  # model numbers: MADE, then wea
 FIRST_KYPTOS = FIRST_MADE + len(MADE) - len(kyptos_models.ROWS)
 SHIELD_BIT = 0x80                               # only the numbers of the shields (rows 47-49) have it
 
-CAVE = 0x8175F000                               # claimed in gamedata.HEAP_BLOCK_USERS
+CAVE = 0x81759000                               # claimed in gamedata.HEAP_BLOCK_USERS
 NAMES = 0x8044F038                              # constant texts, claimed in gamedata.CODE_CAVES
 PICKUP_ID, REQUEST = 0x801E8774, 0x801C5CC0     # Treasure_PickupModelId(kind, number); request(list, id)
 CONTENTS_ROW = 0x8012F2A8                       # (pointer to a TreasureContentsTable row number) -> the row; +0xC item

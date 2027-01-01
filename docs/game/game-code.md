@@ -576,7 +576,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x801FE910` | Creature_GetMoveKind | CreatureTable byte 7: 0 a walker, 1 a flyer | disassembly | [evolution.md](../randomizer/evolution.md) |
 | `0x801FE9FC` | Creature_HitTypePercent | creature, hit type 1-4: defence percent from CreatureTable bytes 0x17-0x1A | Ghidra + live | [enemy-data.md](enemy-data.md) |
 | `0x801FEF04` | Record_GetCreature | a Spectrobe record's creature row (+0) | Ghidra | |
-| `0x801FEF0C` | Record_GetSkin | a Spectrobe record's colour number (+4) | Ghidra | |
+| `0x801FEF0C` | Record_GetSkin | a Spectrobe record's colour number (+4); 35 places use it, and every build sends it to RareColours_Shown | Ghidra | |
 | `0x801FEFB8` | Status_MaxHp | status record: full health (computed) | Ghidra (not seen live) | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
 | `0x801FF178` | Status_Attack | status record: attack = 3 x CreatureTable byte 21 x level / 100 + record +0x8C + 14 (Spectrobe; others 10) + learned bonuses in percent, at most 999 except bosses | disassembly | [controls-and-lab.md](controls-and-lab.md) |
 | `0x801FF384` | Status_Defence | status record: the same sum for defence, with CreatureTable byte 22 and record +0x90, + 10 | disassembly | [controls-and-lab.md](controls-and-lab.md) |
@@ -595,7 +595,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x80200354` | Status_ClearSick | status record: effect and timer to 0 | Ghidra (not seen live) | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
 | `0x80200378` | Spectrobe_SetLevel | record, pointer to a level: writes the level and works out health and stats; enemies get theirs through the calls at 0x800D2D8C and 0x8026B2C0 | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x802003CC` | Spectrobe_AddXP | adds XP to a Spectrobe record and counts its level again, up to 100; can rise several levels at once | Ghidra | [evolution.md](../randomizer/evolution.md) |
-| `0x802005B4` | Record_Evolve | record to its next row; adults come through the call at 0x80200648 (rare_colours.py hook), then skills are learned again | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
+| `0x802005B4` | Record_Evolve | record to its next row; children come through the call at 0x80200620, adults through 0x80200648 (both are rare_colours.py hooks), then skills are learned again | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x80200690` | Record_Relearn | learns the skills of the record's row and level again | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x80200810` | Status_TickSick | status record: effect timer minus 1; at 0 it clears the effect | Ghidra, seen live | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
 | `0x80200A78` | Hit_DamageFromAttack | fills r6 of Hit_Damage from an AttackTable row and calls it | Ghidra | [enemy-data.md](enemy-data.md) |
@@ -672,6 +672,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x8026DFD8` | Song_BlueTest | cmpwi r3,2 (2 = shaken): the blue note; keyboard_moves hooks it | ours | [button-controls.md](../randomizer/button-controls.md) |
 | `0x8026E004` | Song_PinkTest | bl to the Nunchuk-swing test (0x800A4398): the pink note; keyboard_moves hooks it | ours | [button-controls.md](../randomizer/button-controls.md) |
 | `0x80271510` | Lab_AwakenFossil | awakens a cleaned fossil: takes the fossil, creates the child (Spectrobe_StorageCreate), names it; only the Lab screen calls it | Ghidra | [logbook.md](logbook.md) |
+| `0x802715AC` | Lab_AwakenFossil_Colour | in Lab_AwakenFossil: r5 = address of the new record's colour number, r4 = of its row; rare_colours.py hook | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x80272DFC` | Unknown_Get_r13_1458 | returns the singleton at r13-0x1458 (?) | | [scripts.md](scripts.md) |
 | `0x802746E0` | TreasurePoint_ItemCtor | dug-up object for minerals, food, gear and key items (takes a scale) | Ghidra | [fossils.md](../randomizer/fossils.md) |
 | `0x802749E4` | TreasurePoint_CubeCtor | dug-up object for fossils and the Rock Block (rises out of the ground, no scale) | Ghidra | [fossils.md](../randomizer/fossils.md) |
@@ -896,7 +897,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x803D2A70` | AreaChange_FromSaveObj2 | same, entrance from vtbl +0x6C, held event | Ghidra | [area-warp.md](area-warp.md) |
 | `0x803D3000` | CodeSplit_GameLibrary | not a function: rounded line between the game's own code (below) and the SDK and library code (above), placed by where source file names and SDK version texts are used | main.dol (inferred) | |
 | `0x803D3E34` | OSInit | SDK start-up; picks the heap end (we patch 10 instructions at `0x803D3FB0`) | Ghidra, start checked live | [code-patches.md](code-patches.md) |
-| `0x803D3ED8` | OSInit_ReadBi2 | where OSInit reads the disc's settings: 0x8175F88C (debug switch) and 0x8175F8A4 (controller setting); solo builds write nothing in 0x8175F880-0x8175F8C0 | main.dol | [code-patches.md](code-patches.md) |
+| `0x803D3ED8` | OSInit_ReadBi2 | where OSInit reads the disc's settings: 0x8175F88C (debug switch) and 0x8175F8A4 (controller setting); builds write nothing in 0x8175F880-0x8175F8C0 | main.dol | [code-patches.md](code-patches.md) |
 | `0x803D5370` | OSSetMEM1ArenaHi | SDK: sets the heap end | Ghidra | [code-patches.md](code-patches.md) |
 | `0x803D5380` | OSSetArenaHi | SDK: another arena-high setter, only on reset/reboot paths? | Ghidra | [code-patches.md](code-patches.md) |
 | `0x803E2D50` | DVD_PathToEntry | disc path -> file entry number; follows . and .. (Nintendo's DVDConvertPathToEntrynum, likely) | disassembly | [fossils.md](../randomizer/fossils.md) |
@@ -926,7 +927,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x8048A83C` | patch_HomeMenu_ResetYes | end of "Yes" under Reset in the HOME menu library (li r0,1; stb r0,0x460(r29)); home_menu.py stores -1 at +0xB8 (picked button) instead, as "No" does | code + live | [menus.md](menus.md) |
 | `0x8048AC90` | HBM_GetPicked | the picked button (+0xB8) once state is 18, else -1 | code + live | [menus.md](menus.md) |
 | `0x804DCC18` | Cave_804DCC18 | 340 bytes, used by `randomizer/spot_checks.py` (first digs at random dig spots) | same scan | `gamedata.CODE_CAVES` |
-| `0x81761500` | ItemBoxes_Code | item boxes that wait their turn (itemboxes.py, heap block 0x81761500-0x81761700); in a build with other players' items: 12 32-bit numbers, then code whose first instruction is the word 0x80ADED60 | | [code-patches.md](code-patches.md) |
+| `0x8175B500` | ItemBoxes_Code | item boxes that wait their turn (itemboxes.py, heap block 0x8175B500-0x8175B700); in a build with other players' items: 12 32-bit numbers, then code whose first instruction is the word 0x80ADED60 | | [code-patches.md](code-patches.md) |
 
 ## Data in main.dol
 <!-- ghidra: label -->
@@ -1031,7 +1032,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x800FE89C` | patch_PauseTeamSize | the size of the pause menu's Spectrobe screen as it is made (lis/addi, 33768 bytes); made bigger by team_bar.py | disassembly | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
 | `0x800FE9B8` | patch_LabSize | the size of the Lab's screen as it is made (39184 bytes); made bigger by team_bar.py | disassembly | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
 | `0x8012FCF8` | patch_HealingRow0 | Profile_Create: the 8 instructions that put row 0's record in place 0 of the healing list and of the next list (place numbers from `0x8077CA54` and `0x8077CA58`, both 0); ours fill places 0 and 5-8 too (item_counts.py) | Ghidra | [formats.md](formats.md) |
-| `0x801659C8` | SITE_TREASURE_FLAG | in Stage_GetTreasure: lwz that drops the raw STG section 2 word +0x10; we remove it (nop), so the mark of a Lost Memo spot still to do gets through (with sparkle_hint a branch to 0x81761700) | Ghidra | [fossils.md](../randomizer/fossils.md) |
+| `0x801659C8` | SITE_TREASURE_FLAG | in Stage_GetTreasure: lwz that drops the raw STG section 2 word +0x10; we remove it (nop), so the mark of a Lost Memo spot still to do gets through (with sparkle_hint a branch to 0x8175B700) | Ghidra | [fossils.md](../randomizer/fossils.md) |
 | `0x8018AB7C` | site_MotPath | builds `DATA/CHARA/KEY/%s/%s_Mot.LXMF` | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x801EF3B0` | crash_EvolveIcon | evolve screen crash before icon list was moved (`sprintf` of a null icon) | Dolphin crash | [evolution.md](../randomizer/evolution.md) |
 | `0x802080A8` | patch_LabHeldChild | Lab: where a picked-up child is drawn; team_bar.py uses the battle team's branch for the search team too: also 0x802080B8, 0x80208100, 0x80208110 | disassembly | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
@@ -1070,7 +1071,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x803AACC4` | patch_PauseTeam_DrawIcons | in PauseTeam_DrawIcons: 9 frames made 11, 10 crosses made 12, list offsets, places table; changed by team_bar.py: also 0x803AACCC, 0x803AACF8, 0x803AAD04, 0x803AAD70, 0x803AAD98, 0x803AADA4, 0x803AADB0, 0x803AADC4, 0x803AADCC, 0x803AADE0, 0x803AAE4C, 0x803AAE5C, 0x803AAE74, 0x803AAEA4, 0x803AAEA8, 0x803AAEB8, 0x803AAEC0, 0x803AAED0, 0x803AAEDC, 0x803AAEE4, 0x803AAEEC, 0x803AAF28, 0x803AAF38, 0x803AAF40, 0x803AAF50, 0x803AAF60, 0x803AAF90 | disassembly | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
 | `0x803AAFEC` | patch_PauseTeam_PlaceAt | in PauseTeam_PlaceAt: the address of the places table; changed by team_bar.py: also 0x803AAFF4 | disassembly | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
 | `0x803AB224` | patch_PauseTeam_Shine | pause menu: the shine in the property's colour behind each frame's creature (starts 0x803AB200); 9 frames made 11 by team_bar.py: also 0x803AB22C, 0x803AB23C, 0x803AB244, 0x803AB26C, 0x803AB2C4, 0x803AB2F0, 0x803AB2FC, 0x803AB31C, 0x803AB330 | disassembly | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
-| `0x803D3FB0` | patch_HeapEnd | `HEAP_BLOCK_PATCH`: OSInit's heap-end pick, 10 instructions, made `min(value, 0x8175EE00)` | Ghidra | [code-patches.md](code-patches.md), `gamedata.HEAP_BLOCK_PATCH` |
+| `0x803D3FB0` | patch_HeapEnd | `HEAP_BLOCK_PATCH`: OSInit's heap-end pick, 10 instructions, made `min(value, 0x81758E00)` | Ghidra | [code-patches.md](code-patches.md), `gamedata.HEAP_BLOCK_PATCH` |
 | `0x8056C27C` | crash_NullRead | "Name" swap test crash: null pointer read (`0x24`) | Dolphin crash | [enemy-data.md](enemy-data.md) |
 | `0x805FCF75` | str_CoverPath | text: DATA/LAYOUT/cosmo_menu/pic2/block_cover.tpl (the riding slot's cover); its last part, the bare file name, starts at 0x805FCF91 | main.dol | [team-slots-lock.md](../randomizer/team-slots-lock.md) |
 | `0x8077CFE4` | MeetEnabled_FlagSet | the flag set meetEnabled(n) tests, a constant: 0 = the log book bits | main.dol | [logbook.md](logbook.md) |
@@ -1167,22 +1168,25 @@ Addresses as seen in our boots (save slots 1-3, Dolphin). Save fields are best f
 | `0x812AB854` | SpectrobeCopy_XP | second copy of a Spectrobe record (level at `0x812AB8C8`)? | RAM | [cheats.md](cheats.md) |
 | `0x813A7810` | PlayerPos | Rallen's x, y, z (floats; copies at `0x813A78A0`, `0x813A7B00`) in a normal run. They sit in the played character's object (then at `0x813A4AD0`) at +0x2D40 (`game_ram.player_actor`, `ACTOR_POS`), which moves: `0x80` to `0x440` higher in some runs. Then a value written here reads back but moves nobody, so use `game_ram.find_position` or `teleport`. Thomas83Lin's codes had x at `0x813A7780` and the size at `0x813A77D0` | RAM search;pointers | [map-positions.md](map-positions.md), `game_ram.ACTOR_POS` |
 | `0x813A8B64` | PlayerFacing | Rallen's facing, float radians, in a normal run: +0x4094 in the played character's object, which moves | RAM search | [map-positions.md](map-positions.md), `game_ram.ACTOR_FACING` |
-| `0x8175EF60` | RareColours_Code | heap block: after an evolution, now and then sets the record's colours to 1 (rare_colours.py) | our code | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
-| `0x8175F600` | DigFlags_Backup | ours (digflags.py, heap block 0x8175F600-0x8175F740): the dig-spot flags as they were on entering the area, for Retry | | [archipelago.md](../archipelago/archipelago.md), `randomizer/digflags.py` |
-| `0x8175F740` | RetryKeep_Swap | ours (retry_keep.py, heap block 0x8175F740-0x8175F840): exchanges the live save data and dig flags with their backups | disassembly | [archipelago.md](../archipelago/archipelago.md), `randomizer/retry_keep.py` |
-| `0x8175F840` | ReceivedItems_Letter | ours (received_items.py, heap block 0x8175F840-0x8175FB40): the client's letter with an item to give and, for an older save, a dig spot to mark (208 bytes), then the code that gives and counts it; only in builds from an Archipelago seed | | [archipelago-world.md](../archipelago/archipelago-world.md) |
-| `0x8175F880` | bi2 | the disc's settings, 0x2000 bytes: OSInit reads +0x0C (debug switch) and +0x24 (controller setting); no solo build may write the first 0x40 | apploader, live | [code-patches.md](code-patches.md), `randomizer/wii_build.py` |
-| `0x81760000` | HeapBlock | our code block cut off the heap top (`0x8175EE00` to `0x81761880`, where the FST starts) | OSInit patch | [code-patches.md](code-patches.md), `gamedata.HEAP_BLOCK` |
-| `0x81760120` | DeclinedFossil | ours (declined_fossil.py, heap block 0x81760120-0x81760380): holds a placed fossil's done flag and item box until the player has answered; first word = step 0-5 | ours | [archipelago.md](../archipelago/archipelago.md) |
-| `0x81760380` | KeyboardMoves_Code | ours (keyboard_moves.py, heap block 0x81760380-0x817604C0), only with --keyboard-moves: adds the held keys' moves to player 1's movement flags, the hammer and the song | ours | [button-controls.md](../randomizer/button-controls.md) |
-| `0x817604B0` | KeyboardMoves_Mailbox | ours: +0 frames the keys still count, +4 moves held, +8 held a frame ago, +0xC pressed this frame; written by key_helper.py | ours | [button-controls.md](../randomizer/button-controls.md) |
-| `0x817604C0` | ItemCounts_Code | counts our own key items (rows 54-57) under their own row (item_counts.py, heap block 0x817604C0-0x81760500) | ours | [formats.md](formats.md) |
-| `0x81760500` | Tracker_Code | key-item tracker routines and their tables (tracker.py, heap block 0x81760500-0x81761500) | | [menus.md](menus.md) |
-| `0x81761348` | Tracker_Count | key-item tracker COUNT: counts owned rows per group and shows the matching digit pane (tracker.py CODE+COUNT_AT, called by SHOW) | | [menus.md](menus.md) |
-| `0x8175F000` | DigModels_Code | models of dug-up items: the hooks' code, the looks and the file-name buffer (dig_models.py, heap block 0x8175F000-0x8175F600) | | [fossils.md](../randomizer/fossils.md) |
-| `0x81761700` | SparkleHint_Look | ours (sparkle_hint.py, heap block 0x81761700-0x81761780): a random dig spot whose first-dig flag is set loses its mark (red or turquoise), else keeps it | | [fossils.md](../randomizer/fossils.md) |
-| `0x81761780` | OwnerBoxes | ours (owner_boxes.py, heap block, 96 bytes): the item box of another player's item shows our text with the owner's name; only in builds from an Archipelago seed | ours | [fossils.md](../randomizer/fossils.md) |
-| `0x817617E0` | ApBuildMark | Archipelago build mark (24 bytes) and the new-save code after it (seed_mark.py, heap block 0x817617E0-0x81761880) | | [archipelago-world.md](../archipelago/archipelago-world.md) |
+| `0x81758F60` | RareColours_Shown | heap block, every build: what Record_GetSkin now jumps to; a colour number 1 or 2 that this build has no look for reads as 0; two bits per row behind it (rare_colours.py) | live | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
+| `0x81759600` | DigFlags_Backup | ours (digflags.py, heap block 0x81759600-0x81759740): the dig-spot flags as they were on entering the area, for Retry | | [archipelago.md](../archipelago/archipelago.md), `randomizer/digflags.py` |
+| `0x81759740` | RetryKeep_Swap | ours (retry_keep.py, heap block 0x81759740-0x81759840): exchanges the live save data and dig flags with their backups | disassembly | [archipelago.md](../archipelago/archipelago.md), `randomizer/retry_keep.py` |
+| `0x81759840` | ReceivedItems_Letter | ours (received_items.py, heap block 0x81759840-0x81759B40): the client's letter with an item to give and, for an older save, a dig spot to mark (208 bytes), then the code that gives and counts it; only in builds from an Archipelago seed | | [archipelago-world.md](../archipelago/archipelago-world.md) |
+| `0x8175F880` | bi2 | the disc's settings, 0x2000 bytes: OSInit reads +0x0C (debug switch) and +0x24 (controller setting); no build may write the first 0x40 | apploader, live | [code-patches.md](code-patches.md), `randomizer/wii_build.py` |
+| `0x81758E00` | HeapBlock | our code block cut off the heap top (`0x81758E00` to `0x8175BA80`); the space above it is for a longer FST | OSInit patch | [code-patches.md](code-patches.md), `gamedata.HEAP_BLOCK` |
+| `0x8175A120` | DeclinedFossil | ours (declined_fossil.py, heap block 0x8175A120-0x8175A380): holds a placed fossil's done flag and item box until the player has answered; first word = step 0-5 | ours | [archipelago.md](../archipelago/archipelago.md) |
+| `0x8175A380` | KeyboardMoves_Code | ours (keyboard_moves.py, heap block 0x8175A380-0x8175A4C0), only with --keyboard-moves: adds the held keys' moves to player 1's movement flags, the hammer and the song | ours | [button-controls.md](../randomizer/button-controls.md) |
+| `0x8175A4B0` | KeyboardMoves_Mailbox | ours: +0 frames the keys still count, +4 moves held, +8 held a frame ago, +0xC pressed this frame; written by key_helper.py | ours | [button-controls.md](../randomizer/button-controls.md) |
+| `0x8175A4C0` | ItemCounts_Code | counts our own key items (rows 54-57) under their own row (item_counts.py, heap block 0x8175A4C0-0x8175A500) | ours | [formats.md](formats.md) |
+| `0x8175A500` | Tracker_Code | key-item tracker routines and their tables (tracker.py, heap block 0x8175A500-0x8175B500) | | [menus.md](menus.md) |
+| `0x8175B348` | Tracker_Count | key-item tracker COUNT: counts owned rows per group and shows the matching digit pane (tracker.py CODE+COUNT_AT, called by SHOW) | | [menus.md](menus.md) |
+| `0x81759000` | DigModels_Code | models of dug-up items: the hooks' code, the looks and the file-name buffer (dig_models.py, heap block 0x81759000-0x81759600) | | [fossils.md](../randomizer/fossils.md) |
+| `0x8175B700` | SparkleHint_Look | ours (sparkle_hint.py, heap block 0x8175B700-0x8175B780): a random dig spot whose first-dig flag is set loses its mark (red or turquoise), else keeps it | | [fossils.md](../randomizer/fossils.md) |
+| `0x8175B780` | OwnerBoxes | ours (owner_boxes.py, heap block, 96 bytes): the item box of another player's item shows our text with the owner's name; only in builds from an Archipelago seed | ours | [fossils.md](../randomizer/fossils.md) |
+| `0x8175B7E0` | ApBuildMark | Archipelago build mark (24 bytes) and the new-save code after it (seed_mark.py, heap block 0x8175B7E0-0x8175B880) | | [archipelago-world.md](../archipelago/archipelago-world.md) |
+| `0x8175B880` | RareColours_Code | heap block: after an awakening or evolution, now and then sets the record's colours to 1 (the disc's) or 2 (shiny); then its list of rows (rare_colours.py) | our code | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
+| `0x817617E0` | ApBuildMark_Before | Archipelago build mark in builds from before version 0.24.0; now at 0x8175B7E0 (`game_ram.AP_BUILD_BEFORE`) | our code | [code-patches.md](code-patches.md) |
+| `0x81761880` | DiscFileList | where the disc's own file list (FST) starts; it grows down when a build adds files, and our heap block ends below it | our code | [code-patches.md](code-patches.md) |
 
 ## Low memory and Dolphin (not the game's own code)
 <!-- ghidra: skip -->

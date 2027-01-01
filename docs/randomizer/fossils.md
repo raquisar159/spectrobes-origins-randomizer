@@ -519,7 +519,7 @@ sparkles by how much its item matters:
   option. Dark Crystals keep the dark sparkle. A marked deposit loses its property's colour; the right Child is still needed.
 - **The mark:** STG section 2 word +0x10, as for the Lost Memo spots (*Lost Memo spots as checks*).
 - **A random spot is coloured only until its first dig.** The mark is in the area file, so without more code it would come
-  back with the normal finds. A hook at `0x801659C8` (code at `0x81761700`) looks at the
+  back with the normal finds. A hook at `0x801659C8` (code at `0x8175B700`) looks at the
   spot's row word: if it has a flag number (`spot_checks.py`) and that flag is set, the mark is dropped. Deposits need
   nothing: they never come back.
 - **Changes nothing else:** the item fill and every other file stay the same; with the option off, so does the patch.

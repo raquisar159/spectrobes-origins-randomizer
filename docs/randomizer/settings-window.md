@@ -24,6 +24,7 @@ How the program's window works, what a settings file looks like, how to add an o
     in important places").
   - `MERGED`: "Find planets, Shards and Cubes in order" and "Locked doors that need an item" are drop-downs that each set three options:
     All, None, or a tick for each. The list stays open while you tick, and a mix shows as "2 of 3".
+    "Second looks from the game" and "Shiny colours" are drop-downs of the same kind, with a tick for each Spectrobe. The first tick sets a chance of 10% if it was 0.
     It is kept on top, as Tk's own drop-down lists are: Windows gives a window without a title bar no owner, and Tk's `transient` would put it
     underneath, where no tick can be clicked. It closes when another program comes in front, and help boxes show below it.
   - `NEEDS`, `NOT_WITH`: an option another setting switches off is greyed out, and its help says why; it keeps its value.
@@ -92,7 +93,7 @@ How the program's window works, what a settings file looks like, how to add an o
 ## The code behind it
 - **`options.py`**: **the one list of options**. Each has a name (its key in a settings file),
   kind, default, label, help and group (`game`, `checks`, `multiworld`, `test`). Kinds: `bool` (tick box), `int`
-  and `text` (a box), `range` (a slider between `low` and `high`), `choice` (a drop-down: `choices` are values or `(value, label)` pairs; the
+  and `text` (a box), `range` (a slider between `low` and `high`), `picks` (a drop-down of names to tick: `all`, `none` or `Leo, Gorz`), `choice` (a drop-down: `choices` are values or `(value, label)` pairs; the
   value goes in settings files and flags, e.g. `starters: original` / `--starters original`, the
   label in the window; anything else stops with a message). `randomize.py`'s flags, the
   window and settings files are all made from it. `used=False` marks an option the build doesn't

@@ -132,7 +132,7 @@ game once a second by reading Dolphin's memory (`dolphin_mem.py`, Windows only, 
   during the ending, because the client reports only while the player is in control: it goes out about 2.5 minutes later,
   in the village at 7.10.2.
 - **Received items** (`received_items.py`, `ap_game.Giver`): the game gives them itself. The client leaves a *letter* in RAM
-  (`0x8175F840`); code in the build gives what it says with the game's own functions and raises the counter in `AP_SAVE`,
+  (`0x81759840`); code in the build gives what it says with the game's own functions and raises the counter in `AP_SAVE`,
   both in the same frame. The client always hands over the item after the counter, so Retry, an older save or a crash
   can neither lose nor double one. A letter for another counter or save is refused.
   - Items wait during a talk and while the pause menu is open. Starting items come when you first control Rallen.
@@ -172,6 +172,7 @@ game once a second by reading Dolphin's memory (`dolphin_mem.py`, Windows only, 
   - A file made on your own computer has no server address: type it in the client.
 - **Hints for the Tracker:** the client follows the server's list of hints (`_read_hints_TEAM_SLOT`) and saves those that name one of the player's own checks,
   not found yet, where the randomizer's Tracker tab reads them ([check-tracker.md](../randomizer/check-tracker.md)).
+- **Tick lists of names:** `disc_colours` and `shiny_colours` are lists in a player's `.yaml`, or `all` / `none`.
 - **World versions must match**: the client refuses a seed made with another version of the .apworld, and doesn't take
   or remember a randomizer of another version. The `.exe`'s version is read from the file, without running it (`EXE_MARK`).
 - **The window shows little:** connecting and disconnecting (server and game), items you find, send

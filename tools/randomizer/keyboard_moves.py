@@ -27,7 +27,7 @@ import struct
 from randomizer.asm import Asm, _d, addi, cmpwi, li, lis, lwz, stw
 from randomizer.gamedata import HEAP_BLOCK_PATCH, HEAP_BLOCK_USERS, MEMORY_PATCHES
 
-CODE = 0x81760380                               # claimed in gamedata.HEAP_BLOCK_USERS
+CODE = 0x8175A380                               # claimed in gamedata.HEAP_BLOCK_USERS
 MAILBOX = CODE + 0x130
 TIME, HELD, BEFORE, PRESSED = (MAILBOX + 4 * i for i in range(4))
 GO, BACK, DODGE, RAISED, BOTH_SWUNG = 0x1, 0x4, 0x40, 0x2800, 0x1000    # the moves: remote up, remote left, a flick, both raised, both swung

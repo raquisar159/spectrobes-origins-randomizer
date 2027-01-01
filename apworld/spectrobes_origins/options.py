@@ -7,7 +7,7 @@ Only here: death_link, Archipelago's own option. The client reads it; it changes
 """
 from dataclasses import make_dataclass
 
-from Options import Choice, DeathLink, OptionGroup, PerGameCommonOptions, Range, Toggle
+from Options import Choice, DeathLink, OptionGroup, OptionSet, PerGameCommonOptions, Range, Toggle
 
 from .data_files import FACTS
 
@@ -34,6 +34,9 @@ def option_class(o):
         return type(name, (Toggle,), {**body, "default": int(o["default"])})
     if o["kind"] == "range":
         return type(name, (Range,), {**body, "default": o["default"], "range_start": o["low"], "range_end": o["high"]})
+    if o["kind"] == "picks":            # all, none or a list of names
+        body["__doc__"] += "\nall, none, or a list of names, such as [" + ", ".join(v for v, _ in o["choices"][:2]) + "]"
+        return type(name, (OptionSet,), {**body, "default": frozenset(o["default"].split(", ")), "valid_keys": ["all", "none", *(v for v, _ in o["choices"])]})
     if o["kind"] != "choice":
         raise ValueError(f"option {o['name']}: no Archipelago option for kind {o['kind']}")
     renamed = RENAMED.get(o["name"], {})
@@ -73,6 +76,10 @@ def randomizer_values(options):
             out[o["name"]] = bool(value)
         elif o["kind"] == "range":
             out[o["name"]] = value.value
+        elif o["kind"] == "picks":      # one text, in the list's order: options.convert() there makes the same
+            names = [v for v, _ in o["choices"]]
+            on = names if "all" in value.value else [v for v in names if v in value.value]
+            out[o["name"]] = "all" if len(on) == len(names) else ", ".join(on) or "none"
         else:
             back = {ours: theirs for theirs, ours in RENAMED.get(o["name"], {}).items()}
             out[o["name"]] = back.get(value.current_key, value.current_key)

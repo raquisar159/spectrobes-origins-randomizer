@@ -34,6 +34,7 @@ import zipfile
 
 from randomizer import gamedata
 from randomizer.item_models import FILES as ITEM_FILES
+from randomizer import new_colours
 from randomizer.marker_scenes import CUBE, FILES, PICTURES, SCENES
 from randomizer.randomizer_text import PLACES
 
@@ -57,6 +58,7 @@ NEEDED += [*SCENES.values(), *FILES.values(), *ITEM_FILES, CUBE]
 NEEDED += [f"LAYOUT/common/info_win/item_pic/{name}.tpl" for name in PICTURES]
 NEEDED += [place.arc for place in PLACES.values()]     # the screens that say RANDOMIZER
 NEEDED += ["LAYOUT/labo/hensei/us.arc"]                # the Lab's team screen, with its longer bar (search_slots, team_bar.py)
+NEEDED += [f for name in new_colours.SPECIES for f in new_colours.sources(name)] + [new_colours.LAB]     # what the shiny colours are made from
 # The Tracker tab's maps, 2.5 MB out of a 1.6 GB folder; the game names them in three ways. A build works without them.
 MAPS = ["STAGE/Fld/*/*[mM]inimap*", "STAGE/Fld/*/*_mmap*", "STAGE/Fld/*/*_map.*"]
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # no console window flashing up from the window

@@ -35,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # tools/: so "fro
 from randomizer.asm import Asm, addi, cmpwi, li, load, lwz, mr, stw, vcall
 from randomizer.gamedata import HEAP_BLOCK_PATCH, HEAP_BLOCK_USERS, MEMORY_PATCHES, dol_read
 
-CAVE = 0x81761500                   # claimed in gamedata.HEAP_BLOCK_USERS
+CAVE = 0x8175B500                   # claimed in gamedata.HEAP_BLOCK_USERS
 LIST_SIZE = 12                      # waiting boxes; the most one event has is 5
 BOX_EVENT, BOX_MODE = 0x21, 0x22
 HAVE_SERVER_CALL, HAVE_SERVER = 0x8014A274, 0x802BB704  # Script_DoItemBox: is there a mode server?

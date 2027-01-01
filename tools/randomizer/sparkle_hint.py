@@ -43,7 +43,7 @@ from randomizer.placed_deposits import PREFIX
 from randomizer.placed_memo_spots import FLAG_AT, MARK_EFFECT, OBJ, mark_patch, mark_word
 from randomizer.spot_checks import SPOT, stg_spots
 
-CAVE = 0x81761700                                # claimed in gamedata.HEAP_BLOCK_USERS
+CAVE = 0x8175B700                                # claimed in gamedata.HEAP_BLOCK_USERS
 # A trap looks like a needed item, so its sparkle does not give it away
 LOOK = {"needed": MARK_EFFECT, "trap": MARK_EFFECT, "useful": USEFUL}
 

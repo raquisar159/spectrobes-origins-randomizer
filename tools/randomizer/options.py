@@ -12,7 +12,7 @@ Notes:
   Adding an option: add an Option below; randomize.py, the window (tools/randomizer/window.py)
   and settings files (tools/randomizer/settings.py) pick it up. Then make the build use it
   (randomize.py run()). Names never change once released: settings files use them.
-  Kinds: bool (tick box), int, range (a slider: low=, high=, as Archipelago's Range), text, choice (a drop-down: choices=(value, ...) or
+  Kinds: bool (tick box), picks (a tick per name in a list: choices=names; the value is "all", "none" or "Leo, Ryza"), int, range (a slider: low=, high=, as Archipelago's Range), text, choice (a drop-down: choices=(value, ...) or
   ((value, label), ...); the value goes in settings files and flags, the label in the window).
   Groups: "game" (player options), "checks" (which places are checks and how the fill places
   items; a new check kind is used=False until it gives its placed items, placed_items.PATCHED),
@@ -37,7 +37,7 @@ from randomizer import item_doors
 @dataclass(frozen=True)
 class Option:
     name: str          # settings-file key and argparse dest; never renamed once released
-    kind: str          # "bool", "int" (None allowed: "not set"), "range" (whole number low-high), "text" or "choice" (one of choices)
+    kind: str          # "bool", "int" (None allowed: "not set"), "range" (whole number low-high), "text", "choice" (one of choices) or "picks" (any of choices)
     default: object
     label: str         # short text for the window
     help: str          # one line: what it does
@@ -66,6 +66,20 @@ class Option:
         dashed = self.name.replace("_", "-")
         return f"--no-{dashed}" if self.kind == "bool" and self.default else f"--{dashed}"
 
+
+# The Spectrobes that can get shiny colours (new_colours.SPECIES, in its order: child, adult, evolved of each line, then the
+# five that only a card code gives), and those with a second look on the disc (rare_colours.DISC_ENDINGS). Tests check both.
+SHINY = tuple("""
+    Tekka Tekkadon Tekkadorax  Zen Gazen Totsuzen  Hiko Hikodrake Hikolossa  Torga Torgazar Torgallup  Zaza Zazane Zazanero
+    Leo Leopuba Leozar  Zeni Zenigor Zenipyra  Ukabi Ukalos Ukazeer  Ryza Rygazelle Rydrake  Paga Pagani Pagadori
+    Shakin Shakor Shakablad  Tamazoa Tiazoa Gokazoa  Zuwa Zuwaja Zuwakrid  Dongu Rapagu Daidongu  Spiko Spikan Spikanor
+    Pepe Pepeza Pepethraz  Sabo Sabogar Saboquill  Hananomi Piximi Florami  Dongor Dongora Dongiga
+    Shimainu Shimanoto Shimadoros  Mayar Mayarex Mayazerra  Tobasu Ketobasu Butobasu  Gorz Gorgan Gorberus
+    Zappi Zappira Zappizor  Totemo Totemoon Totegarda  Zora Bazora Yagizora  Aoi Aoba Aobasar
+    Flamerax Mizusar Bombzar Scarazook Optoger""".split())
+DISC_COLOURS = tuple("""
+    Leo Leopuba Leozar  Ryza Rygazelle Rydrake  Tekkadorax Hikolossa Shakablad  Zuwakrid Daidongu Spikanor
+    Florami Shimadoros Butobasu  Gorberus Zappizor Totegarda  Yagizora""".split())
 
 OPTIONS = [
     # ---- game: player options ----
@@ -103,9 +117,17 @@ OPTIONS = [
     Option("passive_skills", "bool", False, "Shuffle passive skills",
            "the skill that every adult and evolved Spectrobe has built in (Auto Guard, Damage Up, Fire Boost, ...) trades places with "
            "another one's; an adult's skill still gets better when it evolves; attacks and stats stay", "game"),
-    Option("rare_colours", "range", 0, "Rare colours",
-           "how often, in percent, an adult that grows into one of 13 Spectrobes with a second set of colours gets those (in the plain "
-           "game only a card code gives them); only the look changes; 0 = never", "game", low=0, high=100),
+    Option("rare_colours", "range", 0, "Chance of rare colours",
+           "how often, in percent, a Spectrobe that you awaken or that evolves gets other colours than usual; which ones can is ticked in "
+           "the two lists beside it. Only the look changes, and it keeps them when it evolves, if its next form has them too; 0 = never",
+           "game", low=0, high=100),
+    Option("disc_colours", "picks", "all", "Second looks from the game",
+           "who can get the second look that is already on the disc, which the plain game only gives through card codes (needs a chance "
+           "above 0)", "game", choices=DISC_COLOURS),
+    Option("shiny_colours", "picks", "none", "Shiny colours",
+           "who can get new colours made for this randomizer: the opposite ones (orange becomes blue), and gold for Gorz, Gorgan and "
+           "Gorberus (needs a chance above 0). Not for the Komainu line and the Riding Spectrobe, nor on a real Wii. Don't load a save "
+           "that has shiny ones in the game without the randomizer: it has no such colours", "game", choices=SHINY),
     Option("xp_rate", "range", 100, "Fight experience",
            "in percent: 100 is the plain game, 200 gives Rallen, Jeena and the Spectrobes twice as much; minerals and Kyptos's training "
            "stay as they are", "game", low=100, high=500),
@@ -248,14 +270,15 @@ SECTIONS = {                # the boxes, top to bottom, and the options in each 
     "Spectrobes and enemies": (
         "starters", "fossil_shuffle", "evolution_shuffle", "code_evolutions", "passive_skills",
         "area_enemies", "story_enemies", "area_enemy_pool", "area_enemy_mix", "cross_family",
-        "enemy_level_limit", "xp_rate", "rare_colours"),            # the sliders last: together they make one wide column
+        "enemy_level_limit", "xp_rate"),            # the sliders last: together they make one wide column
     "Places that give shuffled items": (
         "gifts", "monuments", "deposits", "memo_spots", "logbook_checks", "fossil_spots", "mineral_spots", "dig_spots_per_area"),
     "Items and doors": (
         "key_items_anywhere", "key_items_important", "mineral_shuffle", "warp_shuffle", "early_entry_one_chapter", "early_entry_no_limit",
         "story_exit_items", "zone_blockers", "area_locks", "battle_slots", "search_slots", "card_code_items",
         "coordinate_items", "progressive_coordinates", "progressive_shards", "progressive_cubes"),
-    "Game tweaks": ("skip_tutorials", "keyboard_moves", "sparkle_hint", "neal_once", "memo_spots_after"),
+    "Game tweaks": ("skip_tutorials", "keyboard_moves", "sparkle_hint", "neal_once", "memo_spots_after",
+                    "rare_colours", "disc_colours", "shiny_colours"),
     "Archipelago": ("trap_percentage", "trap_link", "death_link", "accessibility", "progression_balancing")}
 NO_WEIGHTS = frozenset((    # how you like to play, not what the seed should pick: no "weights..." link (a file's weights still work)
     "area_enemy_pool", "fossil_shuffle", "evolution_shuffle", "code_evolutions", "logbook_checks", "dig_spots_per_area", "key_items_anywhere", "key_items_important",
@@ -346,6 +369,8 @@ def add_arguments(parser):
                 dashed = o.name.replace("_", "-")
                 parser.add_argument(f"--{dashed}" if o.default else f"--no-{dashed}", dest=o.name, default=argparse.SUPPRESS,
                                     action="store_true" if o.default else "store_false", help=argparse.SUPPRESS)
+        elif o.kind == "picks":
+            parser.add_argument(o.cli, metavar="all|none|NAME,NAME", **kw)
         elif o.kind == "choice":
             parser.add_argument(o.cli, choices=o.values, metavar="|".join(o.values), **kw)
         else:
@@ -359,11 +384,28 @@ def known(name):
     return BY_NAME[name]
 
 
+def picked(o, value):
+    """The names that a picks option's value stands for, in the option's own order. value: "all", "none", "Leo, Ryza" or a list."""
+    if value is None:
+        raise ValueError(f"{o.name}: needs all, none or names")
+    words = [str(w).strip() for w in (value if isinstance(value, (list, tuple, set, frozenset)) else str(value).split(","))]
+    low = {w.lower() for w in words if w}
+    wrong = low - {c.lower() for c in o.choices} - {"all", "none"}
+    if wrong or "none" in low and len(low) > 1:
+        said = next((w for w in words if w.lower() in wrong), None)
+        raise ValueError(f"{o.name}: " + (f"there is no {said!r} to pick; the names are {', '.join(o.choices)}" if said
+                                          else "none doesn't go with other names"))
+    return [c for c in o.choices if "all" in low or c.lower() in low]
+
+
 def convert(name, value):
     """Check one value against its option's kind; returns it converted, or raises ValueError."""
     o = known(name)
     if isinstance(value, Weighted):
         return value        # weighted() has checked it
+    if o.kind == "picks":
+        names = picked(o, value)
+        return "all" if len(names) == len(o.choices) else ", ".join(names) or "none"
     if value is None or value == "":
         if o.kind == "bool":
             raise ValueError(f"{name}: needs true or false")
@@ -530,5 +572,5 @@ if __name__ == "__main__":
         sys.exit()
     for o in OPTIONS:
         state = ("" if o.used else "  (not used yet)") + (
-            f"  (one of: {', '.join(o.values)})" if o.choices else "")
+            f"  ({'any' if o.kind == 'picks' else 'one'} of: {', '.join(o.values)})" if o.choices else "")
         print(f"{o.name:16} {o.group:6} default {str(o.default):9} {o.cli:22} {o.help}{state}")

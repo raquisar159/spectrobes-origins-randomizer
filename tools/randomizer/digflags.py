@@ -52,7 +52,7 @@ SET_NUMBER = (0x8018D640, 0x8018D6B4)            # enableKey, disableKey: li r4,
 KEY_ENABLED = 0x8018D738                         # keyEnabled: addi r4,r13,-0x7020 (&3)
 MEMCPY = 0x80004338                              # (to, from, size)
 BACKUP_COPY, RESTORE_COPY = 0x801312D8, 0x801312F0   # the last word of Profile_Backup / _Restore: b memcpy
-FLAGS_COPY = 0x8175F600                          # the flags' backup; claimed in gamedata.HEAP_BLOCK_USERS
+FLAGS_COPY = 0x81759600                          # the flags' backup; claimed in gamedata.HEAP_BLOCK_USERS
 BLR, BLTLR = 0x4E800020, 0x4D800020
 KEY_TO_R5 = lwz(5, 4, 31)                        # the command object (r31) holds its key at +4
 

@@ -22,7 +22,7 @@ from randomizer.gamedata import HEAP_BLOCK_PATCH, HEAP_BLOCK_USERS, MEMORY_PATCH
 
 SET_LEVEL, GAME_GET = 0x80200378, 0x801313F8
 CALLS = 0x800D2D8C, 0x8026B2C0                   # r3 = the enemy's record, r4 = where its level stands
-CODE = 0x8175EE00                                # claimed in gamedata.HEAP_BLOCK_USERS
+CODE = 0x81758E00                                # claimed in gamedata.HEAP_BLOCK_USERS
 HUMANS, TEAM = 0x64, 0x70                        # methods of the game object: Rallen and Jeena; the team's lists
 COUNT, HUMAN_AT, SPECTROBE_AT, LIST_AT, RECORD = 0x14, 0x0C, 0x10, 0x10, 0x0C      # methods of those
 GROWN = 1                                        # the team's second list: adult and evolved Spectrobes

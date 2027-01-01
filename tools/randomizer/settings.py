@@ -20,6 +20,7 @@ Notes:
   Weights, by Archipelago's rules: area_enemies: {true: 50, false: 50}, the same as lines
   indented under the option, a list [true, false] (equal chances) and random. Such an option
   becomes an options.Weighted, and the build rolls it from its seed (options.roll).
+  A picks option (shiny_colours) takes all, none or names: [Leo, Ryza]; there a list means these names, not chances.
   starters: random still means random adults. The seed itself can't have weights.
   Archipelago's own options (ONLY_ARCHIPELAGO) and other games' sections are skipped.
   Unknown option names, bad weights and triggers stop with a message naming the line.
@@ -183,7 +184,9 @@ def parse(text, source="settings"):
         try:
             options.known(key)
             kind, found = _value(inline, body, fail)
-            if kind == "one":
+            if options.BY_NAME[key].kind == "picks" and kind == "weights" and found:
+                fail("this one can't have weights; give all, none or names, such as [Leo, Ryza]")
+            if kind == "one" or options.BY_NAME[key].kind == "picks" and kind == "list":
                 game_opts[key] = options.file_value(key, found)
             elif kind == "list":        # equal chances; one that is there twice counts twice
                 if not found:
@@ -248,8 +251,9 @@ def dumps(opts, name="Player"):
                           "multiworld": "  # -- Archipelago --",
                           "test": "  # -- test aids --"}[group])
         value = opts.get(o.name, o.default)
-        choices = f" (one of: {', '.join(o.values)})" if o.choices else f" ({o.low} to {o.high})" if o.kind == "range" else ""
-        lines.append(f"  {o.name}: {_yaml_value(value)}".ljust(32) + f"  # {o.help}{choices}")
+        choices = f" (all, none, or any of: {', '.join(o.values)})" if o.kind == "picks" else f" (one of: {', '.join(o.values)})" if o.choices else f" ({o.low} to {o.high})" if o.kind == "range" else ""
+        said = f"[{value}]" if o.kind == "picks" and "," in value else _yaml_value(value)
+        lines.append(f"  {o.name}: {said}".ljust(32) + f"  # {o.help}{choices}")
     return "\n".join(lines) + "\n"
 
 
