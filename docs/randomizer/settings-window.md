@@ -1,6 +1,6 @@
 # Settings window, options and settings files
 
-Tools: randomizer/window.py, randomizer/options.py, randomizer/settings.py, randomizer/check_count.py, randomizer/setup.py, randomizer/theme.py, randomizer/still_picture.py, randomizer/make_icon.py, randomizer/build_exe.py, randomizer/seed_file.py | See also: [check-tracker.md](check-tracker.md), [logic.md](logic.md), [archipelago.md](../archipelago/archipelago.md)
+Tools: randomizer/window.py, randomizer/options.py, randomizer/settings.py, randomizer/check_count.py, randomizer/setup.py, randomizer/theme.py, randomizer/still_picture.py, randomizer/scroll_area.py, randomizer/make_icon.py, randomizer/build_exe.py, randomizer/seed_file.py | See also: [check-tracker.md](check-tracker.md), [logic.md](logic.md), [archipelago.md](../archipelago/archipelago.md)
 
 How the program's window works, what a settings file looks like, how to add an option, and what is in the `.exe`.
 
@@ -67,8 +67,10 @@ How the program's window works, what a settings file looks like, how to add an o
   The rows move once the size has stopped changing for 0.08 s, counted only while the window isn't busy drawing (`Window.pause`).
 - **The screen's scaling:** `theme.real_pixels` tells Windows that the program scales itself; otherwise Windows stretches a picture of it
   and the words are soft. Letters follow by themselves, but every size in pixels must go through `theme.px()`. It uses the main screen's
-  scaling: on a second screen with another one, Windows still stretches. With little room (1920x1080 at 150%, 1366x768 at 100%) the
-  lowest buttons are cut off.
+  scaling: on a second screen with another one, Windows still stretches.
+- **The build buttons always show:** with little room the log shrinks to three lines (`LOG_LEAST`), then the options scroll
+  (`Window.make_room`, `scroll_area.py`). While they do, the wheel moves the page and never changes a drop-down under it. The Keys and
+  HD textures tabs don't scroll.
 - **Resizing draws only what changed** (`draw_only_changes`): Tk tells Windows to draw every widget again at each step. Without
   that, a step on the Randomizer tab takes about 8 ms, not 75-105.
 - **Moving waits for the screen** (`Window.moved`): for each step of a move, Windows works through every widget, hidden ones and other

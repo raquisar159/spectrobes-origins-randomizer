@@ -42,6 +42,7 @@ from tkinter import filedialog, messagebox, ttk
 from randomizer import check_count, gamedata, item_doors, options, settings, setup, theme, wii_build
 from randomizer.hd_tab import HdTab
 from randomizer.keys_tab import KeysTab
+from randomizer.scroll_area import ScrollArea
 from randomizer.still_picture import StillPicture, held, next_picture
 from randomizer.theme import px
 from randomizer.tracker_tab import TrackerTab
@@ -60,6 +61,7 @@ PAUSE_TICK = 20                     # ms: that pause is counted in ticks (Window
 CLASS_STYLE, REDRAW_ALL = -26, 0x3  # Windows' GCL_STYLE and CS_HREDRAW | CS_VREDRAW (draw_only_changes)
 BIG_ICON, TASKBAR_ICON = -14, 24      # Windows' GCL_HICON; the taskbar's icon in pixels at 100% scaling (sharp_icon)
 GROUP_PADDING, COLUMN_GAP, MAX_COLUMNS = 6, 20, 4     # the option groups (Window.arrange)
+LOG_LEAST = 58                      # pixels: three lines of the log stay, and the options scroll (Window.make_room)
 TITLE = "Spectrobes: Origins Randomizer"
 
 
@@ -100,7 +102,7 @@ class Window:
         self.saved = self.load_remembered()
         book = ttk.Notebook(root)
         book.pack(fill="both", expand=True)
-        outer = ttk.Frame(book, padding=px(10))
+        outer = self.outer = ttk.Frame(book, padding=px(10))
         book.add(outer, text="Randomizer")
         self.tracker = TrackerTab(book, busy=lambda: self.busy)
         book.add(self.tracker, text="Tracker")
@@ -116,6 +118,8 @@ class Window:
         self.log_box.pack(side="bottom", fill="both", expand=True, pady=px((8, 0)))
         self.dark = tk.BooleanVar(value=theme.load(REMEMBER.with_name(LOOK)))
         ttk.Checkbutton(root, text="Dark mode", variable=self.dark, command=self.switch_look).place(relx=1, x=-px(8), y=px(2), anchor="ne")
+        for widget in (outer, self.after_adv):
+            widget.bind("<Configure>", self.make_room, add="+")
         self.show_screen()
         theme.apply(root, self.dark.get())
         root.update_idletasks()         # the finished window opens; draw_only_changes() needs it open
@@ -394,7 +398,7 @@ class Window:
         self.setup_frame.pack_forget()
         self.main_frame.pack_forget()
         if ready:
-            self.main_frame.pack(fill="x", before=self.log_box)     # in a short window the log gives way first
+            self.main_frame.pack(fill="x", before=self.log_box)     # in a short window the log gives way first, then the options scroll (make_room)
         else:
             self.game_var.set(s["game_file"] or "")
             self.dolphin_var.set(s["dolphin_dir"])
@@ -421,7 +425,15 @@ class Window:
         self.setup_button.grid(row=6, column=0, sticky="w", pady=px((8, 0)))
         f.columnconfigure(0, weight=1)
 
-    def build_main(self, f):
+    def make_room(self, _event=None):
+        """The options get the height that the buttons and a few lines of the log leave, so the buttons always show."""
+        if self.outer.winfo_height() > 1:       # 1: not laid out yet
+            self.page.set_limit(self.outer.winfo_height() - self.after_adv.winfo_reqheight() - px(2 * 10 + 8 + 8 + LOG_LEAST))
+
+    def build_main(self, main):
+        self.page = ScrollArea(main)            # the options; the buttons are below it and stay put
+        self.page.pack(fill="x")
+        f = self.page.inside
         top = ttk.Frame(f)
         top.pack(fill="x")
         ttk.Label(top, text="Seed:").pack(side="left")
@@ -484,7 +496,7 @@ class Window:
         self.lines = lines
         for widget in {line.master for line in lines.values()} | set(lines.values()):
             widget.bind("<Configure>", self.arrange_soon, add="+")
-        self.after_adv = ttk.Frame(f)
+        self.after_adv = ttk.Frame(main)
         self.after_adv.pack(fill="x", pady=px((8, 0)))
         buttons = ttk.Frame(self.after_adv)
         buttons.pack(fill="x")
@@ -511,6 +523,7 @@ class Window:
                           ("Reset to standard", self.reset),
                           ("Setup...", self.reopen_setup)):
             ttk.Button(more, text=text, command=cmd).pack(side="left", padx=px((0, 4)))
+        self.page.wheel_everywhere()
         self.set_values(self.saved)
         for name, var in self.vars.items():
             var.trace_add("write", lambda *_: self.refresh())
@@ -569,7 +582,8 @@ class Window:
 
     def toggle_advanced(self):
         if self.adv_shown.get():
-            self.advanced.pack(fill="x", before=self.after_adv)
+            self.advanced.pack(fill="x")
+            self.root.after_idle(self.page.see, self.advanced)
         else:
             self.advanced.pack_forget()
 
