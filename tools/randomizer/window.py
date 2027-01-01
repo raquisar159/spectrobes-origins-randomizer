@@ -39,7 +39,7 @@ import traceback
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from randomizer import check_count, gamedata, item_doors, options, settings, setup, theme
+from randomizer import check_count, gamedata, item_doors, options, settings, setup, theme, wii_build
 from randomizer.hd_tab import HdTab
 from randomizer.keys_tab import KeysTab
 from randomizer.tracker_tab import TrackerTab
@@ -481,7 +481,10 @@ class Window:
         self.action_buttons += [
             ttk.Button(only, text="Build", command=lambda: self.start_build()),
             ttk.Button(only, text="Build + install in Dolphin", command=lambda: self.start_build(install=True)),
+            ttk.Button(only, text="Build for a real Wii", command=lambda: self.start_build(wii=True)),
         ]
+        Tooltip(self.action_buttons[-1], "Makes a folder for an SD card, for the Riivolution channel on a real Wii, and opens it. Not tested on a real Wii "
+                                         "yet. Solo games only; keys can't do the swings there.")
         for b in self.action_buttons[1:]:
             b.pack(side="left", padx=(0, 4))
         more = ttk.Frame(self.after_adv)
@@ -603,7 +606,7 @@ class Window:
             setup.unpack(game, tool)
         self.run_job(job, done=self.show_screen)
 
-    def start_build(self, install=False, play=False):
+    def start_build(self, install=False, play=False, wii=False):
         try:
             opts = self.current()
         except ValueError as e:
@@ -618,8 +621,10 @@ class Window:
 
         def job():
             from randomizer import randomize
-            seed = randomize.run(opts, install_it=install, play_it=play)
+            seed = randomize.run(opts, install_it=install, play_it=play, wii=wii)
             self.q.put(("seed", seed))
+            if wii:
+                self.q.put(("open", randomize.OUT / wii_build.FOLDER))
         self.run_job(job, done=self.update_seed_note)
 
     def make_shared(self):
@@ -799,6 +804,8 @@ class Window:
                     self.log(value)
                 elif kind == "seed":
                     self.vars["seed"].set(str(value))
+                elif kind == "open":
+                    os.startfile(value)
                 elif kind == "done":
                     self.busy = False
                     self.set_buttons("normal")

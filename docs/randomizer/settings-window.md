@@ -9,7 +9,7 @@ How the program's window works, what a settings file looks like, how to add an o
   console window. Needs Python 3 installed; the `.exe` (*The .exe*, below) doesn't.
 - **`window.py`**: the window (tkinter, part of Python's standard library). It has a seed box with a
   dice button, a tick box, drop-down or slider per option, and Build + play as the main button, with Build,
-  Build + install, Uninstall and the rest smaller below it. Build messages show at the bottom. Hover over an option to see its help line. A
+  Build + install, Build for a real Wii ([real-wii.md](real-wii.md)), Uninstall and the rest smaller below it. Build messages show at the bottom. Hover over an option to see its help line. A
   seed change asks first, because saves would get other adult and evolved Spectrobes. It
   remembers the last settings in `output/settings.yaml` and can load or save any `.yaml` file.
 - **What is on at first:** the defaults in `options.py`.
@@ -154,9 +154,10 @@ The flag, the tick box (or drop-down) and the settings-file line come by themsel
 - **Not in it:** the rest of the command line, and the research tools.
 
 ## A release
-One `.zip` with five files:
+One `.zip` with six files:
 - `Spectrobes Randomizer.exe` from `output/exe/`;
 - `START HERE.txt` = [start-guide.txt](../players/start-guide.txt);
+- `REAL WII.txt` = [wii-guide.txt](../players/wii-guide.txt), for testers with a real Wii;
 - `CREDITS.txt` and `LICENSE.txt` = `CREDITS.md` and `LICENSE`, since both licences ask for them to go along;
 - `spectrobes_origins.apworld` from `python tools/sr.py apworld`, for shared games only. Pack it from the same code
   as the `.exe`: both must have the same version.

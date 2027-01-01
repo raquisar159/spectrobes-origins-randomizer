@@ -24,6 +24,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 <!-- ghidra: function -->
 | Address | Name | What it does | Found by | Details |
 |---|---|---|---|---|
+| `0x80004000` | dol_Start | where main.dol begins in memory; a build for a real Wii may change nothing below it | main.dol | [real-wii.md](../randomizer/real-wii.md), `randomizer/wii_build.py` |
 | `0x80004338` | memcpy | (to, from, size): the game's memory copy | | [archipelago.md](../archipelago/archipelago.md), `randomizer/digflags.py` |
 | `0x8000443C` | memset | (address, byte, size): the C library's memset | | [archipelago-world.md](../archipelago/archipelago-world.md) |
 | `0x80006A80` | MemPool_CreateAll | creates the game's 28 memory pools from the table at 0x8062F2C0 | Ghidra | [enemy-data.md](enemy-data.md) |
@@ -879,6 +880,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x803D2850` | ModeReload_Update | Reload mode (0x26): opens the load screen, then AreaChange_FromSaveObj2 | | [archipelago-death-link.md](../archipelago/archipelago-death-link.md) |
 | `0x803D2A70` | AreaChange_FromSaveObj2 | same, entrance from vtbl +0x6C, held event | Ghidra | [area-warp.md](area-warp.md) |
 | `0x803D3E34` | OSInit | SDK start-up; picks the heap end (we patch 10 instructions at `0x803D3FB0`) | Ghidra, start checked live | [code-patches.md](code-patches.md) |
+| `0x803D3ED8` | OSInit_ReadBi2 | where OSInit reads the disc's settings: 0x8175F88C (debug switch) and 0x8175F8A4 (controller setting); solo builds write nothing in 0x8175F880-0x8175F8C0 | main.dol | [code-patches.md](code-patches.md) |
 | `0x803D5370` | OSSetMEM1ArenaHi | SDK: sets the heap end | Ghidra | [code-patches.md](code-patches.md) |
 | `0x803D5380` | OSSetArenaHi | SDK: another arena-high setter, only on reset/reboot paths? | Ghidra | [code-patches.md](code-patches.md) |
 | `0x803E2D50` | DVD_PathToEntry | disc path -> file entry number; follows . and .. (Nintendo's DVDConvertPathToEntrynum, likely) | disassembly | [fossils.md](../randomizer/fossils.md) |
@@ -994,6 +996,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x8077CF28` | PauseMenu_HelpIds | r13-0x70D8: seven u32 message ids for the pause menu help line (0x1E-0x23, 0x4B "Go back") | Ghidra | [menus.md](menus.md) |
 | `0x8077CF98` | g_controlType | control type, 2 in the game's data; 3 makes Go! and Come back! test buttons; nothing found writes it (r13-0x7068) | Ghidra (not seen live) | [button-controls.md](../randomizer/button-controls.md) |
 | `0x8077F5AC` | NewGame_Spectrobes | r13-0x4A54: the new game's Spectrobes, u32 creature row + u32 level each: 180/5, 162/5 (the two fighters; second row word at `0x8077F5B8`), 128/1 Komainu, 215 Pegatinum; --starters evolved patches the two rows | main.dol disassembly | [evolution.md](../randomizer/evolution.md), `evolution.STARTER_ROW_ADDRS` |
+| `0x80780ED8` | str_DevDi | text "/dev/di": the Riivolution channel looks for it in the program on a real Wii; no patch of ours covers it | main.dol | [real-wii.md](../randomizer/real-wii.md) |
 | `0x80785ED0` | PointerPlayRadius | float 0.07, read only by 0x8013BC18 | disassembly | [button-controls.md](../randomizer/button-controls.md) |
 
 ## Sites (crashes, hooks, patched instructions)
@@ -1146,6 +1149,7 @@ Addresses as seen in our boots (save slots 1-3, Dolphin). Save fields are best f
 | `0x8175F600` | DigFlags_Backup | ours (digflags.py, heap block 0x8175F600-0x8175F740): the dig-spot flags as they were on entering the area, for Retry | | [archipelago.md](../archipelago/archipelago.md), `randomizer/digflags.py` |
 | `0x8175F740` | RetryKeep_Swap | ours (retry_keep.py, heap block 0x8175F740-0x8175F840): exchanges the live save data and dig flags with their backups | disassembly | [archipelago.md](../archipelago/archipelago.md), `randomizer/retry_keep.py` |
 | `0x8175F840` | ReceivedItems_Letter | ours (received_items.py, heap block 0x8175F840-0x8175FB40): the client's letter with an item to give and, for an older save, a dig spot to mark (208 bytes), then the code that gives and counts it; only in builds from an Archipelago seed | | [archipelago-world.md](../archipelago/archipelago-world.md) |
+| `0x8175F880` | bi2 | the disc's settings, 0x2000 bytes: OSInit reads +0x0C (debug switch) and +0x24 (controller setting); no solo build may write the first 0x40 | apploader, live | [code-patches.md](code-patches.md), `randomizer/wii_build.py` |
 | `0x81760000` | HeapBlock | our code block cut off the heap top (`0x8175EE00` to `0x81761880`, where the FST starts) | OSInit patch | [code-patches.md](code-patches.md), `gamedata.HEAP_BLOCK` |
 | `0x81760120` | DeclinedFossil | ours (declined_fossil.py, heap block 0x81760120-0x81760380): holds a placed fossil's done flag and item box until the player has answered; first word = step 0-5 | ours | [archipelago.md](../archipelago/archipelago.md) |
 | `0x81760380` | KeyboardMoves_Code | ours (keyboard_moves.py, heap block 0x81760380-0x817604C0), only with --keyboard-moves: adds the held keys' moves to player 1's movement flags, the hammer and the song | ours | [button-controls.md](../randomizer/button-controls.md) |
@@ -1163,4 +1167,5 @@ Addresses as seen in our boots (save slots 1-3, Dolphin). Save fields are best f
 | Address | Name | What it does | Found by | Details |
 |---|---|---|---|---|
 | `0x80000034` | Boot_ArenaHi | boot info: arena high (FST pointer at `0x80000038`; system menu value at `0x80003110`) | Ghidra | [code-patches.md](code-patches.md) |
+| `0x800000F4` | ptr_bi2 | boot info: points to the disc's settings (0x8175F880) | live | [real-wii.md](../randomizer/real-wii.md) |
 | `0x80001800` | Dolphin_CheatHandler | Dolphin's Gecko handler and code list (to `0x80003000`; seen up to `0x800026A0`, handler at `0x80001A00`, old crash at `0x8000198C`). Never put code here | Dolphin | [code-patches.md](code-patches.md) |

@@ -11,6 +11,7 @@ How to run (from the project folder; needs the DB folder unpacked first: python 
   python tools/randomizer/randomize.py --play --cheats  build, then start Dolphin on it with cheats on
   python tools/randomizer/randomize.py --install        copy the patch into Dolphin; then right-click the
                                                         game > Start with Riivolution Patches > "Randomizer"
+  python tools/randomizer/randomize.py --wii            build, and make the SD card folder for a real Wii (wii_build.py)
   python tools/randomizer/randomize.py --ap-seed FILE   build a seed made by Archipelago (ap_seed.py)
   The options below explain the rest (seed, save state, test aids).
 
@@ -133,6 +134,7 @@ from randomizer.team_slots import battle_slots, search_slots
 from randomizer.fossils import fossil_shuffle
 from randomizer.minerals import mineral_shuffle
 from randomizer.keyboard_moves import keyboard_moves
+from randomizer import wii_build
 from randomizer.testing import RICE_TEST, make_menu_test, make_warp, no_enemies, sparkle_test, stage_number
 from randomizer import evolution, fossils
 from randomizer.evolution import evolution_shuffle
@@ -401,8 +403,9 @@ def memory_lines(patches):
                    for a, v in sorted(patches.items()))
 
 
-def write_mod_descriptor():
-    """Write a Dolphin "game mod descriptor": a .json that boots the game with this patch applied."""
+def write_mod_descriptor(card=None, choice=1):
+    """Write a Dolphin "game mod descriptor": a .json that boots the game with this patch applied.
+    card: a Wii build's (folder, .xml), so that Dolphin starts what a Wii would; choice: which one of its list."""
     cfg = load_config(need=("game_file", "dolphin_tool"))
     desc = {
         "type": "dolphin-game-mod-descriptor",
@@ -410,10 +413,10 @@ def write_mod_descriptor():
         "base-file": cfg["game_file"],
         "display-name": "Spectrobes: Origins (Randomizer)",
         "riivolution": {"patches": [{
-            "xml": str(OUT / "riivolution" / f"{PATCH}.xml"),
-            "root": str(OUT),
-            "options": [{"section-name": "Spectrobes Randomizer",
-                         "option-name": "Randomizer", "choice": 1}],
+            "xml": str(card[1] if card else OUT / "riivolution" / f"{PATCH}.xml"),
+            "root": str(card[0] if card else OUT),
+            "options": [{"section-name": "Spectrobes Randomizer", "option-name": name, "choice": number}
+                        for name, number in ((("Randomizer", choice), ("Save on the SD card", 1)) if card else (("Randomizer", 1),))],
         }]},
     }
     path = OUT / "randomizer.json"
@@ -428,9 +431,9 @@ def need_dolphin():
         raise SystemExit(no_dolphin(tool))
 
 
-def play(state=None, cheats=False):
-    """Start Dolphin on the randomized game (no install needed), optionally at a save state slot."""
-    path, dolphin = write_mod_descriptor()
+def play(state=None, cheats=False, wii=()):
+    """Start Dolphin on the randomized game (no install needed), optionally at a save state slot. wii: write_mod_descriptor()'s arguments."""
+    path, dolphin = write_mod_descriptor(*wii)
     cmd = [str(dolphin), "-e", str(path)]
     if cheats:  # turn Dolphin's cheats on for this run only (codes: tools/live/cheats.py --install)
         cmd += ["-C", "Dolphin.Core.EnableCheats=True"]
@@ -477,11 +480,17 @@ def parse_args(argv=None):
     ap.add_argument("--install", action="store_true", help="copy the patch into Dolphin's Load/Riivolution folder")
     ap.add_argument("--uninstall", action="store_true", help="remove it from Dolphin")
     ap.add_argument("--play", action="store_true", help="start Dolphin on the randomized game")
+    ap.add_argument("--wii", action="store_true", help="also make the SD card folder for a real Wii, with the keyboard keys off (wii_build.py); "
+                                                       "--play then starts that one in Dolphin")
+    ap.add_argument("--wii-choice", type=int, default=1, choices=range(1, len(wii_build.CHOICES) + 1),
+                    help="with --wii and Dolphin: which entry of the Riivolution channel's list to start (1 = the whole randomizer)")
     options.add_arguments(ap)
     a = vars(ap.parse_args(argv))
-    actions = {k: a.pop(k) for k in ("settings", "save_settings", "new_seed", "install", "uninstall", "play", "ap_seed")}
+    actions = {k: a.pop(k) for k in ("settings", "save_settings", "new_seed", "install", "uninstall", "play", "ap_seed", "wii", "wii_choice")}
     from_file = settings.read(actions["settings"]) if actions["settings"] else {}
     if actions["ap_seed"]:
+        if actions["wii"]:
+            ap_seed.stop("--wii is for solo games: an Archipelago game needs its client beside Dolphin")
         if actions["new_seed"] or actions["save_settings"]:
             ap_seed.stop("the seed file sets seed and options, so --new-seed and --save-settings don't go with --ap-seed")
         actions["ap_seed"] = ap_seed.read(actions["ap_seed"])
@@ -489,11 +498,16 @@ def parse_args(argv=None):
     return options.resolve(a, from_file), actions
 
 
-def run(opts, new_seed=False, install_it=False, play_it=False, ap=None):
+def run(opts, new_seed=False, install_it=False, play_it=False, ap=None, wii=False, wii_choice=1):
     """One build with these options (options.resolve()); the command line and the window call this.
     Sets the switches for this build only and puts them back after, so the window can build again.
-    ap: an Archipelago seed (ap_seed.read()), with opts from ap_seed.build_options()."""
+    ap: an Archipelago seed (ap_seed.read()), with opts from ap_seed.build_options().
+    wii: also the SD card folder for a real Wii (wii_build.py); wii_choice: which of its choices Dolphin starts."""
     opts = options.resolve(opts)   # options left out (e.g. not shown in the window) get their defaults
+    if wii and ap:
+        raise SystemExit("A game for a real Wii can't be an Archipelago one")
+    if wii:
+        opts["keyboard_moves"] = False      # they need the window on the PC
     if play_it or opts.get("state"):
         need_dolphin()      # before the build, not after it
     seed = pick_seed(opts.get("seed"), new_seed, ap is not None)
@@ -551,11 +565,14 @@ def run(opts, new_seed=False, install_it=False, play_it=False, ap=None):
         build(seed, opts.get("area_enemies"), opts.get("neal_once"), dict(opts, seed=seed), ap, rolled)
         if ap:
             print("\n".join(ap_seed.summary(ap)))
-        write_mod_descriptor()
+        card = wii_build.write(OUT, PATCH, seed, MEMORY_PATCHES, memory_lines) if wii else None
+        if card:
+            print(f"For a real Wii: copy what is in {card[0]} to the top of the SD card")
+        write_mod_descriptor(card, wii_choice)
         if install_it:
             install()
         if play_it or opts.get("state"):
-            play(opts.get("state"), opts.get("cheats"))
+            play(opts.get("state"), opts.get("cheats"), (card, wii_choice))
         return seed
     finally:
         FEATURES[:] = features
@@ -568,7 +585,8 @@ def main(argv=None):
     if actions["uninstall"]:
         uninstall()
         return
-    seed = run(opts, actions["new_seed"], actions["install"], actions["play"], actions["ap_seed"])
+    seed = run(opts, actions["new_seed"], actions["install"], actions["play"], actions["ap_seed"],
+               actions["wii"], actions["wii_choice"])
     if actions["save_settings"]:
         settings.write(actions["save_settings"], dict(opts, seed=seed))
         print(f"Settings written to {actions['save_settings']}")

@@ -21,7 +21,7 @@ The rules, in order:
 3. **Anything bigger: the heap block `0x8175EE00`-`0x81761880`** (10,880 bytes, `HEAP_BLOCK` in
    `tools/randomizer/gamedata.py`). Claim a range in `HEAP_BLOCK_USERS` and add `HEAP_BLOCK_PATCH` to your feature's
    patches. Unlike the caves it holds variables fine (but starts as leftover RAM, so write each variable's start value
-   in the patch). `0x8175FB40`-`0x81760120` is free. The other ranges:
+   in the patch; a build for a real Wii clears the rest, [real-wii.md](../randomizer/real-wii.md)). `0x8175FB40`-`0x81760120` is free. The other ranges:
 
 | From | Bytes | Used by |
 |---|---|---|
@@ -41,6 +41,9 @@ The rules, in order:
 | `0x817617E0` | `0xA0` | `seed_mark` (Archipelago seeds) |
 
 ## How the heap block works
+- **The disc's settings (`bi2.bin`) are in it**, from `0x8175F880` (`0x800000F4` points there). The game's start (`0x803D3ED8`) reads the debug switch at
+  `0x8175F88C` and a controller setting at `0x8175F8A4`, so nothing in a solo build may write `0x8175F880`-`0x8175F8C0`. `received_items.py`
+  (Archipelago seeds only) has code there, which the game's start then reads as settings; those games run in Dolphin.
 - At start-up OSInit (starts `0x803D3E34`; the patched instructions start at `0x803D3FB0`) picks the top of the
   game's memory (MEM1 arena high): the value at `0x80003110`, else the boot value at `0x80000034`, else `0x81700000`,
   and passes it to `0x803D5370` (sets the arena-high variable, `r13-1936`). Everything below it becomes the game's
@@ -51,4 +54,4 @@ The rules, in order:
   writes there.
 - Other code that sets arena high (`0x803D5380` callers) only runs on reset/reboot paths.
 - Limit: if a mod ever grows the FST (adds files), the FST could start below `0x81761880` and overlap the block.
-  Riivolution file *replacements* don't change it.
+  Riivolution file *replacements* don't change it, also on a real Wii: the disc's own apploader sets it.

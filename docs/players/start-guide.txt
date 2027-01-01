@@ -8,11 +8,15 @@ One thing has not been tested yet: the optional buttons for Xbox-type
 controllers in the Keys tab. The keyboard keys do the same moves. Save often,
 and use more than one save slot.
 
+The button "Build for a real Wii" is for testers: nobody has tried that on a real
+Wii yet. REAL WII.txt explains it. Everything below is for playing in Dolphin.
+
 
 WHAT IS IN THIS FOLDER
 
   Spectrobes Randomizer.exe   the program; nothing to install, no Python needed
   START HERE.txt              this guide
+  REAL WII.txt                for testers who want to try it on a real Wii
   spectrobes_origins.apworld  only for shared games (last part of this guide)
   CREDITS.txt, LICENSE.txt    whose work this builds on, and what you may do with it
 

@@ -1,0 +1,52 @@
+# The randomizer on a real Wii
+
+The randomizer can make a folder for an SD card, which the Riivolution channel on a Wii reads. **It has been tried in Dolphin only, not on a real Wii yet.**
+
+Tools: randomizer/wii_build.py, `randomize.py --wii` | See also: [the guide for testers](../players/wii-guide.txt), [code-patches.md](../game/code-patches.md), [menus.md](../game/menus.md)
+
+It is for solo games. Not there on a Wii: Archipelago, the live Tracker tab, the keyboard and Xbox moves, and the HD textures. Options are changed in the
+settings window on a PC; then the game is built and copied again.
+
+## How it is made
+- `randomize.py --wii`, or the window's **Build for a real Wii**, makes the usual build with `keyboard_moves` off. It then writes
+  `output/randomizer/Wii SD card/`, whose two folders go to the top of the SD card.
+- What the channel lists under "Randomizer" (`CHOICES`), and what each choice changes:
+
+| No. | Choice | Changed files | Our code | Skipped start screens |
+|---|---|---|---|---|
+| 1 | Whole randomizer | yes | yes | yes |
+| 2 | Normal start screens | yes | yes | no |
+| 3 | Test 1 - start only | no | no | yes |
+| 4 | Test 2 - files only | yes | no | no |
+
+- A second option, "Save on the SD card", keeps the save in `spectrobes-randomizer/save-SEED/`, away from the Wii's own save.
+- The files' folder is named after the seed and its contents, so two builds on one card never mix.
+- `--wii --play --wii-choice N` starts choice N in Dolphin from that same folder. `python tools/randomizer/wii_build.py` checks a finished folder.
+- The folder holds parts of the game. Everyone builds it from their own disc; never pass one on.
+
+## What differs from Dolphin
+From the channel's [source](https://github.com/AerialX/rawksd) (a little newer than the released 1.06) and the disc's own files.
+
+| Question | Answer |
+|---|---|
+| Is our code in memory before the game starts? | Yes: the channel writes `<memory>` after the disc's start program (apploader) has run |
+| Is the memory we use empty? | Not on a Wii. The build clears every byte of our heap block that no feature writes, but for the next row |
+| Is something else in our heap block? | Yes: the disc's settings (`bi2.bin`, from `0x8175F880`). The game's start reads two values there. The build leaves the first 64 bytes alone and refuses a feature that writes there (`BI2`) |
+| Does the heap block sit in the same place? | Yes: the end of memory comes from the disc's own apploader (`0x81761880`), and the disc's file list doesn't grow (`create="false"`) |
+| Do bigger files work? | Yes: the channel moves a file that grew behind the disc's last one |
+| Does the save folder have to exist? | Yes, the channel never makes it. The build has it, empty |
+| Can the graphics chip read our textures and models (it needs 32-byte steps)? | Yes, checked in a build |
+| Does the channel's own text search touch our code? | No: `/dev/di` is at `0x80780ED8`, outside every change |
+
+## Trying it in Dolphin
+Fill the game's memory with random junk before the start, since a Wii's memory doesn't start empty, but leave the disc's settings block alone. With junk there, even the
+untouched game hangs at a black screen. Played this way: the start, a new game to story step 1.4.0, fights, digs, area changes, the pause menu, saving to the "card" and loading.
+Dolphin's strict cache setting (`AccurateCPUCache`) is no use here: with it even the untouched game stops with an error.
+
+## Only a real Wii can show
+- Reading speed. Files come from the SD card instead of the disc, so loads could take longer or films stutter.
+- Saving to a real SD card, and the Wii's own system software in general.
+- The processor's real caches, which Dolphin only imitates roughly.
+- The skipped start screens. Choice 2 is the way round them.
+- Whether anything the channel leaves in memory disturbs our code.
+- Other ways to load the patch: USB loaders, a Wii U's Wii mode, a Wii mini.

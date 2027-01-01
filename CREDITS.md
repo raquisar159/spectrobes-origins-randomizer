@@ -18,6 +18,9 @@ is listed once under **Contributors**. **References** below cites each source an
 - **Thomas83Lin**: author of the Spectrobes: Origins Gecko cheat codes (`tools/live/cheats.py`)
 - **RiiConnect24 / codes.rc24.xyz**: hosts the Gecko code database
 - **GameHacking.org**: the cheat-code database codes.rc24.xyz takes its codes from
+- **tueidj**, **Tempus** and **megazig**: Riivolution, with AerialX
+- **devkitPro** and contributors: libogc, the library Wii homebrew is built with
+- **Wii Hacks Guide contributors**: the guide to homebrew on a Wii
 - **AerialX**: Riivolution and its wiki (the archive is hosted on AerialX's GitHub; the wiki
   pages themselves don't name an author)
 - **Archipelago contributors** ([ArchipelagoMW](https://github.com/ArchipelagoMW/Archipelago)):
@@ -39,6 +42,8 @@ is listed once under **Contributors**. **References** below cites each source an
 | [Spectrobes: Origins Mod Creation Guide](https://docs.google.com/document/d/1TSKyri138BW37HSBFKlJ5s9fevNb0dChwUu4P-D137w/) and [WiiScrubber method](https://docs.google.com/document/d/18-R6tVEml3i2Ui__5rs_XCnHHOCiVQDRbzE7rJRyCkE/) | Background on the game's file formats and mod setup | not yet identified |
 | [Gecko codes for Spectrobes: Origins, RXXE4Q (codes.rc24.xyz)](https://codes.rc24.xyz/txt.php?txt=RXXE4Q) | All cheat codes in `tools/live/cheats.py` / `docs/game/cheats.md` (US versions; we added button-combo wrappers) | Thomas83Lin, RiiConnect24 / codes.rc24.xyz, [GameHacking.org](https://gamehacking.org/) (source of the codes; shares them for anyone to use) |
 | [Riivolution wiki (archive)](https://aerialx.github.io/rvlution.net/wiki/Main_Page/) | Patch XML format that delivers the randomizer's files | AerialX |
+| [Riivolution source (rawksd)](https://github.com/AerialX/rawksd) and [libogc](https://github.com/devkitPro/libogc) | How the channel applies files, memory changes and the save folder on a real Wii, for `docs/randomizer/real-wii.md` and `wii_build.py` (read only, no code copied) | AerialX, tueidj, Tempus, megazig; devkitPro and contributors |
+| [Wii Hacks Guide](https://wii.hacks.guide/) | Linked in `docs/players/wii-guide.txt` for the Homebrew Channel | Wii Hacks Guide contributors |
 | [Dolphin](https://dolphin-emu.org/) | Running and testing the game; `DolphinTool` extracts its files; debugger. Its [source](https://github.com/dolphin-emu/dolphin) (how it handles input and swings), for `docs/randomizer/button-controls.md`; how it names and loads custom textures, for `docs/randomizer/hd-textures.md` and `tools/research/textures.py` (written new, no code copied) | Dolphin Emulator Project |
 | [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) | Makes the HD textures (`docs/randomizer/hd-textures.md`); not included here, the settings window downloads it when a player asks for them | Xintao Wang and contributors |
 | [PrimeHack](https://github.com/shiiion/dolphin) (source: `SpringballButton.cpp`, `ContextSensitiveControls.cpp`) | How it turns a Wii Remote flick into a key, compared with our way (`docs/randomizer/button-controls.md`); no code copied | shiiion and contributors |

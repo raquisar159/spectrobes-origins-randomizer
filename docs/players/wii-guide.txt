@@ -1,0 +1,131 @@
+SPECTROBES: ORIGINS RANDOMIZER ON A REAL WII - GUIDE FOR TESTERS
+
+NOBODY HAS TRIED THIS ON A REAL WII YET. It was made by reading how the
+Riivolution channel works, and tried in Dolphin, a Wii emulator, only. You are
+the first. Your game disc is never changed, and the game saves on the SD card,
+so your own save on the Wii stays as it is.
+
+
+WHAT YOU NEED
+
+  1. A Wii with the Homebrew Channel. How to get it: https://wii.hacks.guide/
+     Read that whole guide first, above all how to make a backup of your Wii.
+
+  2. Your own disc of Spectrobes: Origins, the USA version (game ID RXXE4Q).
+
+  3. The Riivolution channel, free, by AerialX, from its own archive:
+     https://aerialx.github.io/rvlution.net/wiki/Riivolution/
+
+  4. An SD card, formatted as FAT32, with about 100 MB free.
+
+  5. A Windows computer with the randomizer, and Dolphin beside it. Its guide,
+     START HERE.txt, says how to set both up. It needs your game as a file. You
+     make that from your own disc, on the Wii you already have:
+     https://dolphin-emu.org/docs/guides/ripping-games/
+
+  Everyone makes their own files from their own disc. Please don't pass the
+  finished folder on: it holds parts of the game. To play the same game as
+  somebody else, use the same version, seed and options.
+
+
+WHAT WORKS DIFFERENTLY THAN ON A COMPUTER
+
+  - Options are chosen in the randomizer's window on the computer. For other
+    options you build again and copy again.
+  - Not there on a Wii: Archipelago (shared games), the live Tracker tab, the
+    keyboard and Xbox controller moves, the HD textures. The Key Items list in
+    the game's own pause menu is there.
+
+
+MAKE THE SD CARD
+
+  1. For the first test, press "Reset to standard" in the randomizer. Type a
+     number as the seed and write it down.
+
+  2. Click "Build for a real Wii". A folder called "Wii SD card" opens.
+
+  3. Copy both folders in it to the top of the SD card, not into another folder:
+       riivolution
+       spectrobes-randomizer
+     If the card has a riivolution folder already, let Windows merge them.
+     The empty folder inside, save-(your seed), has to come along: the game
+     can't save without it.
+
+
+START IT
+
+  1. Put the SD card and the disc in the Wii.
+  2. Open the Homebrew Channel, then Riivolution. Wait until it has read the
+     disc.
+  3. Look for "Randomizer" and "Save on the SD card". Set "Save on the SD card"
+     to "Yes" and leave it there.
+  4. Set "Randomizer" as the tests below say, then choose Launch.
+
+
+THE TESTS, SMALLEST FIRST
+
+Stop at the first one that fails and report it. That one tells us the most.
+
+  [ ] TEST 1    Randomizer: "Test 1 - start only"
+        Changes two instructions and no files. The strap warning and the
+        company logos should be gone: a short check of the Wii's memory, then
+        the title screen. Don't start a game here. Turn the Wii off.
+
+  [ ] TEST 2    Randomizer: "Test 2 - files only"
+        Changes the files, but not the program. The normal start screens, then
+        the title screen, with the word RANDOMIZER on it. Don't start a game
+        here either: it needs both halves. Turn the Wii off.
+
+  [ ] TEST 3    Randomizer: "Whole randomizer"
+      [ ] The title screen comes, with the word RANDOMIZER.
+      [ ] "Create a save file for this game?": choose YES ("No" is selected).
+      [ ] A new game starts.
+      [ ] The first talks and the first walk.
+      [ ] The first fight, from start to end.
+      [ ] You walk from one area into another, and it loads.
+      [ ] The first dig, at the Excavation Site.
+      [ ] The pause menu, then Key Items: the list opens and closes.
+      [ ] You save, at a save point (a circle of blue light on the ground). At
+          "Overwrite the previously saved file?", choose YES ("No" is selected).
+      [ ] You turn the Wii off, start again the same way, and load that save.
+
+      If TEST 3 doesn't get to the title screen, try "Normal start screens".
+      It is the whole randomizer with the strap warning and the logos. Tell us
+      whether that one works.
+
+  After that: just play, and save often.
+
+
+WHAT TO REPORT
+
+Please write it on the project's GitHub page, under Issues:
+https://github.com/raquisar159/spectrobes-origins-randomizer/issues
+
+When it works, say how far you got. When something goes wrong:
+
+  [ ] Which test it was, and the last line above that worked.
+  [ ] The last thing on the screen: black, frozen, an error text, wrong
+      colours, no sound, a buzzing noise? A photo is best.
+  [ ] What you did just before it, and whether it happens again.
+  [ ] The seed, the randomizer's version, and which options you changed.
+  [ ] The file spoiler.txt (button "Open output folder" in the randomizer).
+  [ ] Your Wii: white, black, Wii mini or Wii U, and its system version: Wii
+      Options, Wii Settings, top right (for example 4.3U).
+  [ ] Riivolution's version, and the SD card's size.
+  [ ] Does the game run without Riivolution, from the Wii's Disc Channel?
+
+
+GOOD TO KNOW
+
+  - Riivolution doesn't show the randomizer: the folder riivolution has to be at
+    the top of the card, with spectrobes-randomizer-seed.xml in it, and the disc
+    has to be the USA one.
+  - The game can't save, or says the save is damaged: is the folder save-(your
+    seed) in the folder spectrobes-randomizer on the card? If yes, set "Save on
+    the SD card" to "Disabled" and try once more. Careful: then the game uses
+    the save on the Wii itself, so copy that to another card first.
+  - Another seed or other options: build again, and copy again. Each build
+    has its own folder on the card, and each seed its own saves. You can delete
+    old files-... folders; the save-... folders hold your saves.
+  - Keep one seed for a whole game: with another one, saved Spectrobes turn into
+    different ones.

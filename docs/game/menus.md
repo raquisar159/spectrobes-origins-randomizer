@@ -93,7 +93,7 @@ next one (`SceneServer_Create`). Times are game time from the first picture, in 
 
 Every build (`skip_boot.py`; there is no option for it) changes two instructions of `SceneStrap_Update`:
 it doesn't wait for its picture (`0x803C9B78`), and asks for scene 12 instead of 4 (`0x803C9BA4`). The strap scene can't be
-left out itself: the server makes it when the game starts. (Not verified on a real Wii.)
+left out itself: the server makes it when the game starts. (Not verified on a real Wii; its builds also offer the normal start screens, [real-wii.md](../randomizer/real-wii.md).)
 
 ## Title screen and save-file list
 - **Title screen** ("Press A"): factory screen 1, constructor `0x801C0A1C`, vtable `0x80641CD4`,

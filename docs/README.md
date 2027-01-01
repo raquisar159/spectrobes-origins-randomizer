@@ -1,6 +1,7 @@
 # Documentation
 
 Just want to play? Read [the start guide](players/start-guide.txt); you don't need anything else here.
+Want to help test it on a real Wii? Read [the guide for testers](players/wii-guide.txt).
 
 The other pages explain how the randomizer and the game work, for people who are curious or want to change something.
 Names in capitals such as `WII_SOUGEN` are the game's own names for areas; [names.md](randomizer/names.md) has the readable ones.
@@ -22,6 +23,7 @@ What each part does and how it is built.
 | [The longer search bar](randomizer/team-slots-longer-bar.md) | how those extra slots are drawn |
 | [Skipping the tutorials](randomizer/skip-tutorials.md) | what the option leaves out |
 | [Keys and buttons](randomizer/button-controls.md) | playing without swinging the controllers |
+| [On a real Wii](randomizer/real-wii.md) | the SD card folder, and what differs from Dolphin |
 | [Tracker tab](randomizer/check-tracker.md) | how it knows what you can reach |
 | [HD textures](randomizer/hd-textures.md) | sharper pictures, made from your own game |
 | [Stone Markers](randomizer/marker-scenes.md) | how a marker shows the item it really gives |
