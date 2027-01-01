@@ -1,6 +1,6 @@
 # Settings window, options and settings files
 
-Tools: randomizer/window.py, randomizer/options.py, randomizer/settings.py, randomizer/check_count.py, randomizer/setup.py, randomizer/theme.py, randomizer/make_icon.py, randomizer/build_exe.py, randomizer/seed_file.py | See also: [check-tracker.md](check-tracker.md), [logic.md](logic.md), [archipelago.md](../archipelago/archipelago.md)
+Tools: randomizer/window.py, randomizer/options.py, randomizer/settings.py, randomizer/check_count.py, randomizer/setup.py, randomizer/theme.py, randomizer/still_picture.py, randomizer/make_icon.py, randomizer/build_exe.py, randomizer/seed_file.py | See also: [check-tracker.md](check-tracker.md), [logic.md](logic.md), [archipelago.md](../archipelago/archipelago.md)
 
 How the program's window works, what a settings file looks like, how to add an option, and what is in the `.exe`.
 
@@ -24,6 +24,8 @@ How the program's window works, what a settings file looks like, how to add an o
     in important places").
   - `MERGED`: "Find planets, Shards and Cubes in order" and "Locked doors that need an item" are drop-downs that each set three options:
     All, None, or a tick for each. The list stays open while you tick, and a mix shows as "2 of 3".
+    It is kept on top, as Tk's own drop-down lists are: Windows gives a window without a title bar no owner, and Tk's `transient` would put it
+    underneath, where no tick can be clicked. It closes when another program comes in front, and help boxes show below it.
   - `NEEDS`, `NOT_WITH`: an option another setting switches off is greyed out, and its help says why; it keeps its value.
     "Battle team slots need an item", "Extra search team slots are items" and "Card-code weapons are items" too, when there is no room for their items (`item_doors.NEW_ITEMS`).
     For the locked doors these are `item_doors.settle`'s rules.
@@ -39,6 +41,7 @@ How the program's window works, what a settings file looks like, how to add an o
   Windows' own light or dark setting. Light is Windows' own look; it can't be recoloured, so dark is Tk's "clam" look in our colours.
   - Colours set by hand must have a light and a dark one (`theme.COLORS`; the map's are `tracker_tab.MAP`). A new pop-up calls `theme.dress(self)`.
   - Windows' own file pickers and message boxes stay light.
+  - "Clam" crosses its tick boxes with an X; ours are small pictures with a tick mark, as in the light look (`theme.tick_boxes`).
 
 ### The Archipelago section
 - A tick box, off at a first start. Off: its options are hidden and saved at their defaults, and what
@@ -65,9 +68,13 @@ How the program's window works, what a settings file looks like, how to add an o
 - **Resizing draws only what changed** (`draw_only_changes`): Tk tells Windows to draw every widget again at each step. Without
   that, a step on the Randomizer tab takes about 8 ms, not 75-105.
 - **Moving waits for the screen** (`Window.moved`): for each step of a move, Windows works through every widget, hidden ones and other
-  tabs too, and with some 300 of them it falls behind. So each step waits for the next picture (`DwmFlush`): smooth with 600 too. Others met this limit
+  tabs too, and with some 300 of them it falls behind. So each step waits for the next picture (`DwmFlush`). Others met this limit
   without a fix ([wxWidgets 23160](https://github.com/wxWidgets/wxWidgets/issues/23160)). To measure it, count `DwmFlush` returns: the
   program itself answers in 1-3 ms all along.
+- **A picture is dragged, not the widgets** (`still_picture.py`): waiting alone is not enough on a busy computer. There Windows took 17 ms per picture with no
+  widgets, 33 with 100, 69 with 300 and 118 with 600. Hidden and unmapped widgets count too; only taking them out of the window (`SetParent`) helps. So while a
+  mouse button is down, a picture of the inside covers the window and the widgets are elsewhere: about 58 pictures a second, not 14. A new size or letting go
+  brings them back.
 - **Help boxes:** the mouse crossing a drop-down's edge reports "enter" twice, so a second box must not open over the first.
 
 ## The code behind it
@@ -117,7 +124,7 @@ Spectrobes Origins:
   another option weights changes no other roll. Without a seed in the file, the build picks the seed first. The `seed` can't have weights.
 - **The spoiler log** lists each rolled value and its weights under the options line; the build prints them too.
 - **Flags win** over the file, weights or not. `--save-settings` keeps the weights and writes the seed, so that file gives the same game.
-- **In the window:** the main window sets one value per option, a number's slider too. The "weights..." link beside an option (not those in `options.NO_WEIGHTS`, where leaving it to the seed makes no sense) opens a small editor: a slider from 0 to 100 per value (further if the
+- **In the window:** the main window sets one value per option, a number's slider too (or typed in the box beside it, also in the editor: `number_box`). The "weights..." link beside an option (not those in `options.NO_WEIGHTS`, where leaving it to the seed makes no sense) opens a small editor: a slider from 0 to 100 per value (further if the
   file has a higher weight), with the chance it gives beside it. An option with weights shows them in place of its
   tick box or drop-down; "Use one value" in the editor goes back. Weights are kept in saved files and between starts. After loading a
   file, the window names every option in it that it can't show, and so won't use or save.

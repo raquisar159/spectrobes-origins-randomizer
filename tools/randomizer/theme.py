@@ -16,6 +16,7 @@ Notes:
 import contextlib
 import ctypes
 import json
+import math
 import sys
 import tkinter as tk
 from pathlib import Path
@@ -37,6 +38,7 @@ LIST_LIGHT = {"background": "SystemWindow", "foreground": "SystemWindowText", "s
               "selectForeground": "SystemHighlightText"}
 TITLE_BAR, TITLE_BAR_OLD = 20, 19       # Windows' DWMWA_USE_IMMERSIVE_DARK_MODE, and its number in older Windows 10
 NCACTIVATE = 0x86
+TICKS, GAP = "Ticked.indicator", 4      # the dark look's own tick boxes (tick_boxes), and the space after one
 
 dark = False        # how the window looks now
 usual = None        # the look Tk starts with
@@ -97,6 +99,7 @@ def dark_styles(style):
     style.configure("TButton", background=RAISED, lightcolor=RAISED, darkcolor=RAISED, padding=(5, 2))
     pressed = [("disabled", BACK), ("pressed", LINE), ("active", HOVER)]
     style.map("TButton", background=pressed, lightcolor=pressed, darkcolor=pressed)
+    tick_boxes(style)
     for kind in ("TCheckbutton", "TRadiobutton"):
         style.configure(kind, indicatorbackground=FIELD, indicatorforeground=ACCENT, upperbordercolor=FAINT, lowerbordercolor=FAINT)
         style.map(kind, background=[("active", BACK)], indicatorbackground=[("disabled", BACK), ("active", HOVER)],
@@ -119,6 +122,39 @@ def dark_styles(style):
         style.configure(kind, background=RAISED, lightcolor=RAISED, darkcolor=RAISED, troughcolor=BACK)
         style.map(kind, background=[("disabled", BACK), ("active", HOVER)])
     style.configure("Horizontal.TProgressbar", background=ACCENT, lightcolor=ACCENT, darkcolor=ACCENT)
+
+
+def tick_boxes(style):
+    """Tick marks: "clam" itself crosses its boxes with an X. Its other looks are of no use here, so the boxes are pictures."""
+    if TICKS in style.element_names():
+        return
+    size, corners = 13, [(3, 6.5), (5.5, 9), (10, 3.5)]        # the tick's three points
+    mix = lambda under, over, part: "#" + "".join(f"{round(int(under[i:i + 2], 16) * (1 - part) + int(over[i:i + 2], 16) * part):02x}"
+                                                  for i in (1, 3, 5))
+
+    def far(x, y, a, b):
+        """How far a point is from the line between a and b."""
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = min(1, max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)))
+        return math.hypot(x - a[0] - t * dx, y - a[1] - t * dy)
+
+    def box(back, line, tick=None):
+        image = tk.PhotoImage(master=style.master, width=size + GAP, height=size)
+        for y in range(size):
+            for x in range(size):
+                edge = x in (0, size - 1) or y in (0, size - 1)
+                near = min(far(x, y, *corners[i:i + 2]) for i in (0, 1)) if tick else 9
+                image.put(line if edge else mix(back, tick, min(1, max(0, 1.4 - near))) if tick else back, (x, y))
+        return image
+    images = [box(FIELD, FAINT), box(BACK, LINE, FAINT), box(BACK, LINE), box(HOVER, FAINT, ACCENT), box(FIELD, FAINT, ACCENT),
+              box(HOVER, FAINT)]
+    style.master.tick_images = images       # else Python drops them
+    plain, off_ticked, off, over_ticked, ticked, over = images
+    style.element_create(TICKS, "image", plain, ("disabled", "selected", off_ticked), ("disabled", off),
+                         ("active", "selected", over_ticked), ("selected", ticked), ("active", over), sticky="w")
+    style.layout("TCheckbutton", [("Checkbutton.padding", {"sticky": "nswe", "children": [
+        (TICKS, {"side": "left", "sticky": ""}),
+        ("Checkbutton.focus", {"side": "left", "sticky": "w", "children": [("Checkbutton.label", {"sticky": "nswe"})]})]})])
 
 
 def dress(window):

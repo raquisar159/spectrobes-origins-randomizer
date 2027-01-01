@@ -42,6 +42,7 @@ from tkinter import filedialog, messagebox, ttk
 from randomizer import check_count, gamedata, item_doors, options, settings, setup, theme, wii_build
 from randomizer.hd_tab import HdTab
 from randomizer.keys_tab import KeysTab
+from randomizer.still_picture import StillPicture, held, next_picture
 from randomizer.tracker_tab import TrackerTab
 
 REMEMBER = gamedata.USER_DIR / "output" / "settings.yaml"
@@ -52,6 +53,8 @@ ARCHIPELAGO = [o.name for o in options.OPTIONS if o.group == "multiworld"]
 SAVE_AS = "Spectrobes Rando.yaml"   # the file name "Save .yaml..." suggests
 NAME = "Player"     # the player name until one is typed
 RESIZE_PAUSE = 80                   # ms without a size change before the options move to other columns
+LET_GO = 30                         # ms between two looks whether the mouse still drags the window
+TYPED_PAUSE = 1000                  # ms after the last key: a number box shows what counts (number_box)
 PAUSE_TICK = 20                     # ms: that pause is counted in ticks (Window.pause)
 CLASS_STYLE, REDRAW_ALL = -26, 0x3  # Windows' GCL_STYLE and CS_HREDRAW | CS_VREDRAW (draw_only_changes)
 GROUP_PADDING, COLUMN_GAP, MAX_COLUMNS = 6, 20, 4     # the option groups (Window.arrange)
@@ -115,6 +118,7 @@ class Window:
         theme.apply(root, self.dark.get())
         root.update_idletasks()         # the finished window opens; draw_only_changes() needs it open
         draw_only_changes(root)
+        self.still = StillPicture(root, book)
         self.place = self.place_now()
         root.bind("<Configure>", self.moved, add="+")
         root.protocol("WM_DELETE_WINDOW", self.close)
@@ -274,16 +278,27 @@ class Window:
         return (self.root.winfo_x(), self.root.winfo_y()), (self.root.winfo_width(), self.root.winfo_height())
 
     def moved(self, event):
-        """The whole window was dragged a bit: wait for the screen's next picture before the next bit. A mouse reports up to
-        1000 moves a second, and for each one Windows works through every widget, hidden ones too. From about 200 on it fell
-        behind, and the screen stood still for up to a second (docs/randomizer/settings-window.md)."""
+        """The whole window was dragged a bit: a picture takes the widgets' place until the mouse lets go (still_picture.py), and
+        each step waits for the screen, since a mouse reports up to 1000 a second (docs/randomizer/settings-window.md)."""
         if event.widget is not self.root:       # Tk reports every widget's changes here
             return
         before, self.place = self.place, self.place_now()
         if self.menu and self.place != before:
             self.menu.destroy()                 # it would stay behind
-        if self.place[0] != before[0] and self.place[1] == before[1]:
+        if self.place[1] != before[1]:
+            self.still.away()                   # a new size: the picture no longer fits
+        elif self.place[0] != before[0]:
+            if held() and not self.waiting and not self.still.top:      # waiting: the rows are still to move
+                self.still.show()
+                self.root.after(LET_GO, self.let_go)
             next_picture()
+
+    def let_go(self):
+        """While the window is dragged: the widgets come back once no mouse button is down."""
+        if held() and self.still.top:
+            self.root.after(LET_GO, self.let_go)
+        else:
+            self.still.away()
 
     def arrange_soon(self, _event=None):
         """A group or a row changed size: arrange() once the size has stopped changing, so dragging the window's edge
@@ -529,7 +544,7 @@ class Window:
             ttk.Label(w, text=o.label + ":").pack(side="left")
             tk.Scale(w, variable=var, from_=o.low, to=o.high, orient="horizontal", length=220,
                      showvalue=False).pack(side="left", padx=4)
-            ttk.Label(w, textvariable=var, width=4).pack(side="left")
+            number_box(w, var, o.low, o.high).pack(side="left")
         else:
             var = tk.StringVar()
             w = ttk.Frame(parent)
@@ -831,12 +846,6 @@ class Window:
         self.root.destroy()
 
 
-def next_picture():
-    """Wait until Windows shows its next picture, at most about 1/60 s."""
-    if sys.platform == "win32":
-        ctypes.WinDLL("dwmapi").DwmFlush()
-
-
 def draw_only_changes(root):
     """Tk asks Windows to draw every widget again at each step of a size change, about 100 of them here, which made dragging
     the window's edge slow. Every widget already draws itself when its own size changes, so that isn't needed."""
@@ -851,6 +860,46 @@ def draw_only_changes(root):
     for window in (inside, user32.GetParent(inside)):       # Tk has one kind of window for widgets, one for the frame around them
         style = user32.GetClassLongPtrW(window, CLASS_STYLE)
         user32.SetClassLongPtrW(window, CLASS_STYLE, style & ~REDRAW_ALL)
+
+
+def number_box(parent, var, low, high):
+    """A slider's number, which can be typed too. var: the slider's. What is typed counts at once, kept between low and high."""
+    typed = tk.StringVar(value=var.get())
+    box = ttk.Entry(parent, textvariable=typed, width=max(len(str(low)), len(str(high))) + 1, justify="right")
+    box.typed = typed       # else Python drops it
+    box.later, box.ours = None, False       # settle()'s timer; whether this code writes now, not the player
+
+    def show(*_):
+        """The slider's number: it moved, or a file was loaded."""
+        if not box.ours:
+            box.ours = True
+            typed.set(var.get())
+            box.ours = False
+
+    def settle(_event=None):
+        """Show what counts, instead of nothing or a number out of range."""
+        if box.later:
+            box.after_cancel(box.later)
+            box.later = None
+        show()
+
+    def typing(*_):
+        if box.ours:
+            return
+        if box.later:
+            box.after_cancel(box.later)
+        box.later = box.after(TYPED_PAUSE, settle)
+        with contextlib.suppress(ValueError):       # nothing, or no number: the slider stays
+            number = min(high, max(low, int(typed.get())))
+            box.ours = True
+            var.set(str(number))
+            box.ours = False
+    var.trace_add("write", show)
+    typed.trace_add("write", typing)
+    for event in ("<Return>", "<FocusOut>"):
+        box.bind(event, settle)
+    box.bind("<Destroy>", lambda _: box.later and box.after_cancel(box.later))
+    return box
 
 
 def columns_width(rows, tall):
@@ -898,7 +947,6 @@ class MergedList(tk.Toplevel):
         super().__init__(window.root)
         self.window, self.names, self.boxes = window, options.MERGED[label][0], {}
         self.overrideredirect(True)     # no title bar: a list, not a window
-        self.transient(window.root)
         body = ttk.Frame(self, padding=6, relief="solid", borderwidth=1)
         body.pack(fill="both", expand=True)
         self.whole = {}
@@ -914,15 +962,23 @@ class MergedList(tk.Toplevel):
             summary = ttk.Label(body, style="Link.TLabel", cursor="hand2")      # weights from a settings file
             summary.bind("<Button-1>", lambda _, name=name: window.edit_weights(name))
             self.boxes[name] = box, summary
-            Tooltip(box, lambda o=o: window.help_text(o.name, o.help))
+            Tooltip(box, lambda o=o: window.help_text(o.name, o.help), under=self)
         self.bind("<Escape>", lambda _: self.destroy())
         self.bind("<Button-1>", self.clicked)
         self.fill()
         theme.dress(self)
         box = window.merged_boxes[label]
         self.geometry(f"+{box.winfo_rootx()}+{box.winfo_rooty() + box.winfo_height()}")
+        self.attributes("-topmost", True)  # Windows knows no owner for a window without a title bar: transient() put it under the main one
+        self.lift()
         self.grab_set()                 # clicks beside it come here too
         self.focus_set()
+        self.bind("<FocusOut>", lambda _: self.after_idle(self.left))
+
+    def left(self):
+        """Another program is in front now: the list would stay on top of it."""
+        if self.winfo_exists() and self.focus_displayof() is None:
+            self.destroy()
 
     def choose(self, label, on):
         self.destroy()
@@ -957,7 +1013,7 @@ class WeightsDialog(tk.Toplevel):
     def __init__(self, parent, name, value, done, count=None):
         super().__init__(parent)
         self.name, self.done, self.entries = name, done, []     # entries: (value, its slider's number as text)
-        self.chances = []       # the "50 (33%)" label beside each slider
+        self.chances = []       # the "33%" label beside each slider
         o = options.BY_NAME[name]
         self.title("Weights")
         self.transient(parent)
@@ -1002,8 +1058,9 @@ class WeightsDialog(tk.Toplevel):
         ttk.Label(self.rows, text=value_text(self.name, value)).grid(row=n, column=0, sticky="w", padx=(0, 12))
         tk.Scale(self.rows, variable=var, from_=0, to=self.top, orient="horizontal", length=200,
                  showvalue=False).grid(row=n, column=1, pady=1)
-        chance = ttk.Label(self.rows, width=11)
-        chance.grid(row=n, column=2, padx=(6, 0))
+        number_box(self.rows, var, 0, self.top).grid(row=n, column=2, padx=(6, 0))
+        chance = ttk.Label(self.rows, width=7)
+        chance.grid(row=n, column=3, padx=(6, 0))
         self.entries.append((value, var))
         self.chances.append(chance)
         var.trace_add("write", lambda *_: self.show_chances())
@@ -1013,7 +1070,7 @@ class WeightsDialog(tk.Toplevel):
         """Each weight, and the chance it gives next to the others."""
         weights = [int(var.get()) for _, var in self.entries]
         for w, chance in zip(weights, self.chances):
-            chance.config(text=f"{w} ({100 * w / sum(weights):.0f}%)" if w else "never")
+            chance.config(text=f"{100 * w / sum(weights):.0f}%" if w else "never")
         if self.count and any(weights):
             self.count_label.config(text=self.count(options.weighted(self.name, [(v, w) for (v, _), w in zip(self.entries, weights)])))
 
@@ -1051,9 +1108,10 @@ class Tooltip:
     """Shows an option's help line while the mouse is over it.
 
     The mouse crossing between a row and the drop-down inside it reports "enter" again without a "leave", and an open
-    drop-down list swallows the "leave". So there is only ever one box, a click closes it, and it looks for the mouse itself."""
-    def __init__(self, widget, text):
-        self.widget, self.text, self.tip = widget, text, None
+    drop-down list swallows the "leave". So there is only ever one box, a click closes it, and it looks for the mouse itself.
+    under: what it shows below, if not the widget (in a list it would cover the next options)."""
+    def __init__(self, widget, text, under=None):
+        self.widget, self.text, self.tip, self.under = widget, text, None, under or widget
         widget.bind("<Enter>", self.show)
         widget.bind("<Leave>", self.left)
         for w in (widget, *widget.winfo_children()):
@@ -1080,7 +1138,7 @@ class Tooltip:
     def show(self, _=None):
         if self.tip:
             return
-        x, y = self.widget.winfo_rootx() + 20, self.widget.winfo_rooty() + self.widget.winfo_height() + 2
+        x, y = self.widget.winfo_rootx() + 20, self.under.winfo_rooty() + self.under.winfo_height() + 2
         self.tip = tk.Toplevel(self.widget)
         self.tip.wm_overrideredirect(True)
         self.tip.wm_geometry(f"+{x}+{y}")
