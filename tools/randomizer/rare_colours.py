@@ -218,7 +218,7 @@ def rare_colours(db, percent, shiny, disc, log):
     MEMORY_PATCHES.update(patches(percent, row_bytes(rows, shiny, disc)))
     name = english(db)
     said = lambda actors: "all of them" if len(actors) > 80 else ", ".join(name[a] for a in sorted(actors)) or "none"
-    log.append(f"{percent}% of the time a Spectrobe is awakened or evolves in rare colours")
+    log.append(f"{percent}% of the time a Spectrobe is awakened or evolves in shiny colours")
     log.append(f"Second looks on the disc: {said(disc)}")
     log.append(f"Shiny colours: {said(shiny)}")
     if shiny:

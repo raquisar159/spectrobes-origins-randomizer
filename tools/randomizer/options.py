@@ -125,7 +125,7 @@ OPTIONS = [
     Option("passive_skills", "bool", False, "Shuffle passive skills",
            "the skill that every adult and evolved Spectrobe has built in (Auto Guard, Damage Up, Fire Boost, ...) trades places with "
            "another one's; an adult's skill still gets better when it evolves; attacks and stats stay", "game"),
-    Option("rare_colours", "range", 0, "Chance of rare colours",
+    Option("rare_colours", "range", 0, "Chance of shiny colours",
            "how often, in percent, a Spectrobe that you awaken or that evolves gets other colours than usual; which ones can is ticked in "
            "the two lists beside it. Only the look changes, and it keeps them when it evolves, if its next form has them too; 0 = never",
            "game", low=0, high=100),

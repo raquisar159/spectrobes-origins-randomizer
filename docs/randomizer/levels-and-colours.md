@@ -28,6 +28,8 @@ version ("+") of the adult's new skill, and the other evolved ones trade among t
 - It works on the lines after the evolution shuffle and has its own random stream. The spoiler log lists every change.
 
 ## Rare colours (`--rare-colours PERCENT`)
+In the window the slider is called *Chance of shiny colours*; the option itself is `rare_colours`.
+
 0 to 100: how often a Spectrobe gets other colours when it is awakened or evolves. Only the look changes. Two lists say who can, with a tick for each Spectrobe:
 - **Second looks from the game** (`--disc-colours`, all by default): the 19 that are on the disc, which the plain game gives only through card codes: 13 evolved
   forms (`CHARA/S0xxC_CL.LXMF`) and all three forms of S006 and S009 (`_MT`). Colour number 1.
