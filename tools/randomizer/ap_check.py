@@ -9,7 +9,7 @@ What it does:
 
 How to run (from the project folder; needs the game unpacked and Archipelago 0.6.7 or newer):
   python tools/randomizer/ap_check.py --copy-from INSTALL_FOLDER   make the test copy, once
-  python tools/randomizer/ap_check.py                 one seed per option set (84; a minute or two)
+  python tools/randomizer/ap_check.py                 one seed per option set (86; a minute or two)
   python tools/randomizer/ap_check.py --count 45 --first 100       more, other seeds
   python tools/randomizer/ap_check.py --only warp_shuffle --count 100   only the sets with that option
   python tools/randomizer/ap_check.py --build         also build every Spectrobes player's patch and read
