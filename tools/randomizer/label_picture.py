@@ -43,13 +43,14 @@ import zlib
 W, H = 256, 32          # every label picture
 SLANT, MID = 0.2, 15    # cut lines: x moves SLANT px right per row up from row MID
 ROOM = 5                # empty columns left of a letter in its piece: the y's tail sticks out 3
-SPACE = 7               # width of a space (as between "Excavated" and "Items")
+SPACES = {" ": 7,       # as between "Excavated" and "Items"
+          "thin": 2}    # before a y: its tail starts right under the letter before it, and they would run into each other
 LABEL = "US/timg/menu_fnt0{}.tpl"
 
 # letter (or run of letters): (label number, left cut, right cut, rows its dark half starts below SPLIT, {row: (left, right)
 # where the cut is a plain column instead}), cut columns at row MID
 LETTERS = {
-    "e": (3, 183, 199, 0, {}),       # Excavated It[e]ms
+    "e": (3, 183, 199, 0, {10: (185, 200), 11: (185, 199.8)}),       # Excavated It[e]ms, without two pixels of the t at its corner
     "y": (5, 38, 51, 2,              # S[y]stem Settings
           {**{y: (38, 54) for y in range(12)}, 12: (38, 53), 13: (38, 53), 14: (38, 52),
            **{y: (38, 51) for y in range(15, 23)}, **{y: (35, 51) for y in range(23, H)}}),
@@ -61,7 +62,7 @@ I_SHAPE = [(0, TOP), (STEM, TOP), (STEM, FOOT), (0, FOOT)]
 K_SHAPE = [(0, TOP), (STEM, TOP), (STEM, 12.4), (9.6, TOP), (15.4, TOP), (8.9, 14.4), (15.8, FOOT), (10.0, FOOT),
            (5.7, 17.7), (STEM, 18.9), (STEM, FOOT), (0, FOOT)]
 SUB = 6                                          # points per pixel, each way
-KEY_ITEMS = ["K", "e", "y", " ", "Items"]
+KEY_ITEMS = ["K", "e", "thin", "y", " ", "Items"]
 
 
 def tpl_read(data, palette=2):
@@ -197,15 +198,22 @@ def draw(shape):
 
 
 def _shadow(rows):
-    """The word with the labels' shadow under it: 2 px right and 3 down, soft, at most 2/7 opaque."""
+    """The word with the labels' shadow under it: 2 px right and 3 down, soft, at most 2/7 opaque. A letter's see-through edge lies
+    over the shadow of the one before it, as in the game's labels; an edge cut out with a shadow under it is darker already."""
     solid = [[0 if v is None else alpha(v) / 255 for v in r] for r in rows]
     soft = [(i, j, (4 - 3 * abs(i)) * (4 - 3 * abs(j)) / 36) for i in (-1, 0, 1) for j in (-1, 0, 1)]
     out = [list(r) for r in rows]
     for y in range(H):
         for x in range(W):
-            if rows[y][x] is None:
+            v = rows[y][x]
+            if v is None or alpha(v) < 255 and (v & 15) * 17 > _outline(y) - 12:
                 part = sum(k * solid[y - 3 + j][x - 2 + i] for i, j, k in soft if 0 <= y - 3 + j < H and 0 <= x - 2 + i < W)
-                out[y][x] = round(2 * part) << 12
+                if v is None or not alpha(v):
+                    out[y][x] = round(2 * part) << 12
+                else:
+                    a = alpha(v) / 255
+                    both = a + part * 2 / 7 * (1 - a)
+                    out[y][x] = _grey((v & 15) * 17 * a / both, 255 * both)
     return out
 
 
@@ -215,8 +223,8 @@ def _drawn_k():
 
 
 def _piece(files, name):
-    if name == " ":
-        return SPACE, [[None] * W for _ in range(H)]
+    if name in SPACES:
+        return SPACES[name], [[None] * W for _ in range(H)]
     if name == "K":
         return _drawn_k()
     n, left, right, low, columns = LETTERS[name]
