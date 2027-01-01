@@ -64,7 +64,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # tools/: so "from randomizer.gamedata import ..." works
 
-from randomizer import ap_item, kyptos_models, made_models
+from randomizer import ap_item, kyptos_models, made_models, progress
 from randomizer.asm import MFLR, MTLR, Asm, add, addi, cmplwi, cmpwi, li, lis, lwz, mr, slwi, stw, stwu
 from randomizer.gamedata import CODE_CAVES, HEAP_BLOCK_PATCH, HEAP_BLOCK_USERS, MEMORY_PATCHES, OUT_FILES, dol_read
 
@@ -415,7 +415,7 @@ def install(log):
         OUT_FILES[name] = make()
     for letter, file in kyptos_models.FILES.items():
         OUT_FILES[f"{kyptos_models.FOLDER}{file}.brres"] = kyptos_models.model(letter)
-    for row, file in SLOTS.items():
+    for row, file in progress.part(0.6, 1, SLOTS.items()):
         OUT_FILES[f"{file}.brres"] = slot_models.dug_up(row)
     OUT_FILES["WEAPON/WEP_SH_COZMO_R.brres"] = made_models.cosmo_shield()
     log.append("a dug-up weapon looks like itself, a Lost Memo like a floppy disk, a cleaned fossil like a rock, "

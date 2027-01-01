@@ -78,6 +78,32 @@ class QueueWriter:
         pass
 
 
+class BuildBar(ttk.Frame):
+    """How far the build is, in the free space beside the buttons. Empty until the first build; then the last one's end stays."""
+    WIDE = 230          # from this width on, the words fit above the bar; below it only the percentage
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.share, self.text, self.ended = 0, "", ""
+        self.label = ttk.Label(self, width=1)       # width 1 and fill: it takes only the space that is there
+        self.bar = ttk.Progressbar(self, maximum=1000, length=1)
+        self.bind("<Configure>", lambda _: self.write())
+
+    def show(self, share, text, ended=""):
+        """share: 0 to 1, or None to leave the bar where it is. ended: the one word for a narrow window once the build is over."""
+        if not self.text:
+            self.label.pack(fill="x")
+            self.bar.pack(fill="x", pady=px((4, 0)))
+        self.share, self.text, self.ended = self.share if share is None else share, text, ended
+        self.bar.config(value=1000 * self.share)
+        self.write()
+
+    def write(self):
+        if self.text:
+            short = self.ended or f"{100 * self.share:.0f}%"
+            self.label.config(text=short if self.winfo_width() < px(self.WIDE) else self.text if self.ended else f"{self.text}   {short}")
+
+
 class Window:
     def __init__(self, root):
         self.root = root
@@ -506,8 +532,14 @@ class Window:
         self.action_buttons[0].pack(side="left")
         self.count_label = ttk.Label(buttons, font=("Segoe UI", 11))
         self.count_label.pack(side="left", padx=px(12))
-        only = ttk.Frame(self.after_adv)
-        only.pack(fill="x", pady=px((6, 0)))
+        lower = ttk.Frame(self.after_adv)
+        lower.pack(fill="x", pady=px((6, 0)))
+        rows = ttk.Frame(lower)
+        rows.pack(side="left")
+        self.build_bar = BuildBar(lower)
+        self.build_bar.pack(side="left", fill="x", expand=True, padx=px((16, 0)))
+        only = ttk.Frame(rows)
+        only.pack(fill="x")
         self.action_buttons += [
             ttk.Button(only, text="Build", command=lambda: self.start_build()),
             ttk.Button(only, text="Build + install in Dolphin", command=lambda: self.start_build(install=True)),
@@ -517,7 +549,7 @@ class Window:
                                          "yet. Solo games only; keys can't do the swings there.")
         for b in self.action_buttons[1:]:
             b.pack(side="left", padx=px((0, 4)))
-        more = ttk.Frame(self.after_adv)
+        more = ttk.Frame(rows)
         more.pack(fill="x", pady=px((4, 0)))
         for text, cmd in (("Uninstall from Dolphin", self.uninstall), ("Open output folder", self.open_output),
                           ("Reset to standard", self.reset),
@@ -654,11 +686,19 @@ class Window:
             self.log("Archipelago is ticked, but a real Wii can only play solo games. This makes a solo game.\n")
 
         def job():
-            from randomizer import randomize
-            seed = randomize.run(opts, install_it=install, play_it=play, wii=wii)
+            try:
+                from randomizer import progress, randomize
+                with progress.told(lambda share, text: self.q.put(("progress", (share, text)))):
+                    seed = randomize.run(opts, install_it=install, play_it=play, wii=wii)
+            except BaseException:       # run_job says why
+                self.q.put(("progress", (None, "It didn't work: see below.", "Failed")))
+                raise
+            self.q.put(("progress", (1, "Finished.", "Finished")))
             self.q.put(("seed", seed))
             if wii:
                 self.q.put(("open", randomize.OUT / wii_build.FOLDER))
+        if not self.busy:
+            self.build_bar.show(0, "Getting ready")
         self.run_job(job, done=self.update_seed_note)
 
     def make_shared(self):
@@ -838,6 +878,8 @@ class Window:
                     self.log(value)
                 elif kind == "seed":
                     self.vars["seed"].set(str(value))
+                elif kind == "progress":
+                    self.build_bar.show(*value)
                 elif kind == "open":
                     os.startfile(value)
                 elif kind == "done":

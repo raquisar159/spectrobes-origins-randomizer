@@ -46,6 +46,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x8003B49C` | Hit_SetFromFile | sets up the collision object from a loaded .HIT | Ghidra | [controls-and-lab.md](controls-and-lab.md) |
 | `0x80047004` | Collision_LineTrace | traces a line segment against the area's collision; used by Spawn_StopAtWall | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x800475AC` | Actor_FindByName | looks up an actor by name (a hook inside it at `0x8004760C` doesn't work) | Ghidra | [cheats.md](cheats.md) |
+| `0x80058B98` | Body_NameForSkin | (body row, colour number): same choice of one of the six names as 0x801FE608 | Ghidra | |
 | `0x8005CDD0` | Actor_GetJointMatrix | joint matrix = `actor + index*0x40 + 0x10`, no range check | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x800664A0` | PaneAnim_Rewind | pane animation: sets its frame to the start value (anim +0x20) and its bound target's (+8 -> +0x10); crashes writing 0x10 if the animation found no pane | | [menus.md](menus.md) |
 | `0x80066668` | PaneAnim_Bind | `(anim, pane name, anim resource, layout)`: finds the pane by name and binds the resource's (shared) animation to it; leaves anim +8 = 0 if there is none | | [menus.md](menus.md) |
@@ -150,6 +151,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x8012C97C` | SceneTitle_Ctor | the title scene, vtable 0x8063C2F8 | | [menus.md](menus.md) |
 | `0x8012CE10` | SceneTitle_Update | the title scene's update | | [menus.md](menus.md) |
 | `0x8012E880` | Db_ActorRow | ActorTable row getter: &row -> pointer to the 56-byte entry (CreatureTable row word 0 is passed to it) | disassembly (ppc_dis.py) | [enemy-data.md](enemy-data.md) |
+| `0x8012E960` | BodyTable_Row | returns a row of BodyTable (96 bytes: six file names of 16 bytes, one for each colour number) | Ghidra | |
 | `0x8012EA74` | Db_CreatureRow | CreatureTable row getter: &row -> pointer to the 56-byte row (DbTableDirectory +0xB4 pointer, +0xB8 count); used by addEnemyAroundPlayer for its creature arg | disassembly (ppc_dis.py) | [enemy-data.md](enemy-data.md) |
 | `0x8012EB34` | Skill_Row | skill number -> its 8-byte row: text u32, amount u16, kind u16 (skill 10 = 30) | Ghidra + live | [enemy-data.md](enemy-data.md) |
 | `0x8012EBF4` | GearTable_Row | row of GearTable (20 bytes: property at +0xC, 0 for Clear) | Ghidra | [evolution.md](../randomizer/evolution.md) |
@@ -561,16 +563,20 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x801E8774` | Treasure_PickupModelId | (kind, number) -> pickup-model id of a dug-up item; fossil and Rock Block 0x10, gear and other key items 0x1C, Dark Crystal 0x1D; the Rock Block's `li r3,16` is at 0x801E88AC | Ghidra | [fossils.md](../randomizer/fossils.md) |
 | `0x801EBAF0` | SceneMemoryCheck_Ctor | "Checking Wii system memory..." (SceneDQCosmo.cpp), vtable 0x80643EE0; opens factory screen 0xB | | [menus.md](menus.md) |
 | `0x801EEBFC` | LabMessages_Add | puts a line (e.g. a level-up) in the Lab's message list, 24 places; dropped when full | Ghidra | [evolution.md](../randomizer/evolution.md) |
+| `0x801EF01C` | EvolveIcon_SkinFromName | evolving screen: looks for _CL _SV _GD _T01 _T02 _T03 _MT in the model's name to pick the picture's ending from EvolveIconSkins; 0x801F3354 does too | Ghidra | |
 | `0x801FD668` | ItemRow_Kind | ItemTable row's kind: first set field of +0x2C (0, weapon), +0x30 (1), +0x38..+0x44 (3-6), none -1 | Ghidra | [scripts.md](scripts.md) |
 | `0x801FDDFC` | AttackSlot_IsOn | reads an AttackTable row's per-slot flag (bytes 76-83)? | Ghidra | [enemy-data.md](enemy-data.md) |
 | `0x801FDEB8` | Skill_Name | (SkillTable row) > the skill's name | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x801FDEE8` | Skill_Text | (SkillTable row) > the skill's description text (+4); used in two places only: 0x80346A50 (SkillText_OfForm) and 0x803D19AC (skill_card.arc: the card of the 2 button in a fight, which shows names only) | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
 | `0x801FE430` | ArmRow_Property | ArmTable row byte +0x60: the weapon's Spectrobe property (1-5), 0 for none | Ghidra + ArmTable | [scripts.md](scripts.md) |
 | `0x801FE594` | Actor_Kind | ActorTable halfword at +32: 0 Rallen/Jeena, 1 NPC, 2 child, 3 adult/evolved, 4 other, 5 vehicle, 6 enemy, 7 boss, 8 S034C | disassembly | [levels-and-colours.md](../randomizer/levels-and-colours.md) |
+| `0x801FE608` | Body_RowForSkin | (actor, pointer to colour number): the species' BodyTable row + 16 x the number (0-5), the model file's name | Ghidra | |
 | `0x801FE86C` | EnemyKind_FromCreature | builds the enemy-kind object for a script spawn: CreatureTable row -> its ActorTable entry (+0) and MotionTable row (actor +38) via FUN_801FE4CC; FUN_801FE600 gives the name for the debug print | disassembly (ppc_dis.py) | [enemy-data.md](enemy-data.md) |
 | `0x801FE8EC` | Creature_GetFamily | CreatureTable byte 4 (the line byte); used for default names | Ghidra | [evolution.md](../randomizer/evolution.md) |
 | `0x801FE910` | Creature_GetMoveKind | CreatureTable byte 7: 0 a walker, 1 a flyer | disassembly | [evolution.md](../randomizer/evolution.md) |
 | `0x801FE9FC` | Creature_HitTypePercent | creature, hit type 1-4: defence percent from CreatureTable bytes 0x17-0x1A | Ghidra + live | [enemy-data.md](enemy-data.md) |
+| `0x801FEF04` | Record_GetCreature | a Spectrobe record's creature row (+0) | Ghidra | |
+| `0x801FEF0C` | Record_GetSkin | a Spectrobe record's colour number (+4) | Ghidra | |
 | `0x801FEFB8` | Status_MaxHp | status record: full health (computed) | Ghidra (not seen live) | [archipelago-traps.md](../archipelago/archipelago-traps.md) |
 | `0x801FF178` | Status_Attack | status record: attack = 3 x CreatureTable byte 21 x level / 100 + record +0x8C + 14 (Spectrobe; others 10) + learned bonuses in percent, at most 999 except bosses | disassembly | [controls-and-lab.md](controls-and-lab.md) |
 | `0x801FF384` | Status_Defence | status record: the same sum for defence, with CreatureTable byte 22 and record +0x90, + 10 | disassembly | [controls-and-lab.md](controls-and-lab.md) |

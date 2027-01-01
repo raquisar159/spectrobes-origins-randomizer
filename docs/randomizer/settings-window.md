@@ -1,6 +1,6 @@
 # Settings window, options and settings files
 
-Tools: randomizer/window.py, randomizer/options.py, randomizer/settings.py, randomizer/check_count.py, randomizer/setup.py, randomizer/theme.py, randomizer/still_picture.py, randomizer/scroll_area.py, randomizer/make_icon.py, randomizer/build_exe.py, randomizer/seed_file.py | See also: [check-tracker.md](check-tracker.md), [logic.md](logic.md), [archipelago.md](../archipelago/archipelago.md)
+Tools: randomizer/window.py, randomizer/options.py, randomizer/settings.py, randomizer/check_count.py, randomizer/setup.py, randomizer/theme.py, randomizer/still_picture.py, randomizer/scroll_area.py, randomizer/progress.py, randomizer/make_icon.py, randomizer/build_exe.py, randomizer/seed_file.py | See also: [check-tracker.md](check-tracker.md), [logic.md](logic.md), [archipelago.md](../archipelago/archipelago.md)
 
 How the program's window works, what a settings file looks like, how to add an option, and what is in the `.exe`.
 
@@ -71,6 +71,12 @@ How the program's window works, what a settings file looks like, how to add an o
 - **The build buttons always show:** with little room the log shrinks to three lines (`LOG_LEAST`), then the options scroll
   (`Window.make_room`, `scroll_area.py`). While they do, the wheel moves the page and never changes a drop-down under it. The Keys and
   HD textures tabs don't scroll.
+- **A progress bar for the build**, in the free space right of the lower buttons (`BuildBar`). It shows the real state:
+  `randomize.build` names each stage of `progress.py`, and the slow loops (markers, team slot crystals, item pictures) report each
+  finished piece. The first build after the program starts takes about 20 s, later ones about 2 s, as the pictures are kept. In a narrow
+  window only the percentage shows, then "Finished" or "Failed". A new slow step in the build needs a stage or `progress.part`, or the
+  bar stands still. "Play the shared game" builds in Archipelago's client, so the bar doesn't show that one. The HD textures tab has
+  its own bar.
 - **Resizing draws only what changed** (`draw_only_changes`): Tk tells Windows to draw every widget again at each step. Without
   that, a step on the Randomizer tab takes about 8 ms, not 75-105.
 - **Moving waits for the screen** (`Window.moved`): for each step of a move, Windows works through every widget, hidden ones and other

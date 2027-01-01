@@ -37,7 +37,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # tools/: so "from randomizer.gamedata import ..." works
 
-from randomizer import ap_item, dig_models, made_models, tracker
+from randomizer import ap_item, dig_models, made_models, progress, tracker
 from randomizer.gamedata import GAME, OUT_FILES
 
 FOLDER = "STAGE/Gimmick/Fld"
@@ -841,7 +841,7 @@ def look(db, gives, dialog, small=False):
 
 def install(db, markers, log):
     """Put the changed scenes in the build. markers: [(the marker's original weapon row, gives, dialog)]."""
-    for own, gives, dialog in markers:
+    for own, gives, dialog in progress.part(0, 0.6, markers):
         if gives == [("addItem", [own])]:
             continue
         name = dig_models.WEAPONS[own - 1][3:]

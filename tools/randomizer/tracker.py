@@ -70,7 +70,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # tools/: so "fro
 import functools
 import struct
 
-from randomizer import area_locks, menu_option, zone_blockers
+from randomizer import area_locks, menu_option, progress, zone_blockers
 from randomizer.logic_table import BATTLE_ROW, BATTLE_SLOT, SEARCH_ROW, SEARCH_SLOT
 from randomizer.asm import (Asm, add, addi, cmplwi, cmpwi, li, load, lwz, mr, slwi, stw, stwu, vcall,
                             MFLR, MTLR)
@@ -681,7 +681,7 @@ def box_pictures(db, passes, log):
     ours = [(row, letter, colour, shown, memo)
             for (option, row, letter, colour, shown, _), memo in zip(PASSES, (*BOX_MEMOS, BOX_ROUTE), strict=True) if option in passes]
     memos = {name(row): row for row in range((len(t) - 0x20) // 72) if name(row).startswith("MEMO_") or name(row) == BOX_ROUTE}
-    for row, letter, colour, shown, memo in ours:
+    for row, letter, colour, shown, memo in progress.part(0, 0.3, ours):
         for r, new in ((memos[memo], ROUTE_SPARE if memo == BOX_ROUTE else BOX_SPARE), (row, memo)):
             t[at(r):at(r) + 32] = new.encode().ljust(32, b"\0")
         OUT_FILES[f"{PICTURES}/{memo}.tpl"] = pass_tpl(letter, colour, box=True)

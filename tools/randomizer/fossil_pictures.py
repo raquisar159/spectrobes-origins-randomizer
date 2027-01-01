@@ -24,7 +24,7 @@ from collections import Counter
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # tools/: so "from randomizer.gamedata import ..." works
 
-from randomizer import item_models, marker_scenes as ms, riding_item
+from randomizer import item_models, marker_scenes as ms, progress, riding_item
 from randomizer.gamedata import GAME, OUT_FILES
 from randomizer.item_models import FOSSIL_TURN
 from randomizer.label_picture import tpl_c8
@@ -206,7 +206,7 @@ def _background():
 @functools.cache
 def pictures():
     """{fossil number: its .tpl} for DRAWN."""
-    return {s: _tpl(picture(stone(s), _background())) for s in DRAWN}
+    return {s: _tpl(picture(stone(s), _background())) for s in progress.part(0.4, 1, DRAWN)}
 
 
 @functools.cache

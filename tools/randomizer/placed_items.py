@@ -36,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # tools/: so "fro
 import re
 
 from randomizer import (ap_item, ap_seed, area_locks, dig_models, fill, gift_lines, item_doors, logic, marker_lines, marker_scenes, placed_deposits,
-                        placed_logbook, placed_memo_spots, owner_boxes, spot_checks, story_exits, zone_blockers)
+                        placed_logbook, progress, placed_memo_spots, owner_boxes, spot_checks, story_exits, zone_blockers)
 from randomizer.ap_seed import TheirItem
 from randomizer.doneflags import MONUMENT_KEYS, _script
 from randomizer.gamedata import OUT_FILES
@@ -288,6 +288,7 @@ def place_items(db, opts, seed, log, kept=None, ap=None):
         rel, weapon = patch_monument(script, key, gives, dialog)
         log.append(f"{loc['name']} ({rel}): {names[weapon]} -> {item} ({give_text(gives, dialog)})")
         markers.append((weapon, gives, dialog))
+    progress.stage("models")
     marker_scenes.install(db, markers, log)     # the scene above the stone shows the new item
     if markers:
         marker_lines.set_marker_lines(db, log)      # and nobody calls it a weapon

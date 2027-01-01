@@ -127,7 +127,7 @@ from randomizer.retry_keep import keep_items
 from randomizer.seed_mark import mark_build
 from randomizer.skip_boot import skip_boot_screens
 from randomizer.skip_tutorials import skip_tutorials
-from randomizer import names, options, settings
+from randomizer import names, options, progress, settings
 from randomizer.gamedata import MEMORY_PATCHES, OUT_FILES, PACKED, PROJECT, USER_DIR, ActorTable, LxmfDatabase, dolphin_exe, dolphin_user_dir, learn_rows, load_config, no_dolphin, own_dlls
 from randomizer.story_exits import story_exit_items
 from randomizer.team_slots import battle_slots, search_slots
@@ -232,6 +232,7 @@ def build(seed, with_area_enemies=False, neal_once=False, opts=None, ap=None, ro
     opts: the options (options.py) to list in the spoiler log, so the seed can be built again.
     ap: an Archipelago seed (ap_seed.read()): its placement and doors instead of our own.
     rolled: {option: Weighted} of the options in opts that were rolled from weights, for the spoiler log."""
+    progress.stage("shuffle")
     rng = random.Random(seed)
     db = LxmfDatabase()
     spoiler = [f"Spectrobes: Origins randomizer {VERSION} ({code_version()}), seed {seed}",
@@ -310,6 +311,7 @@ def build(seed, with_area_enemies=False, neal_once=False, opts=None, ap=None, ro
     spoiler += [f"== live Cosmokey ({len(log)} Stone Markers)"] + log + [""]
     log = []      # the item fill: patched checks give their placed items (placed_items.py; after
                   # live Cosmokey, the missable checks and coordinate_items, whose scripts it changes)
+    progress.stage("items")
     fill_opts = {"coordinate_items": coordinate_items in FEATURES, **(opts or {})}
     kept = []
     fill_lines, fill_json = place_items(db, fill_opts, seed, log, kept, ap)
@@ -336,6 +338,7 @@ def build(seed, with_area_enemies=False, neal_once=False, opts=None, ap=None, ro
 
     # always on, no randomness: the pause menu's Key Items panel, with the passes of the door features in
     # this build (tracker.PASSES), on the us.arc another feature already changed, if any (--menu-test)
+    progress.stage("pictures")
     passes = [o for o, f in (("zone_blockers", zone_blockers), ("area_locks", area_locks), ("battle_slots", battle_slots), ("search_slots", search_slots)) if f in FEATURES]
     if passes:
         log = []
@@ -344,6 +347,7 @@ def build(seed, with_area_enemies=False, neal_once=False, opts=None, ap=None, ro
     log = []
     fossil_pictures.install(db, log)    # always on; after everything that looks an item up by its internal name
     spoiler += ["== item box pictures"] + log + [""]
+    progress.stage("menu")
     log = []
     randomizer_text(log)   # always on, no randomness
     spoiler += ["== randomizer text on the start and loading screens"] + log + [""]
@@ -352,6 +356,7 @@ def build(seed, with_area_enemies=False, neal_once=False, opts=None, ap=None, ro
     spoiler += ["== key item tracker", f"Pause menu > Key Items: {len(tracker.items(passes))} items", ""]
     cardcodes.sync_skins(db)   # after evolution_shuffle: give normal colours where CardTable says so
 
+    progress.stage("files")
     if OUT.exists():
         shutil.rmtree(OUT)
     db_out = OUT / PATCH / "DATA" / "DB"
