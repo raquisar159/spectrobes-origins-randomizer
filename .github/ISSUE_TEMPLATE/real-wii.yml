@@ -1,0 +1,92 @@
+name: Real Wii report
+description: You tried the randomizer on a real Wii. Tell us how far it got, also when everything worked.
+title: "Real Wii: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing! The steps are in the [guide for testers](https://github.com/raquisar159/spectrobes-origins-randomizer/blob/main/docs/players/wii-guide.txt).
+        Please don't attach game files or the finished SD card folder: they hold parts of the game.
+  - type: dropdown
+    id: result
+    attributes:
+      label: How did it go?
+      options:
+        - Everything I tried worked
+        - Test 1 (start only) failed
+        - Test 2 (files only) failed
+        - Test 3 (the whole randomizer) failed
+        - The tests worked, but something went wrong later
+        - Riivolution doesn't show the randomizer
+    validations:
+      required: true
+  - type: textarea
+    id: reached
+    attributes:
+      label: How far did you get?
+      description: The last line of the guide's tests that worked, or the place in the game.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: |
+        The last thing on the screen (black, frozen, an error text, wrong colours, no sound, a buzzing noise), what you did just before it, and whether it happens again. A photo is best: drag it into this box.
+        Leave this empty if everything worked.
+  - type: dropdown
+    id: normal_start
+    attributes:
+      label: If the whole randomizer didn't reach the title screen, did "Normal start screens" work?
+      options:
+        - It reached the title screen, so I didn't need it
+        - "Yes, that one worked"
+        - "No, that one failed too"
+        - I didn't try it
+  - type: input
+    id: version
+    attributes:
+      label: Randomizer version
+      description: It is in the name of the zip you downloaded, after "Spectrobes-Randomizer".
+      placeholder: "0.23.0"
+    validations:
+      required: true
+  - type: input
+    id: seed
+    attributes:
+      label: Seed
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options you changed
+      description: Write "standard" if you pressed "Reset to standard". You can also drag spoiler.txt into this box (button "Open output folder" in the randomizer).
+  - type: dropdown
+    id: console
+    attributes:
+      label: Your console
+      options:
+        - Wii
+        - Wii mini
+        - Wii U
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System version
+      description: "On a Wii: Wii Options, Wii Settings, top right."
+      placeholder: "4.3U"
+  - type: input
+    id: riivolution
+    attributes:
+      label: Riivolution's version, and the SD card's size
+  - type: dropdown
+    id: untouched
+    attributes:
+      label: Does the game run without Riivolution, from the Wii's Disc Channel?
+      options:
+        - "Yes"
+        - "No"
+        - I haven't tried

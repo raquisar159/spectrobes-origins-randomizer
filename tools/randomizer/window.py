@@ -633,6 +633,8 @@ class Window:
                                        f"seed {last} will show other adult and evolved Spectrobes. Build anyway?"):
                 return
         self.remember()
+        if wii and self.archipelago.get():
+            self.log("Archipelago is ticked, but a real Wii can only play solo games. This makes a solo game.\n")
 
         def job():
             from randomizer import randomize

@@ -100,6 +100,8 @@ WHAT TO REPORT
 
 Please write it on the project's GitHub page, under Issues:
 https://github.com/raquisar159/spectrobes-origins-randomizer/issues
+Press "New issue" and choose "Real Wii report": it asks for everything below.
+You need a free GitHub account.
 
 When it works, say how far you got. When something goes wrong:
 

@@ -9,7 +9,7 @@ settings window on a PC; then the game is built and copied again.
 
 ## How it is made
 - `randomize.py --wii`, or the window's **Build for a real Wii**, makes the usual build with `keyboard_moves` off. It then writes
-  `output/randomizer/Wii SD card/`, whose two folders go to the top of the SD card.
+  `output/randomizer/Wii SD card/`, whose two folders go to the top of the SD card. With the window's Archipelago section ticked it still makes a solo game, and says so.
 - What the channel lists under "Randomizer" (`CHOICES`), and what each choice changes:
 
 | No. | Choice | Changed files | Our code | Skipped start screens |
