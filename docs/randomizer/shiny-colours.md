@@ -7,7 +7,7 @@ Tools: randomizer/new_colours.py, randomizer/rare_colours.py, research/textures.
 
 ## The colours
 - **Everyone: the opposite hue** (turned by 180 degrees: orange becomes blue), as light and as strong as before.
-- **Gorz, Gorgan and Gorberus (S024A/B/C): a gold tint**, because they are grey and turning does nothing: hue 42 degrees, saturation 0.6, lightness x 0.88, in HLS. It
+- **Gorz, Gorgan and Gorberus (S024A/B/C): a gold tint**, because they are grey and turning does nothing. Like metal: dark brown shadows to pale yellow lights, by how light a part is (`GOLD_STEPS`). It
   fades out as a part gets a colour of its own (none left from a chroma of 0.25, where max - min of R, G, B is counted from 0 to 1).
 
 ## How the game picks a colour

@@ -34,6 +34,7 @@ from research.layouts import u8_files
 
 COLOUR = 2                                       # the colour number of every new look; 1 is the disc's own second look
 GOLD = ("S024A", "S024B", "S024C")               # Gorz, Gorgan, Gorberus
+GOLD_STEPS = ((0, (40, 18, 0)), (0.2, (120, 70, 5)), (0.4, (205, 145, 20)), (0.6, (250, 205, 70)), (0.85, (255, 245, 185)), (1, (255, 252, 225)))
 NONE = ("S005A", "S005B", "S005C")               # Komainu's line: all six colour numbers are in use
 SPECIES = [f"S{n:03d}{form}" for n in range(29) if n not in (5, 15) for form in "ABC"] + [f"S{n:03d}C" for n in range(29, 34)]
 METALLIC = [f"S{n:03d}{form}" for n in (6, 9) for form in "ABC"]     # the disc has a "_MT" file for these, so the new one is "_CL"
@@ -62,12 +63,20 @@ def turned(r, g, b):
     return tuple(255 * v for v in colorsys.hls_to_rgb((h + 0.5) % 1, l, s))
 
 
+def metal(light):
+    """The step between GOLD_STEPS for this lightness (0-1): dark brown shadows, pale yellow lights."""
+    for (a, low), (b, high) in zip(GOLD_STEPS, GOLD_STEPS[1:]):
+        if light <= b:
+            return tuple(x + (y - x) * (light - a) / (b - a) for x, y in zip(low, high))
+    return GOLD_STEPS[-1][1]
+
+
 @functools.cache
 def golden(r, g, b):
     """Gold where it is grey, fading out to the opposite hue where a part has a colour of its own."""
     light = (max(r, g, b) + min(r, g, b)) / 510
     grey = max(0, 1 - (max(r, g, b) - min(r, g, b)) / 255 / 0.25)
-    return tuple(255 * a * grey + b * (1 - grey) for a, b in zip(colorsys.hls_to_rgb(42 / 360, light * 0.88, 0.6), turned(r, g, b)))
+    return tuple(a * grey + b * (1 - grey) for a, b in zip(metal(light), turned(r, g, b)))
 
 
 def painter(name):
