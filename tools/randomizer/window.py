@@ -1120,17 +1120,23 @@ class MergedList(tk.Toplevel):
 
 
 class PicksList(MergedList):
-    """The same for a "picks" option: a tick for each name, in lines of child, adult and evolved."""
+    """The same for a "picks" option: a tick for each name. Each line of Spectrobes has a row, in the order of the game's files,
+    with a column for child, adult and evolved; a place stays empty if that form isn't in the list."""
     def add_ticks(self, body):
         names = options.BY_NAME[self.label].choices
-        forms = PICKS_WIDTH // 2
-        tall = -(-len(names) // PICKS_WIDTH)        # lines in the left half; the right half has the rest
+        forms = len(options.FORMS)
+        lines = sorted({options.line_and_form(name)[0] for name in names})
+        tall = -(-len(lines) // 2)                  # lines in the left half; the right half has the rest
         self.ticks = {}
-        for i, name in enumerate(names):
-            line, form = divmod(i, forms)
+        for name in names:
+            line, form = options.line_and_form(name)
+            line = lines.index(line)
+            column = line // tall * forms + form
+            if not body.grid_slaves(FIRST_TICK, column):        # no heading over an empty column
+                ttk.Label(body, text=options.FORMS[form], font=("Segoe UI", 9, "bold")).grid(row=FIRST_TICK, column=column, sticky="w")
             self.ticks[name] = tk.BooleanVar(self)
             self.boxes[name] = ttk.Checkbutton(body, text=name, variable=self.ticks[name], command=self.tick)
-            self.boxes[name].grid(row=FIRST_TICK + line % tall, column=line // tall * forms + form, sticky="w",
+            self.boxes[name].grid(row=FIRST_TICK + 1 + line % tall, column=column, sticky="w",
                                   padx=px((0, 24 if form == forms - 1 and line < tall else 8)))
 
     def tick(self):

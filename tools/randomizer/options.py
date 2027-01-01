@@ -78,8 +78,16 @@ SHINY = tuple("""
     Zappi Zappira Zappizor  Totemo Totemoon Totegarda  Zora Bazora Yagizora  Aoi Aoba Aobasar
     Flamerax Mizusar Bombzar Scarazook Optoger""".split())
 DISC_COLOURS = tuple("""
-    Leo Leopuba Leozar  Ryza Rygazelle Rydrake  Tekkadorax Hikolossa Shakablad  Zuwakrid Daidongu Spikanor
-    Florami Shimadoros Butobasu  Gorberus Zappizor Totegarda  Yagizora""".split())
+    Tekkadorax  Hikolossa  Leo Leopuba Leozar  Ryza Rygazelle Rydrake  Shakablad  Zuwakrid  Daidongu  Spikanor
+    Florami  Shimadoros  Butobasu  Gorberus  Zappizor  Totegarda  Yagizora""".split())
+FORMS = ("Child", "Adult", "Evolved")
+CARD_ONLY = 5       # the last ones of SHINY: a line each, with only an evolved form
+
+
+def line_and_form(name):
+    """(the number of its line in the game's files, 0 child / 1 adult / 2 evolved) of a name in SHINY."""
+    at, lines = SHINY.index(name), (len(SHINY) - CARD_ONLY) // len(FORMS)
+    return divmod(at, len(FORMS)) if at < lines * len(FORMS) else (at - lines * (len(FORMS) - 1), 2)
 
 OPTIONS = [
     # ---- game: player options ----
