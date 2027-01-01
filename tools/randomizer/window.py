@@ -1048,6 +1048,7 @@ class MergedList(tk.Toplevel):
     it, and so does a click beside it; a tick doesn't, so that several can be set. window: the settings Window."""
     def __init__(self, window, label):
         super().__init__(window.root)
+        self.withdraw()                 # hidden until it has its place: -topmost forgets a move that Windows hasn't made yet
         self.window, self.label, self.boxes = window, label, {}
         self.overrideredirect(True)     # no title bar: a list, not a window
         body = ttk.Frame(self, padding=px(6), relief="solid", borderwidth=1)
@@ -1071,6 +1072,7 @@ class MergedList(tk.Toplevel):
             x, y = min(x, right - self.winfo_reqwidth()), max(min(y, bottom - self.winfo_reqheight()), self.winfo_vrooty())
         self.geometry(f"+{x}+{y}")
         self.attributes("-topmost", True)  # Windows knows no owner for a window without a title bar: transient() put it under the main one
+        self.deiconify()
         self.lift()
         self.grab_set()                 # clicks beside it come here too
         self.focus_set()
@@ -1146,6 +1148,7 @@ class WeightsDialog(tk.Toplevel):
     checks from the value being edited (None: this option doesn't change it)."""
     def __init__(self, parent, name, value, done, count=None):
         super().__init__(parent)
+        self.withdraw()         # hidden until it has its place, or it flashes up in the corner of the screen
         self.name, self.done, self.entries = name, done, []     # entries: (value, its slider's number as text)
         self.chances = []       # the "33%" label beside each slider
         o = options.BY_NAME[name]
@@ -1184,6 +1187,7 @@ class WeightsDialog(tk.Toplevel):
         self.bind("<Escape>", lambda _: self.destroy())
         theme.dress(self)
         self.geometry(f"+{parent.winfo_rootx() + px(60)}+{parent.winfo_rooty() + px(80)}")
+        self.deiconify()
         self.grab_set()
 
     def add_row(self, value, weight):
