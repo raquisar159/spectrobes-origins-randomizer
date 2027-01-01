@@ -761,6 +761,14 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x802AD2B4` | SaveSlot_Planet | planet shown on a save slot, from the saved area (StageTable +4; ships by their own list) | Ghidra | [area-warp.md](area-warp.md) |
 | `0x802BB6FC` | ModeManager_Get | returns the Mode_Manager (r13-0x12A0; Mode_Manager.cpp); vtable +0x2C = mode id active | Ghidra | [scripts.md](scripts.md) |
 | `0x802BB9D4` | ModeServer_RebuildEventFlags | rebuilds the per-event flags (`+0x48`) from the two event lists | Ghidra | [area-warp.md](area-warp.md) |
+| `0x802BE58C` | HomeMenu_Ctor | makes the HOME menu's object; starts with allowed = 0 | | [menus.md](menus.md) |
+| `0x802BE6F8` | site_HomeMenu_AllowedStart | `stb r4,0x3F1(r30)` in the constructor: allowed starts at 0; skip_boot.py stores r0 (3) instead, so HOME works without the strap warning | code + live | [menus.md](menus.md) |
+| `0x802BEA74` | HomeMenu_CheckAllowed | after a HOME press (button 0x2000): reads allowed, opens the menu only if it isn't 0 | | [menus.md](menus.md) |
+| `0x802BF428` | site_HomeMenu_ResetBranch | after the library has closed: picked 2 (Reset) asks for a restart. Too late to stop it: the picture is black by then | code + live | [menus.md](menus.md) |
+| `0x802C0050` | HomeMenu_SetAllowed | `(menu, 0 or 1)`: virtual +0x10; the one call found is in the strap warning, SceneStrap_Update | | [menus.md](menus.md) |
+| `0x802C0090` | HomeMenu_Create | makes the HOME menu's object once and keeps it in HomeMenu_Ptr | | [menus.md](menus.md) |
+| `0x802C00F4` | HomeMenu_Get | returns HomeMenu_Ptr | | [menus.md](menus.md) |
+| `0x802C0648` | HomeMenu_IsAllowed | `(menu)`: virtual +0x14 | | [menus.md](menus.md) |
 | `0x802D3510` | ItemBox_SetItem | set-up of the "Obtained: ..." box: name and picture of one ItemTable row | disassembly | [fossils.md](../randomizer/fossils.md) |
 | `0x802D3540` | ItemBox_NameCall | in ItemBox_SetItem: the call of String_Get for the item's name; owner_boxes.py hooks it to show our text | disassembly | [fossils.md](../randomizer/fossils.md) |
 | `0x802D3C1C` | ItemBox_Ctor | constructor of the item box window; its text field has room for 255 letters | disassembly | [fossils.md](../randomizer/fossils.md) |
@@ -865,6 +873,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x803C6ED4` | ModeChallenge_SetQuit | Mode_Challenge: sets Mode_Scratchpad byte +0x24 (challengeQuit) | | [scripts.md](scripts.md) |
 | `0x803C9974` | SceneStrap_Ctor | the Wii Remote strap warning, vtable 0x80663758 | | [menus.md](menus.md) |
 | `0x803C9AC0` | SceneStrap_Update | `(scene, server)`: shows the picture; once it has finished (picture +0x21) asks for scene 4 | | [menus.md](menus.md) |
+| `0x803C9B48` | SceneStrap_AllowHome | the strap warning allows the HOME menu here, once its picture has loaded and a short time has passed; skip_boot.py leaves the scene before that and allows it in HomeMenu_Ctor instead | | [menus.md](menus.md) |
 | `0x803C9B78` | SceneStrap_WaitBranch | stays in the strap scene until its picture has finished; skip_boot.py makes it a nop | | [menus.md](menus.md) |
 | `0x803C9BA4` | SceneStrap_NextScene | `li r4,4`: the scene after the strap warning; skip_boot.py makes it 12 (memory check) | | [menus.md](menus.md) |
 | `0x803C9C1C` | SceneStrap_Exit | hides the picture and marks it to be removed | | [menus.md](menus.md) |
@@ -912,6 +921,10 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x8044F038` | DigModels_Names | 372 bytes of Cave_NameFamily: the ends of the weapons' file names and the paths of made models (dig_models.NAMES) | | [fossils.md](../randomizer/fossils.md) |
 | `0x80467D6C` | KPADSetPosParam | (remote, f1 play radius, f2 sensitivity): how the pointer follows; written to the remote's record +0xB0, +0xB4 (0x8071A0D8 + 0x570 each) | disassembly + live | [button-controls.md](../randomizer/button-controls.md) |
 | `0x80469594` | KPAD_FollowPointer | inside the pointer's update: within the play radius it moves only (distance / radius)^4 of the way | disassembly | [button-controls.md](../randomizer/button-controls.md) |
+| `0x80484774` | HBM_Calc | the HOME menu library, one frame: state at +0x14 (2 first page, 13 question closing, 18 done), picked button at +0xB8 (1 Wii Menu, 2 Reset, -1 none) | code + live | [menus.md](menus.md) |
+| `0x80489744` | HBM_OnButton | the HOME menu library's handling of a click on one of its buttons | code + live | [menus.md](menus.md) |
+| `0x8048A83C` | patch_HomeMenu_ResetYes | end of "Yes" under Reset in the HOME menu library (li r0,1; stb r0,0x460(r29)); home_menu.py stores -1 at +0xB8 (picked button) instead, as "No" does | code + live | [menus.md](menus.md) |
+| `0x8048AC90` | HBM_GetPicked | the picked button (+0xB8) once state is 18, else -1 | code + live | [menus.md](menus.md) |
 | `0x804DCC18` | Cave_804DCC18 | 340 bytes, used by `randomizer/spot_checks.py` (first digs at random dig spots) | same scan | `gamedata.CODE_CAVES` |
 | `0x81761500` | ItemBoxes_Code | item boxes that wait their turn (itemboxes.py, heap block 0x81761500-0x81761700); in a build with other players' items: 12 32-bit numbers, then code whose first instruction is the word 0x80ADED60 | | [code-patches.md](code-patches.md) |
 
@@ -990,6 +1003,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x806505F0` | WheelSwitch_vtable | the wheel a child works in DOL_ISEKI (gimmick 9): hold A 5 s; +0x48: 1 = being worked, 2 = solved (opens door 10), 3 = turning back | read live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x80650A88` | LabTeam_Names | pointers to the names of the Lab team screen's 72 animations, the panes the pointer hits and its 68 panes; replaced by longer ones (team_bar.py): also 0x80650AC4, 0x80650BE4, 0x80650C14, 0x80650D24 | disassembly | [team-slots-longer-bar.md](../randomizer/team-slots-longer-bar.md) |
 | `0x80652A10` | ModeServer_vtbl | mode server vtable (`+0x20` add transition, `+0x24` one-shot event, `+0x28` held event) | Ghidra | [area-warp.md](area-warp.md) |
+| `0x80652D2C` | HomeMenu_VTable | the HOME menu object's virtual functions | | [menus.md](menus.md) |
 | `0x80657528` | PlanetMenu_RowJumps | jump table: planet number in the planet menu (0-6) -> PlanetTable row 5, 3, 4, 1, 0, 6, 2 | code + live | [menus.md](menus.md) |
 | `0x8065769C` | PlanetMenu_vtable | planet menu object: +8 open, +0xC is it open, +0x10 has it closed, +0x14 result | code + live | [menus.md](menus.md), `game_ram.PLANET_MENU_VT` |
 | `0x8065B2A8` | DatabaseCreatureRows | Database at save points, Spectrobes part: 102 u32, the creature row whose page each place opens (picture and unlocking: LabFormActorRows); moved with the species by evolution.database_patch | disassembly + live | [evolution.md](../randomizer/evolution.md) |
@@ -1093,6 +1107,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x80782C08` | TalkServer_Ptr | pointer to the TalkServer (r13-0x13F8); its partner map holds the talk records | Ghidra + live | [scripts.md](scripts.md) |
 | `0x80782C18` | PlayerServer_ptr | pointer to the PlayerServer (r13-0x13E8); its word +8 is Rallen's state: 1 on foot, 2 riding the Riding Spectrobe | live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x80782D60` | ModeServer_ptr | `r13-0x12A0`: pointer to the mode server (heap); what each active mode shows the player: `game_ram.SCREENS` | Ghidra | [area-warp.md](area-warp.md), `game_ram.MODE_SERVER_PTR` |
+| `0x80782DA8` | HomeMenu_Ptr | r13-0x1258: pointer to the HOME menu's object; +0x3F1 u8 allowed (0 = HOME ignored), +0x3E4 u8 open, +0x3E8 state (3 = on screen) | | [menus.md](menus.md) |
 | `0x807830BC` | PlanetMenu_ptr | `r13-0xF44`: pointer to the ship planet menu object: vtable, +8 u8 open, +0xC result (-1 = none), +0x10 the running menu (0 = closed) | code + live | [menus.md](menus.md), `game_ram.PLANET_MENU_PTR` |
 | `0x80783438` | LabLesson_ScreenPtr | r13-0xBC8: the cleaning screen, while the lesson runs | Ghidra + live | [controls-and-lab.md](controls-and-lab.md) |
 | `0x8079B800` | CameraView | camera view matrix, 3x4 floats | RAM search | [map-positions.md](map-positions.md), `game_ram.CAMERA_VIEW` |

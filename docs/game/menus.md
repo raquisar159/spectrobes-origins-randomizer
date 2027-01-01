@@ -91,9 +91,34 @@ next one (`SceneServer_Create`). Times are game time from the first picture, in 
 | 12 | "Checking Wii system memory..." | about 1.5 s | the same: it looks for the saves |
 | 14 | title, "Press A" | after about 41 s | after about 5 s |
 
-Every build (`skip_boot.py`; there is no option for it) changes two instructions of `SceneStrap_Update`:
+Every build (`skip_boot.py`; there is no option for it) changes two instructions of `SceneStrap_Update` (and one for the HOME menu, below):
 it doesn't wait for its picture (`0x803C9B78`), and asks for scene 12 instead of 4 (`0x803C9BA4`). The strap scene can't be
 left out itself: the server makes it when the game starts. (Not verified on a real Wii; its builds also offer the normal start screens, [real-wii.md](../randomizer/real-wii.md).)
+
+The strap warning also switches the HOME button on. As it is skipped, `skip_boot.py` allows HOME itself: see the next section.
+
+## HOME menu
+**HOME works in every build, as in the original game, but Reset does nothing.** Tried in Dolphin, with HOME pressed through the game's memory, not with a real button:
+
+| Where HOME is pressed | Original game | In a build |
+|---|---|---|
+| Strap warning | opens, closes | no such screen |
+| Start-up | not allowed before the strap warning | opens, closes; the title comes |
+| Title screen, walking, pause menu, a talk | opens, closes, the game goes on | the same |
+| Area load | opens, closes, the load ends | the same |
+| Reset, Yes | starts again, to the title | back to the HOME menu; the game goes on |
+| Wii Menu, Yes | black, stands still (this Dolphin has no Wii system menu to go back to) | the same |
+
+- **What allows it:** the menu's object (`0x80782DA8` points to it) has a byte "allowed" at +0x3F1, 0 at first. Each HOME press checks it (`0x802BEA74`). The only
+  code found that sets it is in the strap warning (`0x803C9B48`), a moment after its picture shows; `skip_boot.py` leaves that scene before.
+- **How a build allows it** (`skip_boot.py`): the menu's constructor stores r0 (3) instead of r4 (0) as the start value (`0x802BE6F8`), so HOME is allowed from the start.
+- **Why Reset is off** (`home_menu.py`): a restart reads the game's program from the disc again and Dolphin doesn't put the `<memory>` changes back: 457 of 472
+  were gone, while the changed files stayed (the title still said RANDOMIZER). So "Yes" does what "No" does (`0x8048A83C`). To start again, close
+  the game and open it. Its question still says "Reset the software?": the text is in the disc's `HBM` folder, which players don't unpack.
+- **Stopping the restart in the game's own code doesn't work** (`0x802BF428`): the menu library has faded out by then, so the game runs on behind a black picture.
+- **Dolphin's own Reset** (its Emulation menu) is a different thing and wasn't looked at.
+- **The hand reaches less far here** than in the game's own screens: about 0.8 (sideways) and 0.57 (up and down) of the way from the middle.
+- **Not tried:** a real button or keyboard key, sound, films, fights, the Lab, Archipelago games, HD textures, cheats.
 
 ## Title screen and save-file list
 - **Title screen** ("Press A"): factory screen 1, constructor `0x801C0A1C`, vtable `0x80641CD4`,

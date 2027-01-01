@@ -43,7 +43,14 @@ Fill the game's memory with random junk before the start, since a Wii's memory d
 untouched game hangs at a black screen. Played this way: the start, a new game to story step 1.4.0, fights, digs, area changes, the pause menu, saving to the "card" and loading.
 Dolphin's strict cache setting (`AccurateCPUCache`) is no use here: with it even the untouched game stops with an error.
 
+## The HOME button
+Worked out from the code and from tests in Dolphin ([menus.md](../game/menus.md), *HOME menu*); nobody has tried it on a Wii.
+- **HOME should open its menu with every choice.** Choices 1 and 3 skip the start screens, which would switch it off; the same patch switches it on.
+- **Reset should do nothing with choices 1 and 2** (back to the HOME menu): in Dolphin a restart loses our code. Choices 3 and 4 don't have that change, so there
+  Reset restarts; what the Riivolution channel does then isn't known.
+
 ## Only a real Wii can show
+- What the HOME menu and its two buttons do (the section above).
 - Reading speed. Files come from the SD card instead of the disc, so loads could take longer or films stutter.
 - Saving to a real SD card, and the Wii's own system software in general.
 - The processor's real caches, which Dolphin only imitates roughly.

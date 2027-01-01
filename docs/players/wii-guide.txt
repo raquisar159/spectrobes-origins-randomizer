@@ -67,7 +67,7 @@ THE TESTS, SMALLEST FIRST
 Stop at the first one that fails and report it. That one tells us the most.
 
   [ ] TEST 1    Randomizer: "Test 1 - start only"
-        Changes two instructions and no files. The strap warning and the
+        Changes three instructions and no files. The strap warning and the
         company logos should be gone: a short check of the Wii's memory, then
         the title screen. Don't start a game here. Turn the Wii off.
 
@@ -88,6 +88,9 @@ Stop at the first one that fails and report it. That one tells us the most.
       [ ] You save, at a save point (a circle of blue light on the ground). At
           "Overwrite the previously saved file?", choose YES ("No" is selected).
       [ ] You turn the Wii off, start again the same way, and load that save.
+      [ ] The HOME button opens its menu, at the title screen and while you
+          walk, and the game goes on after you close it.
+      [ ] In the HOME menu, Reset and then "Yes" only goes back to that menu.
 
       If TEST 3 doesn't get to the title screen, try "Normal start screens".
       It is the whole randomizer with the strap warning and the logos. Tell us
@@ -119,6 +122,9 @@ When it works, say how far you got. When something goes wrong:
 
 GOOD TO KNOW
 
+  - Reset in the HOME menu does nothing, on purpose: a restart could lose half
+    of the randomizer. To start again, turn the Wii off and start it the same
+    way as before.
   - Riivolution doesn't show the randomizer: the folder riivolution has to be at
     the top of the card, with spectrobes-randomizer-seed.xml in it, and the disc
     has to be the USA one.

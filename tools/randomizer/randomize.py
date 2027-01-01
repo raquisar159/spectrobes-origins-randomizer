@@ -78,6 +78,7 @@ Details (the features; not printed by --help):
                    (tools/randomizer/skip_tutorials.py, docs/randomizer/skip-tutorials.md). No randomness.
   start screens  - always skipped, no randomness: the game starts at the title, without the Wii Remote
                    warning and the logos (tools/randomizer/skip_boot.py, docs/game/menus.md).
+  HOME menu      - its Reset does nothing, always, no randomness (home_menu.py, docs/game/menus.md).
   evolving lesson - only starts with an Expansion Cube, always, no randomness (evolve_lesson.py).
   zone_blockers  - (--zone-blockers) four side doors open only with a new key
                    item (Doldogo Pass, Village Pass) once their planet's story is over (zone_blockers.py).
@@ -126,6 +127,7 @@ from randomizer.received_items import receive_items
 from randomizer.retry_keep import keep_items
 from randomizer.seed_mark import mark_build
 from randomizer.skip_boot import skip_boot_screens
+from randomizer.home_menu import safe_reset
 from randomizer.skip_tutorials import skip_tutorials
 from randomizer import names, options, progress, settings
 from randomizer.gamedata import MEMORY_PATCHES, OUT_FILES, PACKED, PROJECT, USER_DIR, ActorTable, LxmfDatabase, dolphin_exe, dolphin_user_dir, learn_rows, load_config, no_dolphin, own_dlls
@@ -296,6 +298,9 @@ def build(seed, with_area_enemies=False, neal_once=False, opts=None, ap=None, ro
     log = []
     skip_boot_screens(log)   # always on, no randomness
     spoiler += ["== start screens skipped"] + log + [""]
+    log = []
+    safe_reset(log)   # always on, no randomness
+    spoiler += ["== HOME menu"] + log + [""]
     log = []
     evolve_lesson_needs_cube(log)   # always on, no randomness
     spoiler += ["== evolving lesson"] + log + [""]

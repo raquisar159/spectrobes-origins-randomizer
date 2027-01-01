@@ -118,6 +118,8 @@ reason, don't switch to a newer version of the program halfway.
 
 GOOD TO KNOW
 
+  - Reset in the game's HOME menu does nothing, on purpose: a restart would lose
+    half of the randomizer. To start again, close the game and open it again.
   - The Tracker tab shows which places you can reach now, with maps.
     Lost? Tick "Show where the story goes next" there.
     In an Archipelago game a purple "?" marks a place somebody asked a hint for.
