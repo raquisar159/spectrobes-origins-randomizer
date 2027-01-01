@@ -3,7 +3,7 @@
 What it does:
   Checks that a game file is Spectrobes: Origins (USA, RXXE4Q) and that a Dolphin folder has both
   DolphinTool.exe and Dolphin.exe, saves the game file and DolphinTool.exe in config.json, then unpacks only the game folders the randomizer
-  reads (NEEDED, about 200 MB) into the game folder, using DolphinTool. The settings window
+  reads (NEEDED, about 260 MB) into the game folder, using DolphinTool. The settings window
   (window.py) runs this from its Setup screen; it can also run on its own.
 
 How to run (from the project folder):

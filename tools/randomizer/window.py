@@ -443,7 +443,7 @@ class Window:
             self.dolphin_var.set(s["dolphin_dir"])
             self.setup_frame.pack(fill="x", before=self.log_box)
             self.log("First, show the randomizer your copy of the game and your Dolphin folder.\n"
-                     "It unpacks the game files it needs (about 200 MB) once.\n")
+                     "It unpacks the game files it needs (about 260 MB) once.\n")
             if s["dolphin_dir"] and not s["dolphin_tool"]:      # set up before, but Dolphin.exe isn't there
                 self.log(f"{setup.dolphin_problem(s['dolphin_dir'])}\n")
 

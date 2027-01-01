@@ -24,6 +24,7 @@ You choose in the program's window:
 - **fossils:** which Spectrobe a dig spot gives
 - **evolutions:** what each child Spectrobe grows into
 - **passive skills:** the skill each adult and evolved Spectrobe has built in
+- **colours:** now and then a Spectrobe gets other colours than usual, from the game or made new
 - **the starting pair:** random, the game's own, or already evolved
 - **enemies:** other families in each area, in story fights, or across the whole game
 - **load zones:** which door leads where, within a planet or across planets
