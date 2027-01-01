@@ -31,6 +31,9 @@ is listed once under **Contributors**. **References** below cites each source an
 - **LLCOOLT**: Paper Cut, a Paper Mario: The Thousand-Year Door port with a randomizer
 - **KittyPBoxx** and **Sabata** (testing): GBAXG, a Pokémon warp randomizer
 
+## Official testers
+- **NAM_Inki** ([u/NAM_Inki](https://www.reddit.com/user/NAM_Inki/) on Reddit): the first test on a real Wii
+
 ## References
 | Reference | What we used it for | Contributors |
 |---|---|---|

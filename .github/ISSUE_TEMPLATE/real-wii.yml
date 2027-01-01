@@ -48,7 +48,7 @@ body:
     attributes:
       label: Randomizer version
       description: It is in the name of the zip you downloaded, after "Spectrobes-Randomizer".
-      placeholder: "0.23.0"
+      placeholder: "0.24.0"
     validations:
       required: true
   - type: input

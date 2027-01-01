@@ -5,7 +5,7 @@ A randomizer for the Wii game *Spectrobes: Origins* (USA version, game ID `RXXE4
 playthrough is different. Play alone, or with others through [Archipelago](https://archipelago.gg/).
 
 **Not tested yet:** the optional buttons for Xbox-type controllers. The keyboard keys do the same moves.
-Also not tested yet: playing on a real Wii ([guide for testers](docs/players/wii-guide.txt)). Save often, and please report problems under *Issues*.
+On a real Wii only the beginning of the game is tested: it runs ([guide for testers](docs/players/wii-guide.txt)). Save often, and please report problems under *Issues*.
 
 **No game files are included.** You need your own copy of the game.
 

@@ -93,7 +93,7 @@ next one (`SceneServer_Create`). Times are game time from the first picture, in 
 
 Every build (`skip_boot.py`; there is no option for it) changes two instructions of `SceneStrap_Update` (and one for the HOME menu, below):
 it doesn't wait for its picture (`0x803C9B78`), and asks for scene 12 instead of 4 (`0x803C9BA4`). The strap scene can't be
-left out itself: the server makes it when the game starts. (Not verified on a real Wii; its builds also offer the normal start screens, [real-wii.md](../randomizer/real-wii.md).)
+left out itself: the server makes it when the game starts. (It works on a real Wii too; its builds also offer the normal start screens, [real-wii.md](../randomizer/real-wii.md).)
 
 The strap warning also switches the HOME button on. As it is skipped, `skip_boot.py` allows HOME itself: see the next section.
 

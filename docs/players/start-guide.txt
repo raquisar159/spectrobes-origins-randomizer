@@ -8,8 +8,9 @@ One thing has not been tested yet: the optional buttons for Xbox-type
 controllers in the Keys tab. The keyboard keys do the same moves. Save often,
 and use more than one save slot.
 
-The button "Build for a real Wii" is for testers: nobody has tried that on a real
-Wii yet. REAL WII.txt explains it. Everything below is for playing in Dolphin.
+The button "Build for a real Wii" is for testers: on a real Wii only the beginning
+of the game is tested. REAL WII.txt explains it. Everything below is for playing
+in Dolphin.
 
 
 WHAT IS IN THIS FOLDER

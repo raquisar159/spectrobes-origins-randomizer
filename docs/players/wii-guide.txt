@@ -1,9 +1,10 @@
 SPECTROBES: ORIGINS RANDOMIZER ON A REAL WII - GUIDE FOR TESTERS
 
-NOBODY HAS TRIED THIS ON A REAL WII YET. It was made by reading how the
-Riivolution channel works, and tried in Dolphin, a Wii emulator, only. You are
-the first. Your game disc is never changed, and the game saves on the SD card,
-so your own save on the Wii stays as it is.
+ONLY THE BEGINNING IS TESTED ON A REAL WII. The three tests below worked there,
+and the game ran until after the first awakened Spectrobe. The rest was tried in
+Dolphin, a Wii emulator, only, so please tell us how far you get. Your game disc
+is never changed, and the game saves on the SD card, so your own save on the Wii
+stays as it is.
 
 
 WHAT YOU NEED

@@ -1,10 +1,10 @@
 # The randomizer on a real Wii
 
-The randomizer can make a folder for an SD card, which the Riivolution channel on a Wii reads. **It has been tried in Dolphin only, not on a real Wii yet.**
+The randomizer can make a folder for an SD card, which the Riivolution channel on a Wii reads. **On a real Wii only the beginning is tested:** all three tests of the guide worked, and the game ran until after the first awakening. The rest has been tried in Dolphin only.
 
 Tools: randomizer/wii_build.py, `randomize.py --wii` | See also: [the guide for testers](../players/wii-guide.txt), [code-patches.md](../game/code-patches.md), [menus.md](../game/menus.md)
 
-It is for solo games. Not there on a Wii: Archipelago, the live Tracker tab, the keyboard and Xbox moves, the shiny colours, and the HD textures. Options are changed in the
+It is for solo games. Not there on a Wii: Archipelago, the live Tracker tab, the keyboard and Xbox moves, the shiny colours (**Build for a real Wii** unticks them in the window), and the HD textures. Options are changed in the
 settings window on a PC; then the game is built and copied again.
 
 ## How it is made
@@ -44,8 +44,9 @@ untouched game hangs at a black screen. Played this way: the start, a new game t
 Dolphin's strict cache setting (`AccurateCPUCache`) is no use here: with it even the untouched game stops with an error.
 
 ## The HOME button
-Worked out from the code and from tests in Dolphin ([menus.md](../game/menus.md), *HOME menu*); nobody has tried it on a Wii.
-- **HOME should open its menu with every choice.** Choices 1 and 3 skip the start screens, which would switch it off; the same patch switches it on.
+Skipping the start screens switches the HOME button off, on a real Wii as in Dolphin. The patch below is worked out from the code and from tests in Dolphin
+([menus.md](../game/menus.md), *HOME menu*); it is not tested on a Wii.
+- **HOME should open its menu with every choice.** For choices 1 and 3, which skip the start screens, the same patch switches it on.
 - **Reset should do nothing with choices 1 and 2** (back to the HOME menu): in Dolphin a restart loses our code. Choices 3 and 4 don't have that change, so there
   Reset restarts; what the Riivolution channel does then isn't known.
 
@@ -54,6 +55,5 @@ Worked out from the code and from tests in Dolphin ([menus.md](../game/menus.md)
 - Reading speed. Files come from the SD card instead of the disc, so loads could take longer or films stutter.
 - Saving to a real SD card, and the Wii's own system software in general.
 - The processor's real caches, which Dolphin only imitates roughly.
-- The skipped start screens. Choice 2 is the way round them.
-- Whether anything the channel leaves in memory disturbs our code.
+- Whether anything the channel leaves in memory disturbs our code later in the game.
 - Other ways to load the patch: USB loaders, a Wii U's Wii mode, a Wii mini.
