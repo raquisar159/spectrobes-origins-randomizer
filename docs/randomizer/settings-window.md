@@ -65,6 +65,10 @@ How the program's window works, what a settings file looks like, how to add an o
 - **Columns:** each group puts its options in as many columns as fit the window's width, up to 4 (`Window.arrange`).
   It opens at 1150x900 or what the screen has room for (`opening_size`).
   The rows move once the size has stopped changing for 0.08 s, counted only while the window isn't busy drawing (`Window.pause`).
+- **The screen's scaling:** `theme.real_pixels` tells Windows that the program scales itself; otherwise Windows stretches a picture of it
+  and the words are soft. Letters follow by themselves, but every size in pixels must go through `theme.px()`. It uses the main screen's
+  scaling: on a second screen with another one, Windows still stretches. With little room (1920x1080 at 150%, 1366x768 at 100%) the
+  lowest buttons are cut off.
 - **Resizing draws only what changed** (`draw_only_changes`): Tk tells Windows to draw every widget again at each step. Without
   that, a step on the Randomizer tab takes about 8 ms, not 75-105.
 - **Moving waits for the screen** (`Window.moved`): for each step of a move, Windows works through every widget, hidden ones and other
@@ -158,6 +162,8 @@ The flag, the tick box (or drop-down) and the settings-file line come by themsel
   ([archipelago-world.md](../archipelago/archipelago-world.md)). `Randomizer.pyw` then runs `seed_file.py` instead of the window: errors are printed for the client, since a
   windowed program would stop with a box. It carries an empty file named after our Archipelago world's version, which the client looks for.
 - **The icon** (`icon.ico`: file, window and taskbar) is our own drawing, made by `python tools/randomizer/make_icon.py` (needs Pillow).
+  The taskbar shows 24 pixels at 100% scaling, 30 at 125%, and so on. `window.sharp_icon` loads that exact size: Tk's own pick is
+  another size, which the taskbar squeezes and blurs.
 - **Not in it:** the rest of the command line, and the research tools.
 
 ## A release

@@ -20,6 +20,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 
 from randomizer import hd_textures, setup
+from randomizer.theme import px
 
 TITLE = "HD textures"
 INTRO = ("Optional, and separate from the randomizer: makes the pictures of menus, people, Spectrobes, enemies and items sharper. It works "
@@ -60,30 +61,30 @@ class HdTab(ttk.Frame):
     """The tab itself. work: another hd_textures in tests."""
 
     def __init__(self, parent, work=hd_textures):
-        super().__init__(parent, padding=10)
+        super().__init__(parent, padding=px(10))
         self.work, self.process, self.stopping, self.q = work, None, False, queue.Queue()
-        ttk.Label(self, text=INTRO, wraplength=520, justify="left").pack(anchor="w", pady=(0, 8))
-        box = ttk.LabelFrame(self, text="Before you start", padding=8)
+        ttk.Label(self, text=INTRO, wraplength=px(520), justify="left").pack(anchor="w", pady=px((0, 8)))
+        box = ttk.LabelFrame(self, text="Before you start", padding=px(8))
         box.pack(fill="x")
         for title, text in FACTS:
             ttk.Label(box, text=title, font=("Segoe UI", 9, "bold")).pack(anchor="w")
-            ttk.Label(box, text=text, wraplength=500, justify="left").pack(anchor="w", pady=(0, 6))
+            ttk.Label(box, text=text, wraplength=px(500), justify="left").pack(anchor="w", pady=px((0, 6)))
         self.areas = tk.BooleanVar(self, False)
-        ttk.Checkbutton(self, text=AREAS, variable=self.areas).pack(anchor="w", pady=(8, 0))
-        ttk.Label(self, text=AREAS_FACT, wraplength=500, justify="left").pack(anchor="w", padx=(20, 0))
+        ttk.Checkbutton(self, text=AREAS, variable=self.areas).pack(anchor="w", pady=px((8, 0)))
+        ttk.Label(self, text=AREAS_FACT, wraplength=px(500), justify="left").pack(anchor="w", padx=px((20, 0)))
         self.sharper = tk.BooleanVar(self, True)
-        ttk.Checkbutton(self, text=SHARPER, variable=self.sharper).pack(anchor="w", pady=(8, 4))
+        ttk.Checkbutton(self, text=SHARPER, variable=self.sharper).pack(anchor="w", pady=px((8, 4)))
         row = ttk.Frame(self)
-        row.pack(fill="x", pady=(4, 6))
+        row.pack(fill="x", pady=px((4, 6)))
         self.make_button = ttk.Button(row, text="Make HD textures...", command=self.make)
         self.stop_button = ttk.Button(row, text="Stop", command=self.stop)
         self.remove_button = ttk.Button(row, text="Remove from Dolphin", command=self.remove)
         for b in (self.make_button, self.stop_button, self.remove_button):
-            b.pack(side="left", padx=(0, 4))
+            b.pack(side="left", padx=px((0, 4)))
         self.bar = ttk.Progressbar(self, maximum=1000)
         self.bar.pack(fill="x")
         self.left = ttk.Label(self)
-        self.left.pack(anchor="w", pady=(2, 4))
+        self.left.pack(anchor="w", pady=px((2, 4)))
         self.log_box = tk.Text(self, height=5, wrap="word", state="disabled")
         self.log_box.pack(fill="both", expand=True)
         self.bind("<Map>", lambda _: self.show())

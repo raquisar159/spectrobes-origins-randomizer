@@ -879,6 +879,7 @@ renamed, data gets a label, sites a comment). The HTML comment under each headin
 | `0x803D2350` | Play_Release | asks the game to let the player act again (request 2, done by 0x803D20B0); an item box does it when it closes; called by declined_fossil.py when no box comes | disassembly + live | [archipelago.md](../archipelago/archipelago.md) |
 | `0x803D2850` | ModeReload_Update | Reload mode (0x26): opens the load screen, then AreaChange_FromSaveObj2 | | [archipelago-death-link.md](../archipelago/archipelago-death-link.md) |
 | `0x803D2A70` | AreaChange_FromSaveObj2 | same, entrance from vtbl +0x6C, held event | Ghidra | [area-warp.md](area-warp.md) |
+| `0x803D3000` | CodeSplit_GameLibrary | not a function: rounded line between the game's own code (below) and the SDK and library code (above), placed by where source file names and SDK version texts are used | main.dol (inferred) | |
 | `0x803D3E34` | OSInit | SDK start-up; picks the heap end (we patch 10 instructions at `0x803D3FB0`) | Ghidra, start checked live | [code-patches.md](code-patches.md) |
 | `0x803D3ED8` | OSInit_ReadBi2 | where OSInit reads the disc's settings: 0x8175F88C (debug switch) and 0x8175F8A4 (controller setting); solo builds write nothing in 0x8175F880-0x8175F8C0 | main.dol | [code-patches.md](code-patches.md) |
 | `0x803D5370` | OSSetMEM1ArenaHi | SDK: sets the heap end | Ghidra | [code-patches.md](code-patches.md) |

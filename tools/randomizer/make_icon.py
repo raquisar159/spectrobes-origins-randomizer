@@ -16,7 +16,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageOps
 
 ICON = Path(__file__).with_name("icon.ico")
-SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
+SIZES = (16, 20, 24, 30, 32, 36, 40, 42, 48, 64, 128, 256)     # 24, 30, 36, 42, 48: the taskbar at 100% to 200% scaling
 FINE = 8                                    # drawn this many times larger, then made smaller: smooth edges
 EDGE = (142, 112, 232)                      # the die's rounded edges, between its faces
 SHELL, SHADE, SPOT = (250, 202, 98), (92, 48, 30), (110, 215, 255)

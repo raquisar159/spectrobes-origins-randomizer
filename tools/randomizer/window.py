@@ -43,6 +43,7 @@ from randomizer import check_count, gamedata, item_doors, options, settings, set
 from randomizer.hd_tab import HdTab
 from randomizer.keys_tab import KeysTab
 from randomizer.still_picture import StillPicture, held, next_picture
+from randomizer.theme import px
 from randomizer.tracker_tab import TrackerTab
 
 REMEMBER = gamedata.USER_DIR / "output" / "settings.yaml"
@@ -57,6 +58,7 @@ LET_GO = 30                         # ms between two looks whether the mouse sti
 TYPED_PAUSE = 1000                  # ms after the last key: a number box shows what counts (number_box)
 PAUSE_TICK = 20                     # ms: that pause is counted in ticks (Window.pause)
 CLASS_STYLE, REDRAW_ALL = -26, 0x3  # Windows' GCL_STYLE and CS_HREDRAW | CS_VREDRAW (draw_only_changes)
+BIG_ICON, TASKBAR_ICON = -14, 24      # Windows' GCL_HICON; the taskbar's icon in pixels at 100% scaling (sharp_icon)
 GROUP_PADDING, COLUMN_GAP, MAX_COLUMNS = 6, 20, 4     # the option groups (Window.arrange)
 TITLE = "Spectrobes: Origins Randomizer"
 
@@ -93,12 +95,12 @@ class Window:
         self.archipelago = tk.BooleanVar(value=True)    # the Archipelago section's tick box
         self.name = tk.StringVar(value=NAME)            # the player's name in an Archipelago game
         root.title(TITLE)
-        root.minsize(560, 480)
+        root.minsize(px(560), px(480))
         root.report_callback_exception = self.show_error
         self.saved = self.load_remembered()
         book = ttk.Notebook(root)
         book.pack(fill="both", expand=True)
-        outer = ttk.Frame(book, padding=10)
+        outer = ttk.Frame(book, padding=px(10))
         book.add(outer, text="Randomizer")
         self.tracker = TrackerTab(book, busy=lambda: self.busy)
         book.add(self.tracker, text="Tracker")
@@ -106,18 +108,19 @@ class Window:
         book.add(self.keys, text="Keys")
         self.hd = HdTab(book)
         book.add(self.hd, text="HD textures")
-        self.setup_frame = ttk.LabelFrame(outer, text="Setup: your game and Dolphin", padding=8)
+        self.setup_frame = ttk.LabelFrame(outer, text="Setup: your game and Dolphin", padding=px(8))
         self.main_frame = ttk.Frame(outer)
         self.build_setup(self.setup_frame)
         self.build_main(self.main_frame)
         self.log_box = tk.Text(outer, height=10, wrap="word", state="disabled")
-        self.log_box.pack(side="bottom", fill="both", expand=True, pady=(8, 0))
+        self.log_box.pack(side="bottom", fill="both", expand=True, pady=px((8, 0)))
         self.dark = tk.BooleanVar(value=theme.load(REMEMBER.with_name(LOOK)))
-        ttk.Checkbutton(root, text="Dark mode", variable=self.dark, command=self.switch_look).place(relx=1, x=-8, y=2, anchor="ne")
+        ttk.Checkbutton(root, text="Dark mode", variable=self.dark, command=self.switch_look).place(relx=1, x=-px(8), y=px(2), anchor="ne")
         self.show_screen()
         theme.apply(root, self.dark.get())
         root.update_idletasks()         # the finished window opens; draw_only_changes() needs it open
         draw_only_changes(root)
+        sharp_icon(root)
         self.still = StillPicture(root, book)
         self.place = self.place_now()
         root.bind("<Configure>", self.moved, add="+")
@@ -204,7 +207,7 @@ class Window:
                 summary.config(text=weights_text(name, value))
             (summary if is_weighted else control).pack(side="left")
             if is_weighted or name not in options.NO_WEIGHTS and options.BY_NAME[name].kind in ("bool", "choice", "range"):
-                link.pack(side="left", padx=8)
+                link.pack(side="left", padx=px(8))
         self.refresh()
 
     def only_one(self, name):
@@ -244,7 +247,7 @@ class Window:
         self.grey_out()
         self.shown = [key for key in self.lines if self.visible(key)]
         if self.archipelago.get():
-            self.archipelago_rows.grid(row=98, column=0, columnspan=MAX_COLUMNS, sticky="w", pady=(4, 0))
+            self.archipelago_rows.grid(row=98, column=0, columnspan=MAX_COLUMNS, sticky="w", pady=px((4, 0)))
         else:
             self.archipelago_rows.grid_forget()
         self.arrange()
@@ -337,7 +340,7 @@ class Window:
             groups.setdefault(line.master, []).append(line)
         for group, lines in groups.items():
             shown = [self.lines[key] for key in self.shown if self.lines[key].master is group]
-            room = group.winfo_width() - 2 * GROUP_PADDING - 4
+            room = group.winfo_width() - 2 * px(GROUP_PADDING) - px(4)
             tall = next(tall for n in range(MAX_COLUMNS, 0, -1)
                         if (tall := -(-len(shown) // n)) and columns_width(shown, tall) <= room or n == 1)
             if self.placed.get(group) == (shown, tall):
@@ -347,13 +350,13 @@ class Window:
                 if line not in shown:
                     line.grid_forget()
             for i, line in enumerate(shown):
-                line.grid(row=i % tall, column=i // tall, sticky="w", padx=(0, COLUMN_GAP))
-        room = self.archipelago_rows.master.winfo_width() - 2 * GROUP_PADDING - 4
-        beside = self.name_row.winfo_reqwidth() + self.shared_row.winfo_reqwidth() + 4 <= room
+                line.grid(row=i % tall, column=i // tall, sticky="w", padx=px((0, COLUMN_GAP)))
+        room = self.archipelago_rows.master.winfo_width() - 2 * px(GROUP_PADDING) - px(4)
+        beside = self.name_row.winfo_reqwidth() + self.shared_row.winfo_reqwidth() + px(4) <= room
         if self.placed.get(self.shared_row) != beside:
             self.placed[self.shared_row] = beside
             self.shared_row.grid(row=0 if beside else 1, column=1 if beside else 0, sticky="w",
-                                 padx=(4 if beside else 0, 0), pady=(0 if beside else 4, 0))
+                                 padx=px((4 if beside else 0, 0)), pady=px((0 if beside else 4, 0)))
 
     def check_text(self, **instead):
         """How many checks these settings give; instead: values to use for some options (the weights editor's)."""
@@ -405,17 +408,17 @@ class Window:
         self.game_var, self.dolphin_var = tk.StringVar(), tk.StringVar()
         ttk.Label(f, text="Game file (Spectrobes: Origins USA, .rvz or .iso):").grid(row=0, column=0, sticky="w")
         ttk.Entry(f, textvariable=self.game_var, width=60).grid(row=1, column=0, sticky="we")
-        ttk.Button(f, text="Browse...", command=lambda: self.pick_file(self.game_var)).grid(row=1, column=1, padx=4)
-        ttk.Label(f, text="Dolphin folder (the one with Dolphin.exe):").grid(row=2, column=0, sticky="w", pady=(6, 0))
+        ttk.Button(f, text="Browse...", command=lambda: self.pick_file(self.game_var)).grid(row=1, column=1, padx=px(4))
+        ttk.Label(f, text="Dolphin folder (the one with Dolphin.exe):").grid(row=2, column=0, sticky="w", pady=px((6, 0)))
         ttk.Entry(f, textvariable=self.dolphin_var, width=60).grid(row=3, column=0, sticky="we")
-        ttk.Button(f, text="Browse...", command=lambda: self.pick_folder(self.dolphin_var)).grid(row=3, column=1, padx=4)
-        ttk.Label(f, text="Archipelago folder (optional, for the button that opens its client):").grid(row=4, column=0, sticky="w", pady=(6, 0))
+        ttk.Button(f, text="Browse...", command=lambda: self.pick_folder(self.dolphin_var)).grid(row=3, column=1, padx=px(4))
+        ttk.Label(f, text="Archipelago folder (optional, for the button that opens its client):").grid(row=4, column=0, sticky="w", pady=px((6, 0)))
         self.archipelago_dir = tk.StringVar()
         ttk.Entry(f, textvariable=self.archipelago_dir, width=60).grid(row=5, column=0, sticky="we")
         ttk.Button(f, text="Browse...", command=lambda: self.pick_folder(self.archipelago_dir, f"Archipelago folder (with {setup.LAUNCHER})")
-                   ).grid(row=5, column=1, padx=4)
+                   ).grid(row=5, column=1, padx=px(4))
         self.setup_button = ttk.Button(f, text="Set up", command=self.do_setup)
-        self.setup_button.grid(row=6, column=0, sticky="w", pady=(8, 0))
+        self.setup_button.grid(row=6, column=0, sticky="w", pady=px((8, 0)))
         f.columnconfigure(0, weight=1)
 
     def build_main(self, f):
@@ -423,14 +426,14 @@ class Window:
         top.pack(fill="x")
         ttk.Label(top, text="Seed:").pack(side="left")
         self.vars["seed"] = tk.StringVar()
-        ttk.Entry(top, textvariable=self.vars["seed"], width=12).pack(side="left", padx=4)
+        ttk.Entry(top, textvariable=self.vars["seed"], width=12).pack(side="left", padx=px(4))
         ttk.Button(top, text="\U0001F3B2 Roll", command=self.roll).pack(side="left")
         self.seed_note = ttk.Label(top, text="")
-        self.seed_note.pack(side="left", padx=8)
+        self.seed_note.pack(side="left", padx=px(8))
 
-        boxes = {title: ttk.LabelFrame(f, text=title, padding=GROUP_PADDING) for title in options.SECTIONS}
+        boxes = {title: ttk.LabelFrame(f, text=title, padding=px(GROUP_PADDING)) for title in options.SECTIONS}
         for box in boxes.values():
-            box.pack(fill="x", pady=(8, 0))
+            box.pack(fill="x", pady=px((8, 0)))
         multiworld = boxes["Archipelago"]
         multiworld.config(labelwidget=ttk.Checkbutton(multiworld, text="Archipelago", variable=self.archipelago, command=self.refresh))
         self.archipelago_rows = ttk.Frame(multiworld)       # name_row and shared_row: arrange() puts them beside or below each other
@@ -439,22 +442,22 @@ class Window:
         ttk.Label(self.name_row, text="Your name:").pack(side="left")
         fits = self.root.register(lambda text: len(text) <= settings.NAME_LENGTH)
         self.name_box = ttk.Entry(self.name_row, textvariable=self.name, width=18, validate="key", validatecommand=(fits, "%P"))
-        self.name_box.pack(side="left", padx=(4, 16))
+        self.name_box.pack(side="left", padx=px((4, 16)))
         Tooltip(self.name_box, f"What the other players see. Saved in your .yaml; everyone needs a different one, up to {settings.NAME_LENGTH} characters. "
                                "Type the same name in the client when it asks for your slot name.")
         self.save_button = ttk.Button(self.name_row, text="Save .yaml...", command=self.save_file)
-        self.save_button.pack(side="left", padx=(0, 4))
+        self.save_button.pack(side="left", padx=px((0, 4)))
         Tooltip(self.save_button, "Makes the file Archipelago needs from you: your name and every option in this window. "
                                   "Whoever makes the shared game needs it.")
         self.load_button = ttk.Button(self.name_row, text="Load .yaml...", command=self.load_file)
-        self.load_button.pack(side="left", padx=(0, 4))
+        self.load_button.pack(side="left", padx=px((0, 4)))
         Tooltip(self.load_button, "Fills this window in from a saved .yaml: the name and every option.")
         self.client_button = ttk.Button(self.name_row, text="Open the Archipelago client", command=self.open_client)
-        self.client_button.pack(side="left", padx=(0, 4))
+        self.client_button.pack(side="left", padx=px((0, 4)))
         Tooltip(self.client_button, "Connects your game to the others, when the game runs already.")
         self.shared_row = ttk.Frame(self.archipelago_rows)
         self.make_button = ttk.Button(self.shared_row, text="Make the shared game...", command=self.make_shared)
-        self.make_button.pack(side="left", padx=(0, 4))
+        self.make_button.pack(side="left", padx=px((0, 4)))
         Tooltip(self.make_button, "For whoever hosts. Has Archipelago make one game out of every player's .yaml: put them all in one folder, or in "
                                   "folders inside it. You get the zip for the server, and your own file for \"Play the shared game\". Uses your saved "
                                   ".yaml, not what this window shows now.")
@@ -465,8 +468,8 @@ class Window:
         ttk.Frame(multiworld, width=1, height=1).grid(row=99)      # keeps the box small, not its old size, once it is empty
         self.adv_shown = tk.BooleanVar(value=False)
         ttk.Checkbutton(f, text="Show advanced (test aids)", variable=self.adv_shown,
-                        command=self.toggle_advanced).pack(anchor="w", pady=(6, 0))
-        self.advanced = ttk.Frame(f, padding=(16, 0))
+                        command=self.toggle_advanced).pack(anchor="w", pady=px((6, 0)))
+        self.advanced = ttk.Frame(f, padding=px((16, 0)))
         lines = {}
         rows = [(boxes[title], options.BY_NAME[name]) for title, names in options.SECTIONS.items() for name in names]
         rows += [(self.advanced, o) for o in options.OPTIONS if o.group == "test" and o.window]
@@ -482,7 +485,7 @@ class Window:
         for widget in {line.master for line in lines.values()} | set(lines.values()):
             widget.bind("<Configure>", self.arrange_soon, add="+")
         self.after_adv = ttk.Frame(f)
-        self.after_adv.pack(fill="x", pady=(8, 0))
+        self.after_adv.pack(fill="x", pady=px((8, 0)))
         buttons = ttk.Frame(self.after_adv)
         buttons.pack(fill="x")
         self.action_buttons = [
@@ -490,9 +493,9 @@ class Window:
         ]
         self.action_buttons[0].pack(side="left")
         self.count_label = ttk.Label(buttons, font=("Segoe UI", 11))
-        self.count_label.pack(side="left", padx=12)
+        self.count_label.pack(side="left", padx=px(12))
         only = ttk.Frame(self.after_adv)
-        only.pack(fill="x", pady=(6, 0))
+        only.pack(fill="x", pady=px((6, 0)))
         self.action_buttons += [
             ttk.Button(only, text="Build", command=lambda: self.start_build()),
             ttk.Button(only, text="Build + install in Dolphin", command=lambda: self.start_build(install=True)),
@@ -501,13 +504,13 @@ class Window:
         Tooltip(self.action_buttons[-1], "Makes a folder for an SD card, for the Riivolution channel on a real Wii, and opens it. Not tested on a real Wii "
                                          "yet. Solo games only; keys can't do the swings there.")
         for b in self.action_buttons[1:]:
-            b.pack(side="left", padx=(0, 4))
+            b.pack(side="left", padx=px((0, 4)))
         more = ttk.Frame(self.after_adv)
-        more.pack(fill="x", pady=(4, 0))
+        more.pack(fill="x", pady=px((4, 0)))
         for text, cmd in (("Uninstall from Dolphin", self.uninstall), ("Open output folder", self.open_output),
                           ("Reset to standard", self.reset),
                           ("Setup...", self.reopen_setup)):
-            ttk.Button(more, text=text, command=cmd).pack(side="left", padx=(0, 4))
+            ttk.Button(more, text=text, command=cmd).pack(side="left", padx=px((0, 4)))
         self.set_values(self.saved)
         for name, var in self.vars.items():
             var.trace_add("write", lambda *_: self.refresh())
@@ -519,7 +522,7 @@ class Window:
         self.merged_vars[label] = tk.StringVar()
         ttk.Label(line, text=label + ":").pack(side="left")
         box = ttk.Combobox(line, textvariable=self.merged_vars[label], state="readonly", width=17)
-        box.pack(side="left", padx=4)
+        box.pack(side="left", padx=px(4))
         for event in ("<Button-1>", "<Down>", "<space>"):
             box.bind(event, lambda _: self.show_merged(label))
         self.merged_boxes[label] = box
@@ -537,19 +540,19 @@ class Window:
             ttk.Label(w, text=o.label + ":").pack(side="left")
             labels = list(o.labels.values())
             ttk.Combobox(w, textvariable=var, values=labels, state="readonly",
-                         width=max(map(len, labels)) + 2).pack(side="left", padx=4)
+                         width=max(map(len, labels)) + 2).pack(side="left", padx=px(4))
         elif o.kind == "range":    # a slider with its number beside it
             var = tk.StringVar()
             w = ttk.Frame(parent)
             ttk.Label(w, text=o.label + ":").pack(side="left")
-            tk.Scale(w, variable=var, from_=o.low, to=o.high, orient="horizontal", length=220,
-                     showvalue=False).pack(side="left", padx=4)
+            tk.Scale(w, variable=var, from_=o.low, to=o.high, orient="horizontal", width=px(15), sliderlength=px(30), length=px(220),
+                     showvalue=False).pack(side="left", padx=px(4))
             number_box(w, var, o.low, o.high).pack(side="left")
         else:
             var = tk.StringVar()
             w = ttk.Frame(parent)
             ttk.Label(w, text=o.label + ":").pack(side="left")
-            ttk.Entry(w, textvariable=var, width=8).pack(side="left", padx=4)
+            ttk.Entry(w, textvariable=var, width=8).pack(side="left", padx=px(4))
         summary = ttk.Label(parent)
         link = ttk.Label(parent, style="Link.TLabel", text="weights...", cursor="hand2")
         link.bind("<Button-1>", lambda _: self.edit_weights(o.name))
@@ -864,6 +867,23 @@ def draw_only_changes(root):
         user32.SetClassLongPtrW(window, CLASS_STYLE, style & ~REDRAW_ALL)
 
 
+def sharp_icon(root):
+    """Give the taskbar the icon in exactly its own size. Tk takes the one for Alt+Tab and the like (40 pixels at
+    125% scaling, 32 at 100%), and the taskbar's squeezing it (to 30 or 24) blurs it."""
+    if sys.platform != "win32":
+        return
+    user32 = ctypes.WinDLL("user32")        # an own copy, so these types change nothing for others
+    pointer, number = ctypes.c_void_p, ctypes.c_int
+    user32.GetParent.restype, user32.GetParent.argtypes = pointer, [pointer]
+    user32.LoadImageW.restype = pointer
+    user32.LoadImageW.argtypes = [pointer, ctypes.c_wchar_p, ctypes.c_uint, number, number, ctypes.c_uint]
+    user32.SetClassLongPtrW.restype, user32.SetClassLongPtrW.argtypes = ctypes.c_size_t, [pointer, number, pointer]
+    size = px(TASKBAR_ICON)
+    icon = user32.LoadImageW(None, str(ICON), 1, size, size, 0x10)      # 1: an icon; 0x10: from a file
+    if icon:                                # else Tk's stays
+        user32.SetClassLongPtrW(user32.GetParent(root.winfo_id()), BIG_ICON, icon)
+
+
 def number_box(parent, var, low, high):
     """A slider's number, which can be typed too. var: the slider's. What is typed counts at once, kept between low and high."""
     typed = tk.StringVar(value=var.get())
@@ -909,7 +929,7 @@ def columns_width(rows, tall):
     widths = [row.winfo_reqwidth() for row in rows]
     if any(w <= 1 for w in widths):
         return float("inf")
-    return sum(max(widths[i:i + tall]) + COLUMN_GAP for i in range(0, len(widths), tall))
+    return sum(max(widths[i:i + tall]) + px(COLUMN_GAP) for i in range(0, len(widths), tall))
 
 
 def value_text(name, value):
@@ -949,14 +969,14 @@ class MergedList(tk.Toplevel):
         super().__init__(window.root)
         self.window, self.names, self.boxes = window, options.MERGED[label][0], {}
         self.overrideredirect(True)     # no title bar: a list, not a window
-        body = ttk.Frame(self, padding=6, relief="solid", borderwidth=1)
+        body = ttk.Frame(self, padding=px(6), relief="solid", borderwidth=1)
         body.pack(fill="both", expand=True)
         self.whole = {}
         for row, (text, on) in enumerate((("All", True), ("None", False))):
             self.whole[text] = ttk.Radiobutton(body, text=text, value=text, variable=window.merged_vars[label],
                                                command=lambda on=on: self.choose(label, on))
             self.whole[text].grid(row=row, column=0, sticky="w")
-        ttk.Separator(body).grid(row=2, column=0, columnspan=2, sticky="ew", pady=4)
+        ttk.Separator(body).grid(row=2, column=0, columnspan=2, sticky="ew", pady=px(4))
         for row, name in enumerate(self.names, FIRST_TICK):
             o = options.BY_NAME[name]
             box = ttk.Checkbutton(body, text=o.label, variable=window.vars[name])
@@ -999,7 +1019,7 @@ class MergedList(tk.Toplevel):
             box.config(state="disabled" if name in self.window.why or weights else "normal")
             if weights:
                 summary.config(text=weights_text(name, weights))
-                summary.grid(row=row, column=1, sticky="w", padx=(8, 0))
+                summary.grid(row=row, column=1, sticky="w", padx=px((8, 0)))
             else:
                 summary.grid_remove()
 
@@ -1020,11 +1040,11 @@ class WeightsDialog(tk.Toplevel):
         self.title("Weights")
         self.transient(parent)
         self.resizable(False, False)
-        body = ttk.Frame(self, padding=10)
+        body = ttk.Frame(self, padding=px(10))
         body.pack(fill="both", expand=True)
         ttk.Label(body, text=o.label, font=("Segoe UI", 10, "bold")).pack(anchor="w")
         ttk.Label(body, text="The seed picks one value. A value with weight 50 comes up twice as often as one with 25; "
-                             "0 = never.", wraplength=380, justify="left").pack(anchor="w", pady=(0, 6))
+                             "0 = never.", wraplength=px(380), justify="left").pack(anchor="w", pady=px((0, 6)))
         self.count, self.count_label = count, ttk.Label(body)
         self.rows = ttk.Frame(body)
         self.rows.pack(fill="x")
@@ -1036,33 +1056,33 @@ class WeightsDialog(tk.Toplevel):
             self.add_row(v, given.get(v, 0))
         if o.kind not in ("bool", "choice"):
             more = ttk.Frame(body)
-            more.pack(fill="x", pady=(6, 0))
+            more.pack(fill="x", pady=px((6, 0)))
             self.new = tk.StringVar()
             ttk.Entry(more, textvariable=self.new, width=20).pack(side="left")
-            ttk.Button(more, text="Add value", command=self.add_value).pack(side="left", padx=4)
+            ttk.Button(more, text="Add value", command=self.add_value).pack(side="left", padx=px(4))
             if o.kind == "range":
                 ttk.Label(body, text=f"A number from {o.low} to {o.high}, or e.g. random-range-10-30.").pack(anchor="w")
         if count:
-            self.count_label.pack(anchor="w", pady=(6, 0))
+            self.count_label.pack(anchor="w", pady=px((6, 0)))
         buttons = ttk.Frame(body)
-        buttons.pack(fill="x", pady=(10, 0))
+        buttons.pack(fill="x", pady=px((10, 0)))
         ttk.Button(buttons, text="OK", command=self.ok).pack(side="left")
-        ttk.Button(buttons, text="Use one value", command=self.one_value).pack(side="left", padx=4)
+        ttk.Button(buttons, text="Use one value", command=self.one_value).pack(side="left", padx=px(4))
         ttk.Button(buttons, text="Cancel", command=self.destroy).pack(side="left")
         self.bind("<Escape>", lambda _: self.destroy())
         theme.dress(self)
-        self.geometry(f"+{parent.winfo_rootx() + 60}+{parent.winfo_rooty() + 80}")
+        self.geometry(f"+{parent.winfo_rootx() + px(60)}+{parent.winfo_rooty() + px(80)}")
         self.grab_set()
 
     def add_row(self, value, weight):
         n = len(self.entries)
         var = tk.StringVar(value=str(weight))
-        ttk.Label(self.rows, text=value_text(self.name, value)).grid(row=n, column=0, sticky="w", padx=(0, 12))
-        tk.Scale(self.rows, variable=var, from_=0, to=self.top, orient="horizontal", length=200,
-                 showvalue=False).grid(row=n, column=1, pady=1)
-        number_box(self.rows, var, 0, self.top).grid(row=n, column=2, padx=(6, 0))
+        ttk.Label(self.rows, text=value_text(self.name, value)).grid(row=n, column=0, sticky="w", padx=px((0, 12)))
+        tk.Scale(self.rows, variable=var, from_=0, to=self.top, orient="horizontal", width=px(15), sliderlength=px(30), length=px(200),
+                 showvalue=False).grid(row=n, column=1, pady=px(1))
+        number_box(self.rows, var, 0, self.top).grid(row=n, column=2, padx=px((6, 0)))
         chance = ttk.Label(self.rows, width=7)
-        chance.grid(row=n, column=3, padx=(6, 0))
+        chance.grid(row=n, column=3, padx=px((6, 0)))
         self.entries.append((value, var))
         self.chances.append(chance)
         var.trace_add("write", lambda *_: self.show_chances())
@@ -1140,13 +1160,13 @@ class Tooltip:
     def show(self, _=None):
         if self.tip:
             return
-        x, y = self.widget.winfo_rootx() + 20, self.under.winfo_rooty() + self.under.winfo_height() + 2
+        x, y = self.widget.winfo_rootx() + px(20), self.under.winfo_rooty() + self.under.winfo_height() + px(2)
         self.tip = tk.Toplevel(self.widget)
         self.tip.wm_overrideredirect(True)
         self.tip.wm_geometry(f"+{x}+{y}")
         tk.Label(self.tip, text=self.text() if callable(self.text) else self.text, background=theme.color("tip"),
                  foreground=theme.color("tip text"), relief="solid", borderwidth=1,
-                 wraplength=420, justify="left").pack()
+                 wraplength=px(420), justify="left").pack()
         self.tip.after(100, self.watch)
 
     def hide(self, _=None):
@@ -1157,13 +1177,14 @@ class Tooltip:
 
 def opening_size(screen_width, screen_height):
     """The window's first size: wide enough for columns, so every option and button fits the height (one column needs 1,135)."""
-    return f"{min(1150, screen_width - 40)}x{min(900, screen_height - 120)}"
+    return f"{min(px(1150), screen_width - px(40))}x{min(px(900), screen_height - px(120))}"
 
 
 def main():
     if "-h" in sys.argv or "--help" in sys.argv:
         print(__doc__.split("\nDetails")[0])
         return
+    theme.real_pixels()
     root = tk.Tk()
     with contextlib.suppress(tk.TclError):
         root.iconbitmap(default=str(ICON))      # default: the windows it opens too

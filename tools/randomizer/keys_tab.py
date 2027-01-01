@@ -20,6 +20,7 @@ from tkinter import ttk
 
 from live import gamepad, key_helper
 from live.key_helper import AWAY, DEFAULTS, MOVES, NAMES, NO_GAME, NO_PATCH, OFF, READY
+from randomizer.theme import px
 
 WORDS = {"go": ("Go!", "the child searches and digs, a Spectrobe attacks; hammer: hardest hit; awakening song: blue note"),
          "back": ("Come back!", "calls them back; hammer: light hit; awakening song: pink note"),
@@ -43,33 +44,33 @@ class KeysTab(ttk.Frame):
     """The tab itself. path, helper, pads: other ones in tests."""
 
     def __init__(self, parent, path=key_helper.KEYS_FILE, helper=key_helper.Helper, pads=None):
-        super().__init__(parent, padding=10)
+        super().__init__(parent, padding=px(10))
         self.path, self.keys, self.waiting, self.buttons = path, key_helper.load_keys(path), None, {}
         self.pad, self.pad_waiting, self.pad_buttons = key_helper.load_buttons(path), None, {}     # the controller's side of the same
         self.pads, self.pad_before = pads or gamepad.Pads(), set()
         self.q = queue.Queue()
-        ttk.Label(self, text=INTRO, wraplength=520, justify="left").grid(row=0, column=0, columnspan=4, sticky="w", pady=(0, 6))
-        ttk.Label(self, text=PAD_INTRO, wraplength=520, justify="left").grid(row=1, column=0, columnspan=4, sticky="w", pady=(0, 10))
+        ttk.Label(self, text=INTRO, wraplength=px(520), justify="left").grid(row=0, column=0, columnspan=4, sticky="w", pady=px((0, 6)))
+        ttk.Label(self, text=PAD_INTRO, wraplength=px(520), justify="left").grid(row=1, column=0, columnspan=4, sticky="w", pady=px((0, 10)))
         self.on = tk.BooleanVar(self, key_helper.load_on(path))
         ttk.Checkbutton(self, text="Use these keys and buttons", variable=self.on, command=self.switch).grid(
-            row=2, column=0, columnspan=4, sticky="w", pady=(0, 6))
+            row=2, column=0, columnspan=4, sticky="w", pady=px((0, 6)))
         ttk.Label(self, text="Keyboard").grid(row=3, column=1)
         ttk.Label(self, text="Controller").grid(row=3, column=2)
         for row, move in enumerate(MOVES, 4):
             title, text = WORDS[move]
-            ttk.Label(self, text=title, font=("Segoe UI", 9, "bold")).grid(row=row, column=0, sticky="nw", pady=4)
+            ttk.Label(self, text=title, font=("Segoe UI", 9, "bold")).grid(row=row, column=0, sticky="nw", pady=px(4))
             self.buttons[move] = ttk.Button(self, width=16, command=lambda m=move: self.ask(m))
-            self.buttons[move].grid(row=row, column=1, sticky="nw", padx=10, pady=2)
+            self.buttons[move].grid(row=row, column=1, sticky="nw", padx=px(10), pady=px(2))
             self.buttons[move].bind("<Key>", self.pressed)
             self.pad_buttons[move] = ttk.Button(self, width=17, command=lambda m=move: self.ask_pad(m))
-            self.pad_buttons[move].grid(row=row, column=2, sticky="nw", padx=(0, 10), pady=2)
+            self.pad_buttons[move].grid(row=row, column=2, sticky="nw", padx=px((0, 10)), pady=px(2))
             self.pad_buttons[move].bind("<Key>", self.pad_key)
-            ttk.Label(self, text=text, wraplength=215, justify="left").grid(row=row, column=3, sticky="nw", pady=4)
-        ttk.Button(self, text="Back to the usual keys", command=self.reset).grid(row=8, column=0, columnspan=2, sticky="w", pady=(10, 0))
+            ttk.Label(self, text=text, wraplength=px(215), justify="left").grid(row=row, column=3, sticky="nw", pady=px(4))
+        ttk.Button(self, text="Back to the usual keys", command=self.reset).grid(row=8, column=0, columnspan=2, sticky="w", pady=px((10, 0)))
         self.note = ttk.Label(self, style="Warning.TLabel")
-        self.note.grid(row=8, column=2, columnspan=2, sticky="w", pady=(10, 0))
-        self.status = ttk.Label(self, text=STATES[AWAY if self.on.get() else OFF], wraplength=520)
-        self.status.grid(row=9, column=0, columnspan=4, sticky="w", pady=(10, 0))
+        self.note.grid(row=8, column=2, columnspan=2, sticky="w", pady=px((10, 0)))
+        self.status = ttk.Label(self, text=STATES[AWAY if self.on.get() else OFF], wraplength=px(520))
+        self.status.grid(row=9, column=0, columnspan=4, sticky="w", pady=px((10, 0)))
         self.columnconfigure(3, weight=1)
         self.show()
         self.helper = helper(self.keys, self.q.put, buttons=self.pad)

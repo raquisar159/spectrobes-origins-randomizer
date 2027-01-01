@@ -32,6 +32,7 @@ from randomizer.check_tracker import AWAY, DONE, DOORS_FILE, FOLLOWING, LATER, N
 from randomizer.gamedata import USER_DIR
 from randomizer.logic_table import PLANETS, region_of
 from randomizer.story_areas import STONE_MARKER, next_area
+from randomizer.theme import px
 
 FOLDER = USER_DIR / "output" / "randomizer"
 LOOK_EVERY = 1.0            # seconds between looks at the game
@@ -156,7 +157,7 @@ class TrackerTab(ttk.Frame):
     """The tab itself. busy(): True while the window builds. folder, attach: other ones in tests."""
 
     def __init__(self, parent, busy=lambda: False, folder=FOLDER, attach=game_ram.connect):
-        super().__init__(parent, padding=10)
+        super().__init__(parent, padding=px(10))
         self.busy, self.q = busy, queue.Queue()
         self.seed, self.held, self.states, self.area = None, Held(), {}, None
         self.todo = {}              # {check that can be reached: the child Spectrobe to get ready for it}
@@ -188,50 +189,50 @@ class TrackerTab(ttk.Frame):
         self.arrow, self.flag = self.picture((ARROW, ME)), self.picture((FLAG, GOAL))
         self.arrow_flag = self.picture((ARROW, ME), (FLAG, GOAL))
         where = ttk.Frame(self)
-        where.pack(fill="x", pady=(4, 0))
+        where.pack(fill="x", pady=px((4, 0)))
         self.show_goal = tk.BooleanVar(value=self.notes.story)
         ttk.Checkbutton(where, text="Show where the story goes next", variable=self.show_goal,
                         command=self.goal_ticked).pack(side="left")
         self.here_label, self.goal_label = ttk.Label(where, compound="left"), ttk.Label(where, compound="left")
-        self.here_label.pack(side="left", padx=10)
+        self.here_label.pack(side="left", padx=px(10))
         self.goal_label.pack(side="left")
         bar = ttk.Frame(self)
-        bar.pack(fill="x", pady=(4, 6))
+        bar.pack(fill="x", pady=px((4, 6)))
         self.follow, self.hide_done = tk.BooleanVar(value=True), tk.BooleanVar(value=False)
         ttk.Checkbutton(bar, text="Show the area I'm in", variable=self.follow, command=self.go_there).pack(side="left")
-        ttk.Checkbutton(bar, text="Hide done checks", variable=self.hide_done, command=self.show_area).pack(side="left", padx=10)
+        ttk.Checkbutton(bar, text="Hide done checks", variable=self.hide_done, command=self.show_area).pack(side="left", padx=px(10))
         for state in (NOW, STORY, LATER, DONE):
-            key = tk.Canvas(bar, width=16, height=16, highlightthickness=0)
-            key.pack(side="left", padx=(8, 2))
-            self.draw_mark(key, 8, 8, state)
+            key = tk.Canvas(bar, width=px(16), height=px(16), highlightthickness=0)
+            key.pack(side="left", padx=px((8, 2)))
+            self.draw_mark(key, px(8), px(8), state)
             if state == DONE:
                 self.done_key = key
             ttk.Label(bar, text=WORDS[state]).pack(side="left")
             if state == NOW:            # the same mark with its "!", beside the plain one
-                key = tk.Canvas(bar, width=22, height=22, highlightthickness=0)
-                key.pack(side="left", padx=(8, 2))
-                self.draw_mark(key, 9, 12, NOW)
-                self.draw_badge(key, 9, 12)
+                key = tk.Canvas(bar, width=px(22), height=px(22), highlightthickness=0)
+                key.pack(side="left", padx=px((8, 2)))
+                self.draw_mark(key, px(9), px(12), NOW)
+                self.draw_badge(key, px(9), px(12))
                 ttk.Label(bar, text="Needs another child first").pack(side="left")
         self.hint_sign = ttk.Frame(bar)         # shown once there is a hint
-        key = tk.Canvas(self.hint_sign, width=22, height=22, highlightthickness=0)
-        key.pack(side="left", padx=(8, 2))
-        self.draw_mark(key, 13, 12, NOW)
-        self.draw_hint(key, 13, 12)
+        key = tk.Canvas(self.hint_sign, width=px(22), height=px(22), highlightthickness=0)
+        key.pack(side="left", padx=px((8, 2)))
+        self.draw_mark(key, px(13), px(12), NOW)
+        self.draw_hint(key, px(13), px(12))
         ttk.Label(self.hint_sign, text="Hinted").pack(side="left")
         more = ttk.Frame(self)
-        more.pack(fill="x", pady=(0, 6))
+        more.pack(fill="x", pady=px((0, 6)))
         self.only_now, self.show_doors = tk.BooleanVar(value=False), tk.BooleanVar(value=self.notes.show)
         ttk.Checkbutton(more, text="Only what I can reach now", variable=self.only_now, command=self.show_area).pack(side="left")
         ttk.Checkbutton(more, text="Show where used doors lead", variable=self.show_doors,
-                        command=self.doors_ticked).pack(side="left", padx=10)
-        ttk.Label(more, text="Search all areas:").pack(side="left", padx=(8, 4))
+                        command=self.doors_ticked).pack(side="left", padx=px(10))
+        ttk.Label(more, text="Search all areas:").pack(side="left", padx=px((8, 4)))
         self.search = tk.StringVar()
         ttk.Entry(more, textvariable=self.search, width=24).pack(side="left")
-        ttk.Button(more, text="Clear", command=lambda: self.search.set("")).pack(side="left", padx=4)
+        ttk.Button(more, text="Clear", command=lambda: self.search.set("")).pack(side="left", padx=px(4))
         self.search.trace_add("write", self.search_soon)
         self.found_label = ttk.Label(more)
-        self.found_label.pack(side="left", padx=4)
+        self.found_label.pack(side="left", padx=px(4))
 
         panes = ttk.PanedWindow(self, orient="horizontal")
         panes.pack(fill="both", expand=True)
@@ -243,7 +244,7 @@ class TrackerTab(ttk.Frame):
         panes.add(left, weight=1)
         right = ttk.PanedWindow(panes, orient="vertical")
         panes.add(right, weight=3)
-        self.canvas = tk.Canvas(right, width=520, height=300, background=shade("paper"), highlightthickness=1,
+        self.canvas = tk.Canvas(right, width=px(520), height=px(300), background=shade("paper"), highlightthickness=1,
                                 highlightbackground=shade("edge"))
         self.canvas.keep_colors = True      # recolor() does it
         self.canvas.bind("<Configure>", lambda e: self.draw_map())
@@ -266,19 +267,21 @@ class TrackerTab(ttk.Frame):
             self.list.tag_configure(state, foreground=color)
         self.canvas.configure(background=shade("paper"), highlightbackground=shade("edge"))
         self.done_key.delete("all")
-        self.draw_mark(self.done_key, 8, 8, DONE)
+        self.draw_mark(self.done_key, px(8), px(8), DONE)
         self.draw_map()
 
     @staticmethod
     def picture(*signs):
         """A small picture of (lines of text, colour) signs side by side: ARROW, FLAG."""
         wide = len(ARROW.split("\n")[0]) + 4                        # a little room before the name
-        image = tk.PhotoImage(width=wide * len(signs), height=len(ARROW.split("\n")))
+        high = len(ARROW.split("\n"))
+        image = tk.PhotoImage(width=px(wide) * len(signs), height=px(high))
         for i, (shape, color) in enumerate(signs):
-            for y, row in enumerate(shape.split("\n")):
-                for x, dot in enumerate(row):
-                    if dot == "#":
-                        image.put(color, (i * wide + x, y))
+            rows = shape.split("\n")
+            for y in range(px(high)):
+                for x in range(px(wide)):
+                    if rows[y * high // px(high)][x * wide // px(wide):][:1] == "#":
+                        image.put(color, (i * px(wide) + x, y))
         return image
 
     @staticmethod
@@ -286,7 +289,7 @@ class TrackerTab(ttk.Frame):
         t = ttk.Treeview(parent, show=show, columns=[c for c in columns if c != "#0"], height=8)
         for c, (title, width) in columns.items():
             t.heading(c, text=title, anchor="w")
-            t.column(c, width=width, minwidth=40, stretch=c in ("#0", "more"))
+            t.column(c, width=px(width), minwidth=px(40), stretch=c in ("#0", "more"))
         bar = ttk.Scrollbar(parent, command=t.yview)
         t.configure(yscrollcommand=bar.set)
         bar.pack(side="right", fill="y")
@@ -574,15 +577,15 @@ class TrackerTab(ttk.Frame):
             self.floor = floor
         else:
             c.delete("!ground")
-        c.create_text(10, 8, anchor="nw", text=self.seed.area_name(self.area), font=("", 11, "bold"), fill=shade("words"), tags="title")
+        c.create_text(px(10), px(8), anchor="nw", text=self.seed.area_name(self.area), font=("", 11, "bold"), fill=shade("words"), tags="title")
         c.tag_lower("title")            # the map lies over it
         if not flat:
-            c.create_text(10, 28, anchor="nw", fill=shade("words"), tags="mark", text="Only the walkable ground: this area's own map isn't "
+            c.create_text(px(10), px(28), anchor="nw", fill=shade("words"), tags="mark", text="Only the walkable ground: this area's own map isn't "
                           "unpacked yet.\nPress Setup... and then Set up on the Randomizer tab.")
-        if not points or wide < 60 or high < 60:
+        if not points or wide < px(60) or high < px(60):
             return
         xs, zs = zip(*points)
-        margin = 24
+        margin = px(24)
         scale = min((wide - 2 * margin) / (max(xs) - min(xs) or 1), (high - 2 * margin) / (max(zs) - min(zs) or 1))
         left = (wide - scale * (max(xs) + min(xs))) / 2
         top = (high - scale * (max(zs) + min(zs))) / 2
@@ -600,12 +603,12 @@ class TrackerTab(ttk.Frame):
                 own = [p for t in piece[0] or piece[2] for p in t]
                 if own:
                     x, y = at(((min(p[0] for p in own) + max(p[0] for p in own)) / 2, max(p[1] for p in own)))
-                    c.create_text(x, min(y + 4, high - 18), anchor="n", text=name, font=("", 10, "bold"), fill=shade("words"), tags="mark")
+                    c.create_text(x, min(y + px(4), high - px(18)), anchor="n", text=name, font=("", 10, "bold"), fill=shade("words"), tags="mark")
         for d in doors:
             self.draw_door(d, *self.at(d.place), wide)
         for p, name in spots:
             x, y = self.at(p)
-            near = next((m for m in self.marks if abs(m[0] - x) < SAME_MARK and abs(m[1] - y) < SAME_MARK), None)
+            near = next((m for m in self.marks if abs(m[0] - x) < px(SAME_MARK) and abs(m[1] - y) < px(SAME_MARK)), None)
             if near:
                 near[2].append(name)
             else:
@@ -618,7 +621,7 @@ class TrackerTab(ttk.Frame):
             states = [self.states[n] for n in names]
             state = min(states, key=FIRST.index)
             if chosen & set(names):
-                c.create_oval(x - 12, y - 12, x + 12, y + 12, outline=shade("words"), width=2)
+                c.create_oval(x - px(12), y - px(12), x + px(12), y + px(12), outline=shade("words"), width=2)
             self.draw_mark(c, x, y, state, states.count(state))     # the number goes with the colour: done ones leave it
             if self.todo.keys() & set(names):
                 self.draw_badge(c, x, y)
@@ -635,13 +638,13 @@ class TrackerTab(ttk.Frame):
     def draw_door(self, door, x, y, wide):
         """A small doorway, with the area behind it, or a question mark."""
         c, to = self.canvas, self.leads_to(door)
-        c.create_arc(x - 7, y - 10, x + 7, y + 4, start=0, extent=180, fill=shade("door"), outline="white", tags="mark")
-        c.create_rectangle(x - 7, y - 3, x + 7, y + 8, fill=shade("door"), outline=shade("door"), tags="mark")
+        c.create_arc(x - px(7), y - px(10), x + px(7), y + px(4), start=0, extent=180, fill=shade("door"), outline="white", tags="mark")
+        c.create_rectangle(x - px(7), y - px(3), x + px(7), y + px(8), fill=shade("door"), outline=shade("door"), tags="mark")
         if to is None:
             c.create_text(x, y, text="?", font=("", 9, "bold"), fill="white", tags="mark")
         else:
             left = x < wide / 2         # the words go towards the middle, where there is room
-            c.create_text(x + (11 if left else -11), y, anchor="w" if left else "e", text=self.seed.area_name(to),
+            c.create_text(x + px(11 if left else -11), y, anchor="w" if left else "e", text=self.seed.area_name(to),
                           font=("", 8), fill=shade("door words"), tags="mark")
         self.exits.append((x, y, to))
 
@@ -652,10 +655,10 @@ class TrackerTab(ttk.Frame):
         if not (self.me and self.at and self.me[0] == self.area):
             return
         _, x, z, height, facing = self.me
-        px, py = self.at((x, z, height))
+        my_x, my_y = self.at((x, z, height))
         turn = math.radians(facing)
         ahead, side = (math.sin(turn), math.cos(turn)), (math.cos(turn), -math.sin(turn))
-        points = [(px + a * ahead[0] + s * side[0], py + a * ahead[1] + s * side[1]) for a, s in ((12, 0), (-8, 7), (-4, 0), (-8, -7))]
+        points = [(my_x + a * ahead[0] + s * side[0], my_y + a * ahead[1] + s * side[1]) for a, s in px(((12, 0), (-8, 7), (-4, 0), (-8, -7)))]
         c.create_polygon(*(v for p in points for v in p), fill=ME, outline="white", width=1.5, tags="me")
 
     @staticmethod
@@ -663,13 +666,13 @@ class TrackerTab(ttk.Frame):
         """A shape of its own per state, so the colours aren't needed to tell them apart."""
         look = {"fill": COLORS[state], "outline": "white", "tags": "mark"}
         if state == NOW:
-            c.create_oval(x - 7, y - 7, x + 7, y + 7, **look)
+            c.create_oval(x - px(7), y - px(7), x + px(7), y + px(7), **look)
         elif state == STORY:
-            c.create_polygon(x, y - 8, x + 8, y, x, y + 8, x - 8, y, **look)
+            c.create_polygon(x, y - px(8), x + px(8), y, x, y + px(8), x - px(8), y, **look)
         elif state == LATER:
-            c.create_rectangle(x - 6, y - 6, x + 6, y + 6, **look)
+            c.create_rectangle(x - px(6), y - px(6), x + px(6), y + px(6), **look)
         else:
-            c.create_oval(x - 5, y - 5, x + 5, y + 5, fill=shade("paper"), outline=(DARK_COLORS if theme.dark else COLORS)[state], width=2, tags="mark")
+            c.create_oval(x - px(5), y - px(5), x + px(5), y + px(5), fill=shade("paper"), outline=(DARK_COLORS if theme.dark else COLORS)[state], width=2, tags="mark")
         if count > 1:
             c.create_text(x, y, text=str(count), font=("", 8, "bold"), tags="mark",
                           fill=shade("words") if state == DONE else "white")
@@ -677,18 +680,18 @@ class TrackerTab(ttk.Frame):
     @staticmethod
     def draw_badge(c, x, y):
         """A small "!" at a mark's corner: look in the list, a child Spectrobe has to be got ready first."""
-        c.create_oval(x + 2, y - 12, x + 12, y - 2, fill=BADGE, outline="white", tags=("mark", "badge"))
-        c.create_text(x + 7, y - 7, text="!", font=("", 7, "bold"), fill="black", tags=("mark", "badge"))
+        c.create_oval(x + px(2), y - px(12), x + px(12), y - px(2), fill=BADGE, outline="white", tags=("mark", "badge"))
+        c.create_text(x + px(7), y - px(7), text="!", font=("", 7, "bold"), fill="black", tags=("mark", "badge"))
 
     @staticmethod
     def draw_hint(c, x, y):
         """A small "?" at a mark's other corner: an Archipelago hint says what is there (in the list)."""
-        c.create_oval(x - 12, y - 12, x - 2, y - 2, fill=HINT, outline="white", tags=("mark", "badge", "hint"))
-        c.create_text(x - 7, y - 7, text="?", font=("", 7, "bold"), fill="white", tags=("mark", "badge"))
+        c.create_oval(x - px(12), y - px(12), x - px(2), y - px(2), fill=HINT, outline="white", tags=("mark", "badge", "hint"))
+        c.create_text(x - px(7), y - px(7), text="?", font=("", 7, "bold"), fill="white", tags=("mark", "badge"))
 
     def map_clicked(self, event):
         """Choose the check(s) of the mark that was clicked; a door whose other side is known: go and see that area."""
-        near = [m for m in self.marks if abs(m[0] - event.x) <= 10 and abs(m[1] - event.y) <= 10]
+        near = [m for m in self.marks if abs(m[0] - event.x) <= px(10) and abs(m[1] - event.y) <= px(10)]
         if near:
             names = near[0][2]
             if self.search.get().strip():
@@ -698,7 +701,7 @@ class TrackerTab(ttk.Frame):
             self.list.selection_set(names)
             self.list.see(names[0])
             return
-        to = next((to for x, y, to in self.exits if abs(x - event.x) <= 10 and abs(y - event.y) <= 12), None)
+        to = next((to for x, y, to in self.exits if abs(x - event.x) <= px(10) and abs(y - event.y) <= px(12)), None)
         if to and self.tree.exists(to):
             self.tree.selection_set(to)
             self.tree.see(to)

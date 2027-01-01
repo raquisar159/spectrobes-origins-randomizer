@@ -42,6 +42,28 @@ TICKS, GAP = "Ticked.indicator", 4      # the dark look's own tick boxes (tick_b
 
 dark = False        # how the window looks now
 usual = None        # the look Tk starts with
+scale = 1           # how much larger than at 100% Windows shows everything (real_pixels)
+
+
+def real_pixels():
+    """Call before the first window: this program draws at the screen's own scaling. Otherwise Windows has it draw at 100% and
+    stretches the picture, which blurs the words. Tk makes the letters larger by itself; every size in pixels needs px()."""
+    global scale
+    if sys.platform != "win32":
+        return
+    user32, gdi32 = ctypes.WinDLL("user32"), ctypes.WinDLL("gdi32")
+    user32.GetDC.restype, user32.GetDC.argtypes = ctypes.c_void_p, [ctypes.c_void_p]
+    user32.ReleaseDC.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    gdi32.GetDeviceCaps.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    user32.SetProcessDPIAware()
+    screen = user32.GetDC(None)
+    scale = gdi32.GetDeviceCaps(screen, 88) / 96        # LOGPIXELSX: 96 a inch is 100%
+    user32.ReleaseDC(None, screen)
+
+
+def px(size):
+    """A size in pixels at 100% (or several), at the screen's scaling."""
+    return tuple(map(px, size)) if isinstance(size, tuple) else round(size * scale)
 
 
 def color(name):
@@ -82,7 +104,8 @@ def apply(root, on):
     style.theme_use("clam" if dark else usual)
     if dark:
         dark_styles(style)
-    style.configure("Main.TButton", font=("Segoe UI", 11, "bold"), padding=(24, 6))
+    style.configure("Main.TButton", font=("Segoe UI", 11, "bold"), padding=px((24, 6)))
+    style.configure("Treeview", rowheight=px(20))
     style.configure("Link.TLabel", foreground=color("link"))
     style.map("Link.TLabel", foreground=[("disabled", color("link off"))])
     style.configure("Warning.TLabel", foreground=color("warning"))
@@ -96,7 +119,7 @@ def dark_styles(style):
                     lightcolor=BACK, darkcolor=BACK, insertcolor=TEXT, selectbackground=ACCENT, selectforeground=ON_ACCENT,
                     focuscolor=ACCENT, arrowcolor=TEXT)
     style.map(".", foreground=[("disabled", FAINT)], background=[("disabled", BACK)])
-    style.configure("TButton", background=RAISED, lightcolor=RAISED, darkcolor=RAISED, padding=(5, 2))
+    style.configure("TButton", background=RAISED, lightcolor=RAISED, darkcolor=RAISED, padding=px((5, 2)))
     pressed = [("disabled", BACK), ("pressed", LINE), ("active", HOVER)]
     style.map("TButton", background=pressed, lightcolor=pressed, darkcolor=pressed)
     tick_boxes(style)
@@ -105,13 +128,13 @@ def dark_styles(style):
         style.map(kind, background=[("active", BACK)], indicatorbackground=[("disabled", BACK), ("active", HOVER)],
                   indicatorforeground=[("disabled", FAINT)])
     style.configure("TEntry", lightcolor=FIELD, darkcolor=FIELD)
-    style.configure("TCombobox", background=RAISED, lightcolor=FIELD, darkcolor=FIELD)
+    style.configure("TCombobox", arrowsize=px(14), background=RAISED, lightcolor=FIELD, darkcolor=FIELD)
     style.map("TCombobox", fieldbackground=[("disabled", BACK), ("readonly", FIELD)], foreground=[("disabled", FAINT), ("readonly", TEXT)],
               selectbackground=[("readonly", FIELD)], selectforeground=[("disabled", FAINT), ("readonly", TEXT)],
               background=[("disabled", BACK), ("active", HOVER)], arrowcolor=[("disabled", FAINT)])
     style.configure("TLabelframe", labelmargins=(0, 0, 0, 0))       # no taller than in the light look: the main tab just fits
     style.configure("TNotebook", background=BACK)
-    style.configure("TNotebook.Tab", background=BACK, foreground=FAINT, padding=(6, 1))
+    style.configure("TNotebook.Tab", background=BACK, foreground=FAINT, padding=px((6, 1)))
     style.map("TNotebook.Tab", background=[("selected", RAISED), ("active", HOVER)], foreground=[("selected", TEXT), ("active", TEXT)],
               lightcolor=[("selected", RAISED)])
     style.configure("Treeview", background=FIELD, fieldbackground=FIELD, foreground=TEXT)
@@ -119,7 +142,7 @@ def dark_styles(style):
     style.configure("Treeview.Heading", background=RAISED, foreground=TEXT, lightcolor=RAISED, darkcolor=RAISED)
     style.map("Treeview.Heading", background=[("active", HOVER)])
     for kind in ("Vertical.TScrollbar", "Horizontal.TScrollbar"):
-        style.configure(kind, background=RAISED, lightcolor=RAISED, darkcolor=RAISED, troughcolor=BACK)
+        style.configure(kind, arrowsize=px(14), background=RAISED, lightcolor=RAISED, darkcolor=RAISED, troughcolor=BACK)
         style.map(kind, background=[("disabled", BACK), ("active", HOVER)])
     style.configure("Horizontal.TProgressbar", background=ACCENT, lightcolor=ACCENT, darkcolor=ACCENT)
 
@@ -128,7 +151,7 @@ def tick_boxes(style):
     """Tick marks: "clam" itself crosses its boxes with an X. Its other looks are of no use here, so the boxes are pictures."""
     if TICKS in style.element_names():
         return
-    size, corners = 13, [(3, 6.5), (5.5, 9), (10, 3.5)]        # the tick's three points
+    size, corners = px(13), [(x * scale, y * scale) for x, y in ((3, 6.5), (5.5, 9), (10, 3.5))]      # the tick's three points
     mix = lambda under, over, part: "#" + "".join(f"{round(int(under[i:i + 2], 16) * (1 - part) + int(over[i:i + 2], 16) * part):02x}"
                                                   for i in (1, 3, 5))
 
@@ -139,12 +162,12 @@ def tick_boxes(style):
         return math.hypot(x - a[0] - t * dx, y - a[1] - t * dy)
 
     def box(back, line, tick=None):
-        image = tk.PhotoImage(master=style.master, width=size + GAP, height=size)
+        image = tk.PhotoImage(master=style.master, width=size + px(GAP), height=size)
         for y in range(size):
             for x in range(size):
                 edge = x in (0, size - 1) or y in (0, size - 1)
                 near = min(far(x, y, *corners[i:i + 2]) for i in (0, 1)) if tick else 9
-                image.put(line if edge else mix(back, tick, min(1, max(0, 1.4 - near))) if tick else back, (x, y))
+                image.put(line if edge else mix(back, tick, min(1, max(0, 1.4 * scale - near))) if tick else back, (x, y))
         return image
     images = [box(FIELD, FAINT), box(BACK, LINE, FAINT), box(BACK, LINE), box(HOVER, FAINT, ACCENT), box(FIELD, FAINT, ACCENT),
               box(HOVER, FAINT)]
