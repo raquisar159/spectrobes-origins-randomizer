@@ -14,7 +14,7 @@ is listed once under **Contributors**. **References** below cites each source an
 - **shiiion** and contributors: PrimeHack, the Dolphin version for Metroid Prime with mouse and keyboard
 - **Eclipse Adoptium**: Temurin Java runtime used to run Ghidra
 - **zGlunkus** ([u/zGlunkus](https://www.reddit.com/user/zGlunkus/) on Reddit): author of the
-  Spectrobes: Origins file-structure post
+  Spectrobes: Origins file-structure post and the mod guides on Google Docs
 - **Thomas83Lin**: author of the Spectrobes: Origins Gecko cheat codes (`tools/live/cheats.py`)
 - **RiiConnect24 / codes.rc24.xyz**: hosts the Gecko code database
 - **GameHacking.org**: the cheat-code database codes.rc24.xyz takes its codes from
@@ -30,16 +30,14 @@ is listed once under **Contributors**. **References** below cites each source an
 - **clover**, **Icebound777** and **Pronyo**: Paper Mario 64 Open World randomizer
 - **LLCOOLT**: Paper Cut, a Paper Mario: The Thousand-Year Door port with a randomizer
 - **KittyPBoxx** and **Sabata** (testing): GBAXG, a Pokémon warp randomizer
-- *Not yet identified*: the authors of the Spectrobes: Origins mod guides on Google Docs. Add
-  their names here once known.
 
 ## References
 | Reference | What we used it for | Contributors |
 |---|---|---|
 | [Spectrobes: Origins – Walkthrough (GameFAQs, v2.55)](https://gamefaqs.gamespot.com/wii/958279-spectrobes-origins/faqs/57606) | Game facts: mechanics, characters, items, types, locations, evolution rules (`docs/randomizer/evolution.md`), the card-input code list (`docs/game/card-codes.md`), the controls list used to pick the cheat button combos (`docs/game/cheats.md`), the Lost Memo and Property Barrier lists used to place and check the fixed fossil spots (`docs/randomizer/fossils.md`). We look things up only; the guide's text isn't copied, because its author reserves anything not credited to others. | 30johner, DRayNintendo3 |
 | [r/SpectrobesModding: Spectrobes: Origins file structure](https://www.reddit.com/r/SpectrobesModding/comments/x1y0k0/spectrobes_origins_file_structure/) | What each game folder holds; DB tables are read from `DB.LXMF` | zGlunkus |
-| [Spectrobes: Origins Mod Setup Guide, Riivolution method](https://docs.google.com/document/d/1SUT9BRJVAVm8jESGTUhiGJpbO8fJZ6l_D6xDAqrUewk/) | Folder layout for loading replacement files with Riivolution | not yet identified |
-| [Spectrobes: Origins Mod Creation Guide](https://docs.google.com/document/d/1TSKyri138BW37HSBFKlJ5s9fevNb0dChwUu4P-D137w/) and [WiiScrubber method](https://docs.google.com/document/d/18-R6tVEml3i2Ui__5rs_XCnHHOCiVQDRbzE7rJRyCkE/) | Background on the game's file formats and mod setup | not yet identified |
+| [Spectrobes: Origins Mod Setup Guide, Riivolution method](https://docs.google.com/document/d/1SUT9BRJVAVm8jESGTUhiGJpbO8fJZ6l_D6xDAqrUewk/) | Folder layout for loading replacement files with Riivolution | zGlunkus |
+| [Spectrobes: Origins Mod Creation Guide](https://docs.google.com/document/d/1TSKyri138BW37HSBFKlJ5s9fevNb0dChwUu4P-D137w/) and [WiiScrubber method](https://docs.google.com/document/d/18-R6tVEml3i2Ui__5rs_XCnHHOCiVQDRbzE7rJRyCkE/) | Background on the game's file formats and mod setup | zGlunkus |
 | [Gecko codes for Spectrobes: Origins, RXXE4Q (codes.rc24.xyz)](https://codes.rc24.xyz/txt.php?txt=RXXE4Q) | All cheat codes in `tools/live/cheats.py` / `docs/game/cheats.md` (US versions; we added button-combo wrappers) | Thomas83Lin, RiiConnect24 / codes.rc24.xyz, [GameHacking.org](https://gamehacking.org/) (source of the codes; shares them for anyone to use) |
 | [Riivolution wiki (archive)](https://aerialx.github.io/rvlution.net/wiki/Main_Page/) | Patch XML format that delivers the randomizer's files | AerialX |
 | [Riivolution source (rawksd)](https://github.com/AerialX/rawksd) and [libogc](https://github.com/devkitPro/libogc) | How the channel applies files, memory changes and the save folder on a real Wii, for `docs/randomizer/real-wii.md` and `wii_build.py` (read only, no code copied) | AerialX, tueidj, Tempus, megazig; devkitPro and contributors |
