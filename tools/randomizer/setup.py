@@ -249,6 +249,8 @@ def unpack(game_file, dolphin_tool, game_dir=None, log=print):
             return False
         root = Path(tmp) / "DATA"
         for folder in todo:
+            if (game_dir / folder).exists():     # moved already, inside a folder or as another feature's file
+                continue
             # main.dol is under DATA/sys; the game's own files under DATA/files/DATA/...
             src = root / "sys" if folder == "sys" else root / "files" / "DATA" / folder
             if not src.exists():
