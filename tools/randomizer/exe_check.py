@@ -159,6 +159,7 @@ def press(tmp, archipelago=None, players=None):
         setup.subprocess.Popen = popen
     launcher = str(fake / setup.LAUNCHER)
     here = ["--", "--connect", f"localhost:{setup.PORT}"]
+    started = [command for command in started if command[0] != "tasklist"]      # the Tracker tab looks for Dolphin by itself
     if failed or said or started != [[launcher, setup.CLIENT, *here], [launcher, str(mine), *here]] or len(jobs) != 1:
         raise RuntimeError(f"started {started}, {len(jobs)} jobs, said {said}\n" + "\n".join(failed))
     if archipelago:
