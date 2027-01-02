@@ -1,11 +1,11 @@
 # Spectrobes: Origins Randomizer
 
 A randomizer for the Wii game *Spectrobes: Origins* (USA version, game ID `RXXE4Q`), played in the
-[Dolphin emulator](https://dolphin-emu.org/). It shuffles what you find and what you fight, so every
+[Dolphin emulator](https://dolphin-emu.org/) or on a real Wii. It shuffles what you find and what you fight, so every
 playthrough is different. Play alone, or with others through [Archipelago](https://archipelago.gg/).
 
 **Not tested yet:** the optional buttons for Xbox-type controllers. The keyboard keys do the same moves.
-On a real Wii only the beginning of the game is tested: it runs ([guide for testers](docs/players/wii-guide.txt)). Save often, and please report problems under *Issues*.
+On a real Wii only the beginning of the game is tested: it runs. Save often, and please report problems under *Issues*.
 
 **No game files are included.** You need your own copy of the game.
 
@@ -15,6 +15,10 @@ On a real Wii only the beginning of the game is tested: it runs ([guide for test
 
 You need a 64-bit Windows 10 or 11 PC, your own copy of the game (USA) as a file, and a recent Dolphin.
 You don't need Python. Windows may warn about the program because it isn't signed.
+
+**On a real Wii:** *Build for a real Wii* in the program's window makes a folder for an SD card. You play it with your own game disc,
+on a Wii with the Homebrew Channel and the Riivolution channel. `REAL WII.txt` in the `.zip` has the steps ([the same guide online](docs/players/wii-guide.txt)).
+Solo games only, and without shiny colours, HD textures and the live tracker. You still need the PC and Dolphin to build the game.
 
 **With others:** the `.zip` also holds `spectrobes_origins.apworld` for shared Archipelago games. The last part of the guide has the steps.
 
